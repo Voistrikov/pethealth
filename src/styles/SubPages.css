@@ -1,0 +1,113 @@
+/* --- GENERAL STYLES --- */
+:root {
+    --pet-blue-btn: #29abe2;
+}
+
+.page-container {
+    display: flex;
+    margin-left: 250px;
+    padding: 15px 40px;
+    min-height: calc(100vh - 150px);
+    background-color: #fff;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.main-area {
+    flex: 1;
+    width: 100%;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    color: #89CFF0;
+    font-weight: 700;
+    margin-bottom: 2rem;
+}
+
+.error-message {
+    color: red;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+/* --- RESULTS STATE LAYOUT --- */
+.results-view-container {
+    width: 100%;
+    animation: fadeIn 0.5s ease;
+}
+
+.action-bar {
+    margin-bottom: 30px;
+    display: flex;
+    gap: 20px;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+}
+
+/* --- BUTTONS --- */
+.new-search-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: var(--pet-blue-btn);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: large;
+    margin-top: -10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.new-pet-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--pet-blue-btn);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: -10px;
+    margin-left: 0px;
+    font-size: large;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.adoption-btn {
+    background-color: #29abe2;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    width: 100%;
+    border-radius: 8px;
+    font-weight: bold;
+    /* margin-top: 1px; */
+    font-size: large;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.adoption-btn:hover {
+    background-color: #229acb;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

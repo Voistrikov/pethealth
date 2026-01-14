@@ -1,6 +1,7 @@
 import React from 'react';
 import { User } from 'lucide-react';
-import '../styles/VetCards.css'; // Import το νέο CSS
+import '../styles/VetCards.css';
+import defaultUserImage from '../assets/default_user.png';
 
 const OwnerInfoCard = ({ owner }) => {
   if (!owner) return null;
@@ -14,14 +15,15 @@ const OwnerInfoCard = ({ owner }) => {
 
       <div className="card-content">
         <img
-          src={owner.avatar || "/assets/avatars/default-user.png"}
+          // Χρησιμοποιούμε το avatar ή ένα default αν είναι null το πεδίο
+          src={owner.avatar || defaultUserImage}
           alt={owner.full_name}
           className="owner-image-large"
         />
 
         <table className="data-table">
           <tbody>
-            <tr><td className="label">ΑΦΜ</td><td className="value">{owner.owner_details.afm}</td></tr>
+            <tr><td className="label">ΑΦΜ</td><td className="value">{owner.owner_details?.afm || '-'}</td></tr>
             <tr><td className="label">Ονοματεπώνυμο</td><td className="value">{owner.full_name}</td></tr>
             <tr><td className="label">Διεύθυνση</td><td className="value">{owner.address}</td></tr>
             <tr><td className="label">Τηλέφωνο</td><td className="value">{owner.phone}</td></tr>

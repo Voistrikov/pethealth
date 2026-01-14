@@ -13,6 +13,7 @@ import VetMain from './components/VetMain';
 import OwnerMain from './components/OwnerMain';
 import MissingPetsPage from './pages/MissingPetsPage';
 
+import { VetPatientProvider } from './components/VetPatientContext';
 import VetProfilePage from './pages/vet/VetProfilePage';
 import VetPatientPage from './pages/vet/VetPatientPage';
 import VetPetRecord from './pages/vet/VetPetRecordPage';
@@ -37,44 +38,46 @@ import './App.css';
 
 function App() {
   return (
-    <AuthProvider>
       <Router>
-        <ScrollToTop />
-        <div className="App">
-          <main style={{ minHeight: '80vh' }}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/vet" element={<VetMain />} />
-              <Route path="/owner" element={<OwnerMain />} />
-              <Route path="/missing-pets" element={<MissingPetsPage />} />
+        <AuthProvider>
+          <VetPatientProvider>
+          <ScrollToTop />
+          <div className="App">
+            <main style={{ minHeight: '80vh' }}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/vet" element={<VetMain />} />
+                <Route path="/owner" element={<OwnerMain />} />
+                <Route path="/missing-pets" element={<MissingPetsPage />} />
 
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register-vet" element={<RegisterVetPage />} />
-              <Route path="/register-owner" element={<RegisterOwnerPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register-vet" element={<RegisterVetPage />} />
+                <Route path="/register-owner" element={<RegisterOwnerPage />} />
 
-              <Route path="/vet/my-profile" element={<VetProfilePage />} />
-              <Route path="/vet/my-patient" element={<VetPatientPage />} />
-              <Route path="/vet/my-patient/pet-record" element={<VetPetRecord />} />
-              <Route path="/vet/my-patient/forms" element={<VetForms />} />
-              <Route path="/vet/my-patient/visit-history" element={<VetVisitHistory />} />
-              <Route path="/vet/my-appointments" element={<VetAppointmentsPage />} />
-              <Route path="/vet/my-reviews" element={<VetReviewsPage />} />
-              <Route path="/vet/faq" element={<VetFaqPage />} />
+                <Route path="/vet/my-profile" element={<VetProfilePage />} />
+                <Route path="/vet/my-patient" element={<VetPatientPage />} />
+                <Route path="/vet/my-patient/pet-record" element={<VetPetRecord />} />
+                <Route path="/vet/my-patient/forms" element={<VetForms />} />
+                <Route path="/vet/my-patient/visit-history" element={<VetVisitHistory />} />
+                <Route path="/vet/my-appointments" element={<VetAppointmentsPage />} />
+                <Route path="/vet/my-reviews" element={<VetReviewsPage />} />
+                <Route path="/vet/faq" element={<VetFaqPage />} />
 
-              <Route path="/owner/my-profile" element={<OwnerProfilePage />} />
-              <Route path="/owner/my-pets" element={<OwnerPetsPage />} />
-              <Route path="/owner/my-pets/pet-record" element={<OwnerPetRecordPage />} />
-              <Route path="/owner/my-appointments" element={<OwnerAppointmentsPage />} />
-              <Route path="/owner/my-appointments/find-vet" element={<OwnerFindVetPage />} />
-              <Route path="/owner/my-appointments/visit-history" element={<OwnerVisitHistoryPage />} />
-              <Route path="/owner/my-forms" element={<OwnerFormsPage />} />
-              <Route path="/owner/my-reviews" element={<OwnerReviewsPage />} />
-              <Route path="/owner/faq" element={<OwnerFaqPage />} />
-            </Routes>
-          </main>
-        </div>
+                <Route path="/owner/my-profile" element={<OwnerProfilePage />} />
+                <Route path="/owner/my-pets" element={<OwnerPetsPage />} />
+                <Route path="/owner/my-pets/pet-record" element={<OwnerPetRecordPage />} />
+                <Route path="/owner/my-appointments" element={<OwnerAppointmentsPage />} />
+                <Route path="/owner/my-appointments/find-vet" element={<OwnerFindVetPage />} />
+                <Route path="/owner/my-appointments/visit-history" element={<OwnerVisitHistoryPage />} />
+                <Route path="/owner/my-forms" element={<OwnerFormsPage />} />
+                <Route path="/owner/my-reviews" element={<OwnerReviewsPage />} />
+                <Route path="/owner/faq" element={<OwnerFaqPage />} />
+              </Routes>
+            </main>
+          </div>
+          </VetPatientProvider>
+        </AuthProvider>
       </Router>
-    </AuthProvider >
   );
 }
 

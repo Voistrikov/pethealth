@@ -6,42 +6,67 @@ import Breadcrumb from '../../components/Breadcrumb';
 import VetNavbar from '../../components/VetNavbar';
 import PetInfoCard from '../../components/PetInfoCard';
 import OwnerInfoCard from '../../components/OwnerInfoCard';
+import VetPatientSearch from '../../components/VetPatientSearch';
+import PetSelector from '../../components/PetSelector';
 import usersData from '../../data/users.json';
-import '../../styles/VetPatientPage.css';
+import '../../styles/SubPages.css';
+
+// 1. Import το Context Hook
+import { useVetPatient } from '../../components/VetPatientContext';
 
 const VetPatientPage = () => {
+  // 2. Αντί για useState, παίρνουμε τις τιμές και τις συναρτήσεις από το Context
+  const { 
+    searchResult, 
+    setSearchResult, 
+    selectedPet, 
+    setSelectedPet, 
+    clearSearch 
+  } = useVetPatient();
+
   const [searchInputs, setSearchInputs] = useState({ microchip: '', afm: '' });
-  const [searchResult, setSearchResult] = useState(null);
   const [error, setError] = useState('');
 
-  // Search Logic
   const handleSearch = (type) => {
     setError('');
+    // Καθαρίζουμε προηγούμενα, αλλά μέσω του Context
+    setSelectedPet(null); 
+    setSearchResult(null);
+
     const users = usersData.users || [];
     let foundOwner = null;
-    let foundPet = null;
+    let foundPets = [];
+    let specificPet = null;
 
     if (type === 'microchip') {
       if (!searchInputs.microchip) return;
-      foundOwner = users.find(u =>
-        u.role === 'owner' &&
+      foundOwner = users.find(u => 
+        u.role === 'owner' && 
         u.owner_details.pets.some(p => p.microchip === searchInputs.microchip)
       );
       if (foundOwner) {
-        foundPet = foundOwner.owner_details.pets.find(p => p.microchip === searchInputs.microchip);
+        foundPets = foundOwner.owner_details.pets;
+        specificPet = foundPets.find(p => p.microchip === searchInputs.microchip);
       }
     } else if (type === 'afm') {
       if (!searchInputs.afm) return;
-      foundOwner = users.find(u =>
-        u.role === 'owner' && u.owner_details.afm === searchInputs.afm
+      foundOwner = users.find(u => 
+        u.role === 'owner' && u.afm === searchInputs.afm
       );
-      if (foundOwner && foundOwner.owner_details.pets.length > 0) {
-        foundPet = foundOwner.owner_details.pets[0];
+      if (foundOwner) {
+        foundPets = foundOwner.owner_details.pets;
       }
     }
 
-    if (foundOwner && foundPet) {
-      setSearchResult({ owner: foundOwner, pet: foundPet });
+    if (foundOwner) {
+      // 3. Ενημερώνουμε το Context
+      setSearchResult({ owner: foundOwner, pets: foundPets });
+
+      if (specificPet) {
+        setSelectedPet(specificPet);
+      } else if (foundPets.length === 1) {
+        setSelectedPet(foundPets[0]);
+      }
     } else {
       setError('Δεν βρέθηκε κατοικίδιο ή ιδιοκτήτης με αυτά τα στοιχεία.');
       setTimeout(() => setError(''), 3000);
@@ -49,7 +74,8 @@ const VetPatientPage = () => {
   };
 
   const resetSearch = () => {
-    setSearchResult(null);
+    // 4. Καθαρισμός μέσω Context
+    clearSearch();
     setSearchInputs({ microchip: '', afm: '' });
   };
 
@@ -68,74 +94,28 @@ const VetPatientPage = () => {
       />
 
       <div className="page-container">
-        {/* Περνάμε το prop για να ενεργοποιηθούν τα tabs αν βρεθεί ασθενής */}
-        <VetNavbar isPatientFound={!!searchResult} />
+        {/* Τώρα το VetNavbar θα "θυμάται" ότι βρέθηκε ασθενής ακόμα κι αν αλλάξουμε σελίδα */}
+        <VetNavbar isPatientFound={!!selectedPet} />
 
         <div className="main-area">
           <h1 className="page-title">ο Ασθενής μου</h1>
 
-          {/* Χρήση κλάσης αντί για inline style */}
+          {!searchResult && (
+            <button className="new-pet-btn" onClick={() => alert('Πλοήγηση σε φόρμα...')}>
+              <Plus size={20} />
+              Νέο Κατοικίδιο
+            </button>
+          )}
+
           {error && <div className="error-message">{error}</div>}
 
           {!searchResult ? (
-            /* --- SEARCH STATE --- */
-            <div className="search-view-container">
-              <div className="search-panel">
-                
-                {/* Χρήση κλάσεων για το Header της αναζήτησης */}
-                <div className="search-header">
-                  <div className="search-icon-wrapper">
-                    <Search size={24} color="#329576" />
-                  </div>
-                  <h2 className="search-header-title">Αναζήτηση Κατοικιδίου</h2>
-                </div>
-
-                <p className="search-title">Αναζήτηση με Microchip Κατοικιδίου</p>
-                <div className="search-input-wrapper">
-                  <input
-                    type="text"
-                    name="microchip"
-                    className="search-input"
-                    placeholder="Microchip"
-                    value={searchInputs.microchip}
-                    onChange={handleInputChange}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearch('microchip')}
-                  />
-                  <button className="search-icon-btn" onClick={() => handleSearch('microchip')}>
-                    <Search size={20} />
-                  </button>
-                </div>
-
-                <div className="search-divider">ή</div>
-
-                <p className="search-title">Αναζήτηση με ΑΦΜ Ιδιοκτήτη</p>
-                <div className="search-input-wrapper">
-                  <input
-                    type="text"
-                    name="afm"
-                    className="search-input"
-                    placeholder="ΑΦΜ"
-                    value={searchInputs.afm}
-                    onChange={handleInputChange}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearch('afm')}
-                  />
-                  <button className="search-icon-btn" onClick={() => handleSearch('afm')}>
-                    <Search size={20} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="illustration-panel">
-                <img
-                  src="/assets/vet-illustration.png"
-                  alt="Vet Illustration"
-                  className="illustration-img"
-                  onError={(e) => { e.target.style.display = 'none' }}
-                />
-              </div>
-            </div>
+            <VetPatientSearch 
+              inputs={searchInputs}
+              onInputChange={handleInputChange}
+              onSearch={handleSearch}
+            />
           ) : (
-            /* --- RESULTS STATE --- */
             <div className="results-view-container">
               <div className="action-bar">
                 <button className="new-search-btn" onClick={resetSearch}>
@@ -145,24 +125,31 @@ const VetPatientPage = () => {
               </div>
 
               <div className="results-grid">
-                <PetInfoCard pet={searchResult.pet} />
+                {selectedPet ? (
+                  <PetInfoCard 
+                      pet={selectedPet} 
+                      onBack={
+                          searchResult.pets.length > 1 
+                          ? () => setSelectedPet(null) 
+                          : null
+                      }
+                  />
+                ) : (
+                  <PetSelector 
+                    pets={searchResult.pets} 
+                    onSelect={(pet) => setSelectedPet(pet)} 
+                  />
+                )}
+
                 <OwnerInfoCard owner={searchResult.owner} />
                 
-                {/* Σημείωση: Αν θέλετε αυτό το κουμπί ΜΕΣΑ στην κάρτα ιδιοκτήτη, 
-                    πρέπει να μεταφερθεί στο OwnerInfoCard.js. 
-                    Εδώ είναι στο Grid ως 3ο στοιχείο. */}
-                <button className="adoption-btn" onClick={() => alert('Λειτουργία μεταβίβασης...')}>
-                  Μεταβίβαση Υιοθεσίας
-                </button>
+                {selectedPet && (
+                  <button className="adoption-btn" onClick={() => alert('Λειτουργία μεταβίβασης...')}>
+                    Μεταβίβαση Υιοθεσίας
+                  </button>
+                )}
               </div>
             </div>
-          )}
-
-          {!searchResult && (
-            <button className="new-pet-btn" onClick={() => alert('Πλοήγηση σε φόρμα...')}>
-              <Plus size={20} />
-              Νέο Κατοικίδιο
-            </button>
           )}
 
         </div>

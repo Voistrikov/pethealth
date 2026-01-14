@@ -3,7 +3,7 @@ import { Search } from 'lucide-react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Breadcrumb from '../../components/Breadcrumb';
-import VetNavbar from '../../components/VetNavbar'; // Το μενού που φτιάξαμε
+import VetNavbar from '../../components/VetNavbar'; 
 
 const VetVisitHistory = () => {
   return (
@@ -17,6 +17,11 @@ const VetVisitHistory = () => {
         ]} 
       />
         <VetNavbar />
+        <div className="page-container">
+        <div className="main-area">
+          <h1 className="page-title">Ιστορικό Επισκέψεων</h1>
+        </div>
+      </div>
       <Footer />
     </div>
   );

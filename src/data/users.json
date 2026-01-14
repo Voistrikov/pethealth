@@ -3,17 +3,19 @@
     {
       "id": "u1",
       "role": "vet",
-      "username": "dr",
-      "password": "dr",
-      "full_name": "Δρ. Ιωάννης Παπαδόπουλος",
-      "email": "papadopoulos@pethealth.gr",
-      "phone": "2101234567",
-      "avatar": "/assets/avatars/doc1.png",
+      "username": "ElpinikiP",
+      "password": "elpiniki",
+      "full_name": "Δρ. Ελπινίκη Πορτοκάλογλου",
+      "email": "elpinikipet@gmail.com",
+      "afm": "362523948",
+      "phone": "2105567890",
+      "avatar": "/assets/avatars/elpiniki.png",
       "vet_details": {
-        "clinic_name": "PetHealth Clinic",
+        "clinic_name": "PetCare Clinic",
         "license_number": "GR-998877",
-        "afm": "099887766",
-        "specialties": ["Χειρουργική", "Παθολογία"],
+        "specialties": [
+          "Κτηνίατρος"
+        ],
         "calendar_settings": {
           "slot_duration": "00:30:00",
           "start_time": "09:00",
@@ -24,27 +26,28 @@
     {
       "id": "u2",
       "role": "owner",
-      "username": "maria",
-      "password": "maria",
-      "full_name": "Μαρία Γεωργίου",
-      "email": "maria.g@gmail.com",
-      "phone": "6971234567",
+      "username": "claire",
+      "password": "claire",
+      "full_name": "Κλαίρη Δενδροπούλου",
+      "email": "crystalclaire@gmail.com",
+      "afm": "123456789",
+      "phone": "6945222222",
       "address": "Ερμού 15, Αθήνα",
+      "avatar": "/assets/avatars/klairi.png",
       "owner_details": {
-        "afm": "123456789",
         "pets": [
           {
             "pet_id": "p1",
-            "name": "Luna",
-            "species": "cat",
-            "breed": "Siamese",
-            "color": "Cream/Brown",
-            "gender": "female",
-            "birth_date": "2020-05-15",
+            "name": "Εκλέρ",
+            "species": "Σκύλος",
+            "breed": "Κοκόνι",
+            "color": "Μπεζ",
+            "gender": "Θηλυκό",
+            "birth_date": "2019-03-17",
             "microchip": "900123456789001",
-            "weight_kg": 4.5,
+            "weight_kg": "Μικρό (< 10 κιλά)",
             "neutered": true,
-            "image": "/assets/pets/luna.jpg"
+            "image": "/assets/pets/kokoni.png"
           }
         ]
       }
@@ -52,40 +55,157 @@
     {
       "id": "u3",
       "role": "owner",
-      "username": "kostas",
-      "password": "kostas",
-      "full_name": "Κώστας Αναγνώστου",
-      "email": "kostas.an@yahoo.gr",
-      "phone": "6989876543",
-      "address": "Τσιμισκή 42, Θεσσαλονίκη",
+      "username": "william darling",
+      "password": "william",
+      "full_name": "Γουλιέλμος Περικαψύλιος",
+      "email": "varonos@gmail.com",
+      "afm": "987654321",
+      "phone": "6975558899",
+      "address": "Μ. Αλεξάνδρου 9, Εκάλη",
       "owner_details": {
-        "afm": "987654321",
         "pets": [
           {
             "pet_id": "p2",
-            "name": "Max",
-            "species": "dog",
-            "breed": "Labrador",
-            "color": "Golden",
-            "gender": "male",
-            "birth_date": "2019-02-10",
+            "name": "Μαρσαλία",
+            "species": "Γάτα",
+            "breed": "Περσίας",
+            "color": "Λευκό",
+            "gender": "Θηλυκό",
+            "birth_date": "2022",
             "microchip": "900987654321002",
-            "weight_kg": 32.0,
+            "weight_kg": "Μικρό (< 10 κιλά)",
             "neutered": false,
-            "image": "/assets/pets/max.jpg"
+            "image": "/assets/pets/persian.jpg"
           },
           {
             "pet_id": "p3",
-            "name": "Rocky",
-            "species": "dog",
-            "breed": "Mixed",
-            "color": "Black",
-            "gender": "male",
+            "name": "Βίκτωρ",
+            "species": "Γάτα",
+            "breed": "Σιαμ",
+            "color": "Καφέ-κρεμ",
+            "gender": "Αρσενικό",
             "birth_date": "2021-11-20",
             "microchip": "900555666777888",
-            "weight_kg": 15.0,
+            "weight_kg": "Μικρό (< 10 κιλά)",
             "neutered": true,
-            "image": "/assets/pets/rocky.jpg"
+            "image": "/assets/pets/siam.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "id": "u4",
+      "role": "owner",
+      "username": "chillguy",
+      "password": "123",
+      "full_name": "Κωνσταντίνος Αυγουλόπουλος",
+      "email": "chillguy@gmail.com",
+      "afm": "345554241",
+      "phone": "6979573553",
+      "address": "Ολύμπου 13",
+      "city": "Άλιμος",
+      "zip": "17456",
+      "avatar": "/assets/avatars/konstantinos.png",
+      "owner_details": {
+        "pets": [
+          {
+            "pet_id": "p_kaltsas",
+            "name": "Κάλτσας",
+            "species": "Σκύλος",
+            "breed": "Ημίαιμο",
+            "color": "Μαύρο",
+            "gender": "Αρσενικό",
+            "birth_date": "2024-05-20",
+            "microchip": "553628900032567",
+            "weight_kg": "Μεσαίο (10 - 25 κιλά)",
+            "coat": "Κοντό",
+            "neutered": true,
+            "image": "/assets/pets/kaltsas.png",
+            "medical_history": {
+              "vaccines": [
+                {
+                  "id": 1,
+                  "date": "27 Ιουνίου 2024",
+                  "product": "Nobivac DHPPi",
+                  "reason": "-",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "27 Ιουλίου 2024"
+                },
+                {
+                  "id": 2,
+                  "date": "25 Ιουλίου 2024",
+                  "product": "VERSICAN Plus L4R",
+                  "reason": "Αντιλυσσικό",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "25 Αυγούστου 2024"
+                },
+                {
+                  "id": 3,
+                  "date": "10 Σεπτεμβρίου 2024",
+                  "product": "Nobivac Lepto",
+                  "reason": "-",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "30 Ιουλίου 2025"
+                },
+                {
+                  "id": 4,
+                  "date": "01 Οκτωβρίου 2024",
+                  "product": "Nobivac Lepto",
+                  "reason": "-",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "-"
+                },
+                {
+                  "id": 5,
+                  "date": "13 Νοεμβρίου 2024",
+                  "product": "VERSIGUARD Rabies",
+                  "reason": "Αντιλυσσικό",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "13 Νοεμβρίου 2025"
+                },
+                {
+                  "id": 6,
+                  "date": "20 Δεκεμβρίου 2024",
+                  "product": "LetiFend 2007",
+                  "reason": "-",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "20 Δεκεμβρίου 2025"
+                },
+                {
+                  "id": 7,
+                  "date": "20 Δεκεμβρίου 2024",
+                  "product": "LetiFend 20504",
+                  "reason": "-",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "20 Δεκεμβρίου 2025"
+                },
+                {
+                  "id": 8,
+                  "date": "04 Αυγούστου 2025",
+                  "product": "Canigen DHPPi/L",
+                  "reason": "-",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "04 Αυγούστου 2026"
+                }
+              ],
+              "surgeries": [
+                {
+                  "id": 1,
+                  "date": "19 Φεβρουαρίου 2025",
+                  "type": "Στείρωση",
+                  "vet": "Α. Γεωργόπουλος"
+                }
+              ],
+              "exams": [
+                {
+                  "id": 1,
+                  "date": "15 Φεβρουαρίου 2025",
+                  "reason": "Γενική Εξέταση Αίματος",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "15 Φεβρουαρίου 2027"
+                }
+              ]
+            }
           }
         ]
       }

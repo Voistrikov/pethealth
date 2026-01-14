@@ -45,7 +45,7 @@ const LoginPage = () => {
     const user = users.find(u =>
       (u.email === credentials.identifier ||
         u.username === credentials.identifier ||
-        (u.details && u.details.afm === credentials.identifier)) &&
+        u.afm === credentials.identifier) &&
       u.password === credentials.password
     );
 
@@ -108,7 +108,7 @@ const LoginPage = () => {
                   className="eye-btn"
                   onClick={togglePasswordVisibility}
                 >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
                 </button>
               </div>
 

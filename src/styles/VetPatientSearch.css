@@ -1,0 +1,94 @@
+/* styles/VetPatientSearch.css */
+
+.search-view-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  align-self: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.search-panel {
+  flex: 1;
+  background-color: #FFF5EE; /* pet-champagne */
+  padding: 40px;
+  border-radius: 15px;
+  text-align: center;
+  max-width: 600px;
+  margin-top: 25px;
+}
+
+.search-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.search-icon-wrapper {
+  background: #e0f2f1;
+  padding: 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-header-title {
+  margin: 0;
+  color: #555;
+}
+
+.search-title {
+  color: #777;
+  font-size: 1rem;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.search-input-wrapper {
+  position: relative;
+  width: 70%;
+  margin: 0 auto 20px auto;
+}
+
+.search-input {
+  width: 100%;
+  padding: 12px 40px 12px 15px;
+  border-radius: 25px;
+  border: 1px solid #ddd;
+  background-color: #dbece8;
+  font-size: 1rem;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.search-icon-btn {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #333;
+}
+
+.search-divider {
+  margin: 10px 0 20px 0;
+  color: #555;
+  font-weight: bold;
+}
+
+.illustration-panel {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.illustration-img {
+  max-width: 100%;
+  height: auto;
+}
