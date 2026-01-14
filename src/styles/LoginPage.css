@@ -1,0 +1,187 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+:root {
+  --primary-green: #329576;
+  --bg-champagne: #FFF5EE; /* Το μπεζ φόντο της κάρτας */
+  --blue-btn: #1AA2D6;
+  --blue-btn-hover: #148cb9;
+  --text-dark: #333;
+  --text-gray: #666;
+}
+
+/* Γενική διάταξη σελίδας για να είναι το footer κάτω */
+.landing-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Κεντράρισμα της κάρτας στη μέση της σελίδας */
+.login-page-content {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start; /* Ξεκινάει από πάνω αλλά με margin */
+  padding-top: 4rem; 
+  padding-bottom: 4rem;
+  background-color: white;
+  margin-top: 40px; /* Λόγω του absolute breadcrumb */
+}
+
+/* Η Κάρτα Σύνδεσης */
+.login-card {
+  background-color: var(--bg-champagne);
+  padding: 40px 60px;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-title {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 2rem;
+  color: #444;
+  font-weight: 700;
+  margin-bottom: 2rem;
+}
+
+.login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Πεδία Φόρμας */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #555; /* Σκούρο γκρι για τα labels */
+}
+
+.login-input {
+  padding: 12px 15px;
+  border: 1px solid #999;
+  border-radius: 6px;
+  font-size: 1rem;
+  outline: none;
+  background-color: white;
+  color: #333;
+}
+
+.login-input::placeholder {
+  color: #aaa;
+  font-weight: 300;
+}
+
+.login-input:focus {
+  border-color: var(--primary-green);
+}
+
+/* Password wrapper για το εικονίδιο */
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field {
+  width: 100%;
+  padding-right: 45px; /* Χώρος για το ματάκι */
+}
+
+.eye-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #777;
+  display: flex;
+  align-items: center;
+}
+
+.eye-btn:hover {
+  color: #333;
+}
+
+/* Ξέχασα τον κωδικό μου */
+.forgot-pass-link {
+  font-size: 0.9rem;
+  color: #3b8c7a; /* Πρασινωπό χρώμα όπως στην εικόνα */
+  text-decoration: none;
+  margin-top: 5px;
+  align-self: flex-start;
+}
+
+.forgot-pass-link:hover {
+  text-decoration: underline;
+}
+
+/* Κουμπί Σύνδεσης */
+.login-submit-btn {
+  background-color: var(--blue-btn);
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  width: 150px;
+  align-self: center; /* Κεντράρισμα κουμπιού */
+  transition: background 0.2s;
+}
+
+.login-submit-btn:hover {
+  background-color: var(--blue-btn-hover);
+}
+
+/* Links Εγγραφής */
+.register-links {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.95rem;
+}
+
+.register-links p {
+  color: #333;
+  margin: 0 0 5px 0;
+  font-weight: 500;
+}
+
+.reg-link {
+  color: var(--primary-green); /* Το βασικό πράσινο του pethealth */
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.reg-link:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .login-card {
+    padding: 30px 20px;
+    margin: 0 20px;
+  }
+
+  .login-title {
+    font-size: 1.8rem;
+  }
+}

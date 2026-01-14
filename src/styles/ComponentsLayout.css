@@ -1,0 +1,506 @@
+/* =========================================
+   GLOBAL VARIABLES & SETTINGS
+   ========================================= */
+:root {
+  --primary-green: #329576;
+  --bg-sidebar: #f0f4f4;
+  --text-green: #329576;
+  --hover-bg: rgba(50, 149, 118, 0.1);
+  --header-height: 80px; /* Χρήσιμο για υπολογισμούς top offsets */
+}
+
+/* =========================================
+   HEADER STYLES
+   ========================================= */
+.ph-header {
+  background-color: var(--primary-green);
+  width: 100%;
+  position: fixed;
+  top: 0px;
+  z-index: 1000;
+  box-sizing: border-box;
+  /* box-shadow: 0 2px 5px rgba(0,0,0,0.1); */
+}
+
+/* Γραμμή κάτω από το header */
+.line {
+  position: fixed; 
+  top: 80px;
+  width: 100%; 
+  z-index: 20;
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 2px 0;
+}
+
+.ph-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  height: 50px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Logo */
+.ph-logo-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.ph-logo {
+  height: 77px;
+  width: auto;
+  display: block;
+}
+
+/* Navigation Buttons (Top) */
+.ph-nav {
+  display: flex;
+  gap: 35px;
+}
+
+.ph-nav-btn {
+  background-color: transparent;
+  color: white;
+  border: 3px solid white;
+  padding: 10px 24px;
+  border-radius: 12px 12px 0 0;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 18px;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+  position: relative;
+  top: 18px;
+  height: 25px;
+}
+
+.ph-nav-btn:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.ph-nav-btn.active {
+  background-color: white;
+  color: var(--primary-green);
+}
+
+/* Auth / Login / User Profile */
+.ph-auth {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ph-login-btn {
+  background-color: white;
+  color: var(--primary-green);
+  padding: 10px 30px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 16px;
+  transition: background-color 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.ph-login-btn:hover {
+  background-color: #f2f2f2;
+}
+
+.user-btn {
+  background: transparent;
+  border: 2px solid #ddd;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: white;
+  transition: all 0.2s ease;
+}
+
+.user-btn:hover {
+  background-color: #f0fdf4;
+  border-color: #4CAF50;
+  color: #333;
+}
+
+.username-text {
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background-color: white;
+  border: 1px solid #eee;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-radius: 8px;
+  overflow: hidden;
+  z-index: 1000;
+  min-width: 160px;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: #d32f2f;
+  font-weight: 500;
+}
+
+.dropdown-item:hover {
+  background-color: #fef2f2;
+}
+
+/* Header Responsive */
+/* @media (max-width: 900px) {
+  .ph-container {
+    flex-direction: column;
+    height: auto;
+    padding: 20px;
+    gap: 20px;
+  }
+  
+  .ph-nav {
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+  }
+} */
+
+/* =========================================
+   BREADCRUMB STYLES
+   ========================================= */
+.breadcrumb-wrapper {
+  position: fixed; 
+  top: 80px; /* Συντονισμένο με το Header height */
+  width: 100%;
+  z-index: 20;
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 10px 0;
+}
+
+.breadcrumb-container {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Roboto', sans-serif;
+  font-size: 0.9rem;
+  position: relative;
+  left: 90px;
+}
+
+.breadcrumb-link {
+  color: #333;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  transition: color 0.2s;
+  color: var(--text-green);
+  font-weight: 500;
+}
+
+.breadcrumb-link:hover {
+  color: var(--primary-green);
+}
+
+.breadcrumb-separator {
+  color: #999;
+  font-weight: 300;
+}
+
+.breadcrumb-current {
+  color: #1F2937;
+  font-weight: 700;
+}
+
+/* =========================================
+   NAVBAR / SIDEBAR STYLES
+   ========================================= */
+.app-sidebar {
+  width: 260px;
+  background-color: var(--bg-sidebar); 
+  position: fixed; 
+  top: 70px; /* Σημείωση: Ίσως χρειαστεί να γίνει 80px για να ταιριάζει με το header */
+  left: 0;    
+  bottom: 0;  
+  overflow-y: auto;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  top: 80px; /* Space for breadcrumb overlap if needed */
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  color: var(--text-green);
+  font-weight: 600;
+  font-size: 1.05rem;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.nav-item:hover {
+  background-color: var(--hover-bg);
+}
+
+/* Active State */
+.nav-item.active-green {
+  background-color: var(--primary-green) !important;
+  color: white !important;
+}
+
+.nav-item.active-green .nav-icon {
+  stroke: white;
+}
+
+/* Submenu */
+.submenu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background-color: #e6efed;
+  border-left: 4px solid var(--primary-green);
+}
+
+.sub-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px 10px 30px; 
+  color: var(--text-green);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.sub-item:hover {
+  text-decoration: underline;
+  color: #206a50;
+  background-color: rgba(0,0,0,0.02);
+}
+
+.sub-item.sub-active {
+  font-weight: 700;
+  color: #1a5641;
+  background-color: rgba(50, 149, 118, 0.15);
+}
+
+.sub-item.disabled {
+  pointer-events: none; /* Απαγορεύει το κλικ */
+  opacity: 0.5;         /* Τους κάνει ημιδιάφανους/γκρι */
+  cursor: default;
+}
+
+/* =========================================
+   FOOTER STYLES
+   ========================================= */
+.main-footer {
+  background-color: var(--primary-green);
+  color: #ffffff;
+  padding-top: 25px;
+  width: 100%;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin-top: auto;
+  z-index: 80;
+  height: 250px;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 40px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 30px;
+}
+
+/* Common Column Style */
+.footer-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 250px;
+}
+
+/* Column 1: Brand */
+.footer-logo {
+  height: 70px;
+  width: auto;
+  margin-top: -10px;
+}
+
+.footer-desc {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+  opacity: 0.9;
+  color: white;
+  text-align: center; 
+  margin: 15px auto 20px auto; 
+}
+
+.social-links {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.social-icon {
+  color: white;
+  background-color: rgba(255, 255, 255, 0.15);
+  padding: 10px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.social-icon:hover {
+  background-color: white;
+  color: var(--primary-green);
+  transform: translateY(-3px);
+}
+
+/* Columns 2 & 3 Headers */
+.footer-section h4 {
+  font-size: 1.2rem;
+  margin: 0 0 25px 0;
+  font-weight: 600;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 10px;
+}
+
+.footer-section h4::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 2px;
+  background-color: #a7e4d4;
+}
+
+/* Lists (Links & Contact) */
+.footer-links, .contact-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  font-size: 1.05rem;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.contact-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 1rem;
+}
+
+.contact-list a {
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.contact-list a:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.legal-links {
+  margin-top: 30px;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.legal-links a {
+  color: white;
+  text-decoration: none;
+}
+
+.legal-links a:hover {
+  text-decoration: underline;
+}
+
+.separator {
+  margin: 0 8px;
+}
+
+/* Bottom Copyright */
+.footer-bottom {
+  text-align: center;
+  font-size: 1rem;
+  color: rgba(255,255,255,0.7);
+  margin-top: -40px;
+}
+
+.footer-bottom p {
+  margin: 0;
+}
+
+/* Footer Responsive */
+/* @media (max-width: 768px) {
+  .footer-container {
+    flex-direction: column;
+    gap: 50px;
+  }
+} */
