@@ -13,9 +13,7 @@
       "vet_details": {
         "clinic_name": "PetCare Clinic",
         "license_number": "GR-998877",
-        "specialties": [
-          "Κτηνίατρος"
-        ],
+        "specialties": ["Κτηνίατρος"],
         "calendar_settings": {
           "slot_duration": "00:30:00",
           "start_time": "09:00",
@@ -123,92 +121,128 @@
             "image": "/assets/pets/kaltsas.png",
             "medical_history": {
               "vaccines": [
-                {
-                  "id": 1,
-                  "date": "27 Ιουνίου 2024",
-                  "product": "Nobivac DHPPi",
-                  "reason": "-",
-                  "vet": "Α. Γεωργόπουλος",
-                  "next": "27 Ιουλίου 2024"
-                },
-                {
-                  "id": 2,
-                  "date": "25 Ιουλίου 2024",
-                  "product": "VERSICAN Plus L4R",
-                  "reason": "Αντιλυσσικό",
-                  "vet": "Α. Γεωργόπουλος",
-                  "next": "25 Αυγούστου 2024"
-                },
-                {
-                  "id": 3,
-                  "date": "10 Σεπτεμβρίου 2024",
-                  "product": "Nobivac Lepto",
-                  "reason": "-",
-                  "vet": "Α. Γεωργόπουλος",
-                  "next": "30 Ιουλίου 2025"
-                },
-                {
-                  "id": 4,
-                  "date": "01 Οκτωβρίου 2024",
-                  "product": "Nobivac Lepto",
-                  "reason": "-",
-                  "vet": "Α. Γεωργόπουλος",
-                  "next": "-"
-                },
-                {
-                  "id": 5,
-                  "date": "13 Νοεμβρίου 2024",
-                  "product": "VERSIGUARD Rabies",
-                  "reason": "Αντιλυσσικό",
-                  "vet": "Α. Γεωργόπουλος",
-                  "next": "13 Νοεμβρίου 2025"
-                },
-                {
-                  "id": 6,
-                  "date": "20 Δεκεμβρίου 2024",
-                  "product": "LetiFend 2007",
-                  "reason": "-",
-                  "vet": "Α. Γεωργόπουλος",
-                  "next": "20 Δεκεμβρίου 2025"
-                },
-                {
-                  "id": 7,
-                  "date": "20 Δεκεμβρίου 2024",
-                  "product": "LetiFend 20504",
-                  "reason": "-",
-                  "vet": "Α. Γεωργόπουλος",
-                  "next": "20 Δεκεμβρίου 2025"
-                },
-                {
-                  "id": 8,
-                  "date": "04 Αυγούστου 2025",
-                  "product": "Canigen DHPPi/L",
-                  "reason": "-",
-                  "vet": "Α. Γεωργόπουλος",
-                  "next": "04 Αυγούστου 2026"
-                }
+                { "id": 1, "date": "27 Ιουνίου 2024", "product": "Nobivac DHPPi", "reason": "-", "vet": "Α. Γεωργόπουλος", "next": "27 Ιουλίου 2024" },
+                { "id": 2, "date": "25 Ιουλίου 2024", "product": "VERSICAN Plus L4R", "reason": "Αντιλυσσικό", "vet": "Α. Γεωργόπουλος", "next": "25 Αυγούστου 2024" },
+                { "id": 5, "date": "13 Νοεμβρίου 2024", "product": "VERSIGUARD Rabies", "reason": "Αντιλυσσικό", "vet": "Α. Γεωργόπουλος", "next": "13 Νοεμβρίου 2025" }
               ],
               "surgeries": [
-                {
-                  "id": 1,
-                  "date": "19 Φεβρουαρίου 2025",
-                  "type": "Στείρωση",
-                  "vet": "Α. Γεωργόπουλος"
-                }
+                { "id": 1, "date": "19 Φεβρουαρίου 2025", "type": "Στείρωση", "vet": "Α. Γεωργόπουλος" }
               ],
               "exams": [
-                {
-                  "id": 1,
-                  "date": "15 Φεβρουαρίου 2025",
-                  "reason": "Γενική Εξέταση Αίματος",
-                  "vet": "Α. Γεωργόπουλος",
-                  "next": "15 Φεβρουαρίου 2027"
-                }
+                { "id": 1, "date": "15 Φεβρουαρίου 2025", "reason": "Γενική Εξέταση Αίματος", "vet": "Α. Γεωργόπουλος", "next": "15 Φεβρουαρίου 2027" }
               ]
             }
           }
         ]
       }
+    },
+    {
+      "id": "u5",
+      "role": "owner",
+      "username": "giorgos_pap",
+      "password": "geo",
+      "full_name": "Γιώργος Παπαδόπουλος",
+      "email": "giorgos.pap@gmail.com",
+      "afm": "555666777",
+      "phone": "6971234567",
+      "address": "Κυψέλη, Αθήνα",
+      "avatar": "",
+      "owner_details": {
+        "pets": [
+          {
+            "pet_id": "p_princess",
+            "name": "Πριγκίπισσα",
+            "species": "Σκύλος",
+            "breed": "Pitbull",
+            "color": "Καφέ/Λευκό",
+            "gender": "Θηλυκό",
+            "birth_date": "2022-11-10",
+            "microchip": "900123456789001",
+            "weight_kg": "Μεγάλο (> 25 κιλά)",
+            "neutered": true,
+            "image": "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=300&q=80"
+          }
+        ]
+      }
+    },
+    {
+      "id": "u6",
+      "role": "vet",
+      "username": "drmaria",
+      "password": "maria",
+      "full_name": "Δρ. Μαρία Κτηνοτρόφου",
+      "email": "maria.vet@gmail.com",
+      "afm": "998877665",
+      "phone": "2101234567",
+      "vet_details": {
+        "clinic_name": "Athens Vet Center",
+        "license_number": "GR-112233",
+        "specialties": ["Χειρουργική"],
+        "calendar_settings": {
+          "slot_duration": "00:45:00",
+          "start_time": "10:00",
+          "end_time": "18:00"
+        }
+      }
+    }
+  ],
+  "pets": [
+    {
+      "id": "p_kaltsas",
+      "name": "Κάλτσας",
+      "species": "dog",
+      "breed": "Ημίαιμο",
+      "microchip": "553628900032567",
+      "status": "missing",
+      "location": "Διόνυσος",
+      "lat": 38.1000,
+      "lng": 23.8900,
+      "ownerPhone": "6979573553",
+      "image": "/assets/pets/kaltsas.png",
+      "size": "Μεσαίο (10 - 25 κιλά)",
+      "gender": "Αρσενικό",
+      "color": "Μαύρο",
+      "age": "1 έτους",
+      "hair": "Κοντό",
+      "date": "13/11/2025"
+    },
+    {
+      "id": "p_princess",
+      "name": "Πριγκίπισσα",
+      "species": "dog",
+      "breed": "Pitbull",
+      "microchip": "900123456789001",
+      "status": "missing",
+      "location": "Κυψέλη",
+      "lat": 38.0000,
+      "lng": 23.7400,
+      "ownerPhone": "6971234567",
+      "image": "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=300&q=80",
+      "size": "Μεγάλο (> 25 κιλά)",
+      "gender": "Θηλυκό",
+      "color": "Καφέ/Λευκό",
+      "age": "3 ετών",
+      "hair": "Κοντό",
+      "date": "10/11/2025"
+    },
+    {
+      "id": "p3",
+      "name": "Βίκτωρ",
+      "species": "cat",
+      "breed": "Σιαμ",
+      "microchip": "900555666777888",
+      "status": "found",
+      "location": "Ηράκλειο",
+      "lat": 38.0500,
+      "lng": 23.7600,
+      "ownerPhone": "6975558899",
+      "image": "/assets/pets/siam.jpg",
+      "size": "Μικρό (< 10 κιλά)",
+      "gender": "Αρσενικό",
+      "color": "Καφέ-κρεμ",
+      "age": "2 ετών",
+      "hair": "Κοντό",
+      "date": "07/11/2025"
     }
   ]
 }
