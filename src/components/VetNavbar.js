@@ -2,12 +2,20 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 import '../styles/ComponentsLayout.css';
+// 1. Import το Hook του Context
+import { useVetPatient } from './VetPatientContext'; 
 
-// Προσθέσαμε το prop { isPatientFound }
 const VetNavbar = ({ isPatientFound = false }) => {
   const location = useLocation();
   const [isPatientsOpen, setIsPatientsOpen] = useState(false);
   const timeoutRef = useRef(null);
+  
+  // 2. Παίρνουμε το selectedPet από το Context
+  const { selectedPet } = useVetPatient();
+
+  // 3. Καθορίζουμε αν τα μενού θα είναι ενεργά:
+  // Είναι ενεργά αν μας το πει το prop (isPatientFound) Ή αν υπάρχει pet στο Context
+  const enableSubMenu = isPatientFound || !!selectedPet;
 
   const isPatientsActive = location.pathname.includes('/vet/my-patient');
 
@@ -60,11 +68,11 @@ const VetNavbar = ({ isPatientFound = false }) => {
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
-              {/* Προσθέτουμε τον έλεγχο: Αν !isPatientFound, τότε disabled */}
+              {/* Αλλαγή: Χρησιμοποιούμε το enableSubMenu αντί για το isPatientFound */}
               <li>
                 <Link 
                   to="/vet/my-patient/pet-record" 
-                  className={`sub-item ${isActive('/vet/my-patient/pet-record') ? 'sub-active' : ''} ${!isPatientFound ? 'disabled' : ''}`}
+                  className={`sub-item ${isActive('/vet/my-patient/pet-record') ? 'sub-active' : ''} ${!enableSubMenu ? 'disabled' : ''}`}
                 >
                   <ChevronRight size={14} className="sub-icon" />
                   Κτηνιατρικός Φάκελος
@@ -72,8 +80,8 @@ const VetNavbar = ({ isPatientFound = false }) => {
               </li>
               <li>
                 <Link 
-                  to="/vet/my-patient/my-forms" 
-                  className={`sub-item ${isActive('/vet/my-patient/my-forms') ? 'sub-active' : ''} ${!isPatientFound ? 'disabled' : ''}`}
+                  to="/vet/my-patient/forms" 
+                  className={`sub-item ${isActive('/vet/my-patient/forms') ? 'sub-active' : ''} ${!enableSubMenu ? 'disabled' : ''}`}
                 >
                   <ChevronRight size={14} className="sub-icon" />
                   Δηλώσεις
@@ -82,7 +90,7 @@ const VetNavbar = ({ isPatientFound = false }) => {
               <li>
                 <Link 
                   to="/vet/my-patient/visit-history" 
-                  className={`sub-item ${isActive('/vet/my-patient/visit-history') ? 'sub-active' : ''} ${!isPatientFound ? 'disabled' : ''}`}
+                  className={`sub-item ${isActive('/vet/my-patient/visit-history') ? 'sub-active' : ''} ${!enableSubMenu ? 'disabled' : ''}`}
                 >
                   <ChevronRight size={14} className="sub-icon" />
                   Ιστορικό Επισκέψεων

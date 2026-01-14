@@ -12,6 +12,11 @@ const VetAppointmentsPage = () => {
       <Header />
       <Breadcrumb paths={[{ name: "Κτηνίατρος", url: "/vet" }, { name: "τα Ραντεβού μου", url: null }]} />
       <VetNavbar />
+      <div className="page-container">
+        <div className="main-area">
+          <h1 className="page-title">τα Ραντεβού μου</h1>
+        </div>
+      </div>
       <Footer />
     </div>
   );

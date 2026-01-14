@@ -1,11 +1,194 @@
 {
   "users": [
-    { "id": "1", "role": "owner", "full_name": "Γιώργος Παπαδόπουλος" },
-    { "id": "2", "role": "vet", "full_name": "Δρ. Μαρία Κτηνοτρόφου" }
+    {
+      "id": "u1",
+      "role": "vet",
+      "username": "ElpinikiP",
+      "password": "elpiniki",
+      "full_name": "Δρ. Ελπινίκη Πορτοκάλογλου",
+      "email": "elpinikipet@gmail.com",
+      "afm": "362523948",
+      "phone": "2105567890",
+      "avatar": "/assets/avatars/elpiniki.png",
+      "vet_details": {
+        "clinic_name": "PetCare Clinic",
+        "license_number": "GR-998877",
+        "specialties": ["Κτηνίατρος"],
+        "calendar_settings": {
+          "slot_duration": "00:30:00",
+          "start_time": "09:00",
+          "end_time": "21:00"
+        }
+      }
+    },
+    {
+      "id": "u2",
+      "role": "owner",
+      "username": "claire",
+      "password": "claire",
+      "full_name": "Κλαίρη Δενδροπούλου",
+      "email": "crystalclaire@gmail.com",
+      "afm": "123456789",
+      "phone": "6945222222",
+      "address": "Ερμού 15, Αθήνα",
+      "avatar": "/assets/avatars/klairi.png",
+      "owner_details": {
+        "pets": [
+          {
+            "pet_id": "p1",
+            "name": "Εκλέρ",
+            "species": "Σκύλος",
+            "breed": "Κοκόνι",
+            "color": "Μπεζ",
+            "gender": "Θηλυκό",
+            "birth_date": "2019-03-17",
+            "microchip": "900123456789001",
+            "weight_kg": "Μικρό (< 10 κιλά)",
+            "neutered": true,
+            "image": "/assets/pets/kokoni.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "u3",
+      "role": "owner",
+      "username": "william darling",
+      "password": "william",
+      "full_name": "Γουλιέλμος Περικαψύλιος",
+      "email": "varonos@gmail.com",
+      "afm": "987654321",
+      "phone": "6975558899",
+      "address": "Μ. Αλεξάνδρου 9, Εκάλη",
+      "owner_details": {
+        "pets": [
+          {
+            "pet_id": "p2",
+            "name": "Μαρσαλία",
+            "species": "Γάτα",
+            "breed": "Περσίας",
+            "color": "Λευκό",
+            "gender": "Θηλυκό",
+            "birth_date": "2022",
+            "microchip": "900987654321002",
+            "weight_kg": "Μικρό (< 10 κιλά)",
+            "neutered": false,
+            "image": "/assets/pets/persian.jpg"
+          },
+          {
+            "pet_id": "p3",
+            "name": "Βίκτωρ",
+            "species": "Γάτα",
+            "breed": "Σιαμ",
+            "color": "Καφέ-κρεμ",
+            "gender": "Αρσενικό",
+            "birth_date": "2021-11-20",
+            "microchip": "900555666777888",
+            "weight_kg": "Μικρό (< 10 κιλά)",
+            "neutered": true,
+            "image": "/assets/pets/siam.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "id": "u4",
+      "role": "owner",
+      "username": "chillguy",
+      "password": "123",
+      "full_name": "Κωνσταντίνος Αυγουλόπουλος",
+      "email": "chillguy@gmail.com",
+      "afm": "345554241",
+      "phone": "6979573553",
+      "address": "Ολύμπου 13",
+      "city": "Άλιμος",
+      "zip": "17456",
+      "avatar": "/assets/avatars/konstantinos.png",
+      "owner_details": {
+        "pets": [
+          {
+            "pet_id": "p_kaltsas",
+            "name": "Κάλτσας",
+            "species": "Σκύλος",
+            "breed": "Ημίαιμο",
+            "color": "Μαύρο",
+            "gender": "Αρσενικό",
+            "birth_date": "2024-05-20",
+            "microchip": "553628900032567",
+            "weight_kg": "Μεσαίο (10 - 25 κιλά)",
+            "coat": "Κοντό",
+            "neutered": true,
+            "image": "/assets/pets/kaltsas.png",
+            "medical_history": {
+              "vaccines": [
+                { "id": 1, "date": "27 Ιουνίου 2024", "product": "Nobivac DHPPi", "reason": "-", "vet": "Α. Γεωργόπουλος", "next": "27 Ιουλίου 2024" },
+                { "id": 2, "date": "25 Ιουλίου 2024", "product": "VERSICAN Plus L4R", "reason": "Αντιλυσσικό", "vet": "Α. Γεωργόπουλος", "next": "25 Αυγούστου 2024" },
+                { "id": 5, "date": "13 Νοεμβρίου 2024", "product": "VERSIGUARD Rabies", "reason": "Αντιλυσσικό", "vet": "Α. Γεωργόπουλος", "next": "13 Νοεμβρίου 2025" }
+              ],
+              "surgeries": [
+                { "id": 1, "date": "19 Φεβρουαρίου 2025", "type": "Στείρωση", "vet": "Α. Γεωργόπουλος" }
+              ],
+              "exams": [
+                { "id": 1, "date": "15 Φεβρουαρίου 2025", "reason": "Γενική Εξέταση Αίματος", "vet": "Α. Γεωργόπουλος", "next": "15 Φεβρουαρίου 2027" }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "u5",
+      "role": "owner",
+      "username": "giorgos_pap",
+      "password": "geo",
+      "full_name": "Γιώργος Παπαδόπουλος",
+      "email": "giorgos.pap@gmail.com",
+      "afm": "555666777",
+      "phone": "6971234567",
+      "address": "Κυψέλη, Αθήνα",
+      "avatar": "",
+      "owner_details": {
+        "pets": [
+          {
+            "pet_id": "p_princess",
+            "name": "Πριγκίπισσα",
+            "species": "Σκύλος",
+            "breed": "Pitbull",
+            "color": "Καφέ/Λευκό",
+            "gender": "Θηλυκό",
+            "birth_date": "2022-11-10",
+            "microchip": "900123456789001",
+            "weight_kg": "Μεγάλο (> 25 κιλά)",
+            "neutered": true,
+            "image": "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=300&q=80"
+          }
+        ]
+      }
+    },
+    {
+      "id": "u6",
+      "role": "vet",
+      "username": "drmaria",
+      "password": "maria",
+      "full_name": "Δρ. Μαρία Κτηνοτρόφου",
+      "email": "maria.vet@gmail.com",
+      "afm": "998877665",
+      "phone": "2101234567",
+      "vet_details": {
+        "clinic_name": "Athens Vet Center",
+        "license_number": "GR-112233",
+        "specialties": ["Χειρουργική"],
+        "calendar_settings": {
+          "slot_duration": "00:45:00",
+          "start_time": "10:00",
+          "end_time": "18:00"
+        }
+      }
+    }
   ],
   "pets": [
     {
-      "id": "p1",
+      "id": "p_kaltsas",
       "name": "Κάλτσας",
       "species": "dog",
       "breed": "Ημίαιμο",
@@ -14,8 +197,8 @@
       "location": "Διόνυσος",
       "lat": 38.1000,
       "lng": 23.8900,
-      "ownerPhone": "210 5567 890",
-      "image": "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=300&q=80",
+      "ownerPhone": "6979573553",
+      "image": "/assets/pets/kaltsas.png",
       "size": "Μεσαίο (10 - 25 κιλά)",
       "gender": "Αρσενικό",
       "color": "Μαύρο",
@@ -24,7 +207,7 @@
       "date": "13/11/2025"
     },
     {
-      "id": "p2",
+      "id": "p_princess",
       "name": "Πριγκίπισσα",
       "species": "dog",
       "breed": "Pitbull",
@@ -46,19 +229,19 @@
       "id": "p3",
       "name": "Βίκτωρ",
       "species": "cat",
-      "breed": "Άγκυρας",
-      "microchip": "900987654321222",
+      "breed": "Σιαμ",
+      "microchip": "900555666777888",
       "status": "found",
       "location": "Ηράκλειο",
       "lat": 38.0500,
       "lng": 23.7600,
-      "ownerPhone": "6989998888",
-      "image": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=300&q=80",
+      "ownerPhone": "6975558899",
+      "image": "/assets/pets/siam.jpg",
       "size": "Μικρό (< 10 κιλά)",
       "gender": "Αρσενικό",
-      "color": "Λευκό",
+      "color": "Καφέ-κρεμ",
       "age": "2 ετών",
-      "hair": "Μακρύ",
+      "hair": "Κοντό",
       "date": "07/11/2025"
     }
   ]
