@@ -1,0 +1,211 @@
+/* --- Γενικά Layout Styles (υπάρχοντα) --- */
+.vet-dashboard-bg {
+  background-color: #f4f6f9;
+  min-height: 100vh;
+}
+
+.vet-dashboard-layout {
+  display: flex;
+  justify-content: center;
+  /* padding: 20px; */
+  padding-left: 250px;
+  /* Χώρος για το sidebar */
+
+}
+
+.dashboard-main {
+  width: 100%;
+  max-width: 1600px;
+}
+
+/* --- Hero Section Styling --- */
+.dashboard-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: white;
+  padding: 30px;
+  border-radius: 12px;
+  margin-bottom: -20px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+  margin-top: 20px;
+}
+
+.dashboard-title {
+  font-size: 3rem;
+  color: #87CEEB;
+  /* Sky Blue */
+  font-weight: 700;
+  margin-top: -80px;
+}
+
+.search-row {
+  margin-top: 50px;
+  margin-left: 30px;
+}
+
+.search-input-wrapper {
+  position: relative;
+  width: 300px;
+  margin-bottom: 20px;
+}
+
+.search-input-wrapper input {
+  width: 100%;
+  padding: 12px 45px 12px 20px;
+  border-radius: 30px;
+  border: 1px solid #e0e0e0;
+  background-color: #f8f9fa;
+  outline: none;
+}
+
+.search-input-wrapper .search-icon {
+  position: absolute;
+  right: -45px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #666;
+}
+
+.new-pet-btn {
+  background-color: #2D9CDB;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 6px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 20px;
+  margin-left: 100px;
+}
+
+.new-pet-btn:hover {
+  background-color: #227aaf;
+}
+
+.hero-image-area img {
+  max-width: 600px;
+  height: 300px;
+}
+
+/* --- CALENDAR CONTAINER & FULLCALENDAR CUSTOMIZATION --- */
+.calendar-container {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  height: 700px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+/* Προσαρμογή του Toolbar του FullCalendar */
+.fc-toolbar-title {
+  font-size: 1.5rem !important;
+  color: #444;
+  font-weight: 600;
+}
+
+.fc-button-primary {
+  background-color: white !important;
+  color: #555 !important;
+  border: 1px solid #ddd !important;
+  box-shadow: none !important;
+  text-transform: capitalize;
+  font-weight: 500;
+}
+
+.fc-button-primary:hover {
+  background-color: #f1f3f5 !important;
+}
+
+.fc-button-active {
+  background-color: #e9ecef !important;
+  color: #222 !important;
+  font-weight: 700 !important;
+  border-color: #ccc !important;
+}
+
+/* --- Event Colors (Mapping από τις κλάσεις που βάλαμε στο JS) --- */
+
+/* Εξέταση (Κίτρινο/Μπεζ) */
+.event-exam {
+  background-color: #FFF3CD !important;
+  border-left: 4px solid #ffc107 !important;
+  color: #856404 !important;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+/* Χειρουργείο (Μεγάλο γκρι/πράσινο στο σχέδιό σου, εδώ βάζω ένα διακριτικό πράσινο) */
+.event-surgery {
+  background-color: #D1E7DD !important;
+  border-left: 4px solid #198754 !important;
+  color: #0f5132 !important;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+/* Επίσκεψη/Blue (Μπλε) */
+.event-blue,
+.event-visit {
+  background-color: #CFE2FF !important;
+  border-left: 4px solid #0d6efd !important;
+  color: #084298 !important;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+/* Dark/Άλλο (Κόκκινο/Ροζ) */
+.event-dark,
+.event-red {
+  background-color: #F8D7DA !important;
+  border-left: 4px solid #dc3545 !important;
+  color: #842029 !important;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+/* Styling των ίδιων των events */
+.fc-event {
+  border-radius: 2px;
+  font-size: 0.85rem;
+  padding: 2px 4px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.fc-timegrid-slot {
+  height: 3em !important;
+  /* Ύψος κελιού ώρας */
+}
+
+/* Χρησιμοποιούμε τη μεταβλητή που ορίσαμε στο React style */
+.fc .fc-timegrid-slot {
+  height: var(--fc-slot-height, 40px) !important;
+  /* Default 40px αν δεν βρει τιμή */
+}
+
+/* Στυλ για τα κουμπιά Zoom (προαιρετικό, για να ταιριάζουν) */
+.tool-btn {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+  color: #555;
+  transition: all 0.2s;
+}
+
+.tool-btn:hover {
+  background: #f0f0f0;
+  color: #2D9CDB;
+}

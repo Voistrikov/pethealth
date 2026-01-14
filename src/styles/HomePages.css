@@ -1,0 +1,680 @@
+/* --- GLOBAL SETTINGS & FONTS --- */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+:root {
+  /* Colors */
+  --primary-green: #329576;
+  --bg-hero: white;
+  --faq-bg: #FFF5EE;
+  --text-dark: #1F2937;
+  --text-gray: #4B5563;
+  --blue-link: #329576;
+  --blue-btn: #1AA2D6;
+  --blue-btn-hover: #148cb9;
+}
+
+body {
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+  background-color: white;
+  color: var(--text-dark);
+}
+
+/* Κοινό Container για όλες τις σελίδες */
+.landing-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-top: 80px; /* Χώρος για το Header */
+}
+
+/* --- HEADER STYLES --- */
+.main-header {
+  background-color: var(--primary-green);
+  color: white;
+  padding: 1rem 1.5rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.header-inner {
+  max-width: 1150px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo-icon {
+  background-color: white;
+  color: var(--primary-green);
+  padding: 0.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-text {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: white;
+  padding: 0.4rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.nav-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.login-btn {
+  background-color: white;
+  color: var(--primary-green);
+  border: none;
+  padding: 0.4rem 1.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.login-btn:hover {
+  background-color: #f0f0f0;
+}
+
+/* =========================================
+   HOME PAGE SPECIFIC STYLES
+   ========================================= */
+
+/* Hero Section (Home) */
+.hero-container {
+  width: 100%;
+  height: 350px;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 11%;
+  box-sizing: border-box;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 650px;
+}
+
+.hero-content h1 {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 3rem;
+  line-height: 0.6;
+  margin: 0 0 20px 0;
+  font-weight: 700;
+}
+
+.green-text {
+  color: #3b8c7a;
+  display: block;
+}
+
+.black-text {
+  color: #000000;
+}
+
+.hero-content p {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 1.25rem;
+  color: #000000;
+  font-weight: 500;
+  line-height: 1.5;
+  margin-top: 20px;
+  /* margin-left: 0px; */
+  max-width: 500px;
+}
+
+/* Green Strip */
+.green-strip {
+  height: 35px;
+  background-color: var(--primary-green);
+  width: 100%;
+}
+
+/* Main Content Wrapper */
+.main-content {
+  flex-grow: 1;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Home Features (Cards) */
+.features-section {
+  width: 100%;
+  background-color: #ffffff;
+  padding: 60px 20px;
+  display: flex;
+  justify-content: center;
+  margin: -2rem auto 0.1rem auto;
+}
+
+.features-container {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.feature-card {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.feature-card:hover {
+  transform: translateX(10px);
+}
+
+.feature-icon-wrapper img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  margin-right: 30px;
+}
+
+.feature-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-content h3 {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 1.5rem;
+  color: var(--primary-green) !important;
+  margin: 0 0 10px 0;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.feature-content p {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 1.1rem;
+  color: #333333;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Lost Pets Section */
+.lost-pets-section {
+  margin-bottom: 4rem;
+  width: 100%;
+}
+
+.lost-pets-header {
+  margin-bottom: 2rem;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.title-row h2 {
+  font-size: 2rem;
+  color: var(--primary-green);
+  font-weight: 700;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.green-line {
+  height: 3px;
+  background-color: var(--primary-green);
+  flex-grow: 1;
+  border-radius: 2px;
+}
+
+.lost-pets-header .subtitle {
+  color: #5fbbb0;
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin-top: 5px;
+  margin-left: 0;
+}
+
+/* Pets Grid */
+.pets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.pet-card {
+  background-color: #FFF5EE;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s;
+}
+
+.pet-card:hover {
+  transform: translateY(-5px);
+}
+
+.pet-image-container {
+  width: 100%;
+  height: 200px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 15px;
+  background-color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pet-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pet-image-placeholder img {
+  width: 80px;
+  opacity: 0.6;
+}
+
+.pet-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pet-info h3 {
+  font-size: 1.2rem;
+  color: #333;
+  margin: 0 0 5px 0;
+  font-weight: 700;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #555;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.info-row .icon {
+  color: #777;
+}
+
+.report-btn {
+  background-color: #0ea5e9;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 0;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s;
+}
+
+.report-btn:hover {
+  background-color: #1AA2D6;
+}
+
+.cta-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.cta-btn {
+  background: #1AA2D6;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: 15px 40px;
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cta-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 8px rgba(0,0,0,0.25);
+}
+
+/* =========================================
+   LANDING PAGES (VET & OWNER) SPECIFIC STYLES
+   ========================================= */
+
+.landing-hero-container {
+  width: 100%;
+  height: 550px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0 10%;
+  box-sizing: border-box;
+  margin-top: 1.5rem;
+  position: relative;
+}
+
+.landing-hero-image {
+  position: absolute;
+  top: -20px;
+  right: 0;
+  width: 100%;
+  height: 90%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 0;
+  opacity: 0.9;
+}
+
+.landing-hero-content {
+  max-width: 700px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 65px;
+  margin-left: 1.5rem;
+  z-index: 1;
+}
+
+.hero-title {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 2.5rem;
+  line-height: 1.2;
+  font-weight: 500;
+  margin: 0; /* Reset default margin */
+}
+
+.text-green {
+  color: var(--primary-green);
+  font-weight: 600;
+}
+
+.text-dark {
+  color: #333;
+  display: block;
+  font-weight: 500;
+}
+
+.hero-cta-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 3rem;
+  margin-left: -15rem;
+  z-index: 2;
+}
+
+.cta-subtitle {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 1.1rem;
+  color: #333;
+  font-weight: 700;
+  margin: 0 0 5px 0;
+}
+
+.text-green-bold {
+  color: var(--primary-green);
+  font-weight: 700;
+}
+
+.landing-signup-btn {
+  background-color: var(--blue-btn);
+  color: white;
+  border: none;
+  padding: 10px 40px;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: background 0.2s ease;
+  margin-bottom: 5px;
+}
+
+.landing-signup-btn:hover {
+  background-color: var(--blue-btn-hover);
+}
+
+.login-prompt {
+  font-size: 0.85rem;
+  color: #666;
+  font-weight: 500;
+  display: flex;
+  gap: 5px;
+}
+
+.login-link {
+  color: #5d9cec;
+  text-decoration: none;
+  font-weight: 700;
+  border-bottom: 1px solid transparent;
+  transition: border-bottom 0.2s;
+}
+
+.login-link:hover {
+  border-bottom: 1px solid #5d9cec;
+}
+
+/* Landing Page Content & Features */
+.landing-page-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.landing-features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  margin-bottom: 4rem;
+  margin-top: -2rem;
+}
+
+.landing-feature-item {
+  display: flex;
+  gap: 25px;
+  align-items: flex-start;
+}
+
+.landing-feature-icon {
+  min-width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.landing-feature-icon img {
+  max-width: 100%;
+  height: auto;
+}
+
+.landing-feature-text h3 {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 10px 0;
+  line-height: 1.4;
+}
+
+.landing-feature-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.landing-feature-bullets li {
+  position: relative;
+  font-size: 0.95rem;
+  color: #374151;
+  line-height: 1.6;
+  margin-bottom: 6px;
+  padding-left: 20px;
+}
+
+.bullet-star {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 0.8rem;
+  color: #000;
+}
+
+/* =========================================
+   SHARED FAQ SECTION (USED IN ALL PAGES)
+   ========================================= */
+.faq-section {
+  margin-bottom: 3rem;
+}
+
+.section-header-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2rem;
+  gap: 20px;
+}
+
+.section-header-row h2 {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 1.8rem;
+  color: var(--primary-green);
+  font-weight: 700;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.green-line-divider {
+  height: 3px;
+  background-color: var(--primary-green);
+  flex-grow: 1;
+  border-radius: 2px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.faq-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.faq-question {
+  width: 100%;
+  text-align: left;
+  padding: 1rem;
+  background-color: var(--faq-bg);
+  border: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-dark);
+}
+
+.faq-question:hover {
+  background-color: #ffe4d1;
+}
+
+.faq-question .highlight {
+  color: var(--primary-green);
+  font-weight: 700;
+}
+
+.faq-answer {
+  padding: 1rem;
+  background-color: white;
+  color: var(--text-gray);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Responsive Landing Page Tweaks */
+@media (max-width: 768px) {
+  .landing-hero-container {
+    background-position: right bottom; 
+    padding: 0 5%;
+    min-height: 350px;
+  }
+
+  .landing-hero-content .hero-title {
+    font-size: 2rem;
+  }
+
+  .landing-feature-item {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .landing-feature-bullets li {
+    padding-left: 0;
+  }
+
+  .bullet-star {
+    position: static;
+    margin-right: 5px;
+  }
+  
+  .hero-cta-group {
+    margin-left: 0;
+  }
+}
