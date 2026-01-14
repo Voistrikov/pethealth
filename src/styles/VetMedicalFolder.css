@@ -1,0 +1,222 @@
+/* VetMedicalFolder.css */
+:root {
+  --section-header-bg: #FDF4E7; /* Το μπεζ φόντο των τίτλων */
+  --section-header-text: #666;
+  /* --primary-green: #2A9D8F;
+  --primary-blue: #2D9CDB; */
+  --primary-orange: #F2994A;
+  --text-dark: #333;
+}
+
+.medical-folder-container {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding-bottom: 50px;
+}
+
+/* --- Top Action Buttons --- */
+.folder-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+  align-items: flex-start;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 25px;
+  border: none;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1rem;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-search { background-color: var(--primary-blue); }
+.btn-print { background-color: var(--primary-orange); }
+
+/* --- Section Headers --- */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background-color: var(--section-header-bg);
+  padding: 10px 20px;
+  border-radius: 30px;
+  margin-bottom: 15px;
+  width: fit-content;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.section-icon-circle {
+  background: white;
+  border-radius: 50%;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-green);
+}
+
+.section-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #777;
+  margin: 0;
+}
+
+/* --- Info Cards (Pet & Owner) --- */
+.info-card-layout {
+  display: flex;
+  gap: 30px;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.info-image-container img {
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 4px solid #f0f0f0;
+}
+
+.info-fields-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-row {
+  display: flex;
+  border-bottom: 1px solid #eee;
+  padding: 8px 0;
+  align-items: center;
+}
+
+.info-label {
+  width: 180px;
+  font-weight: 600;
+  color: #555;
+}
+
+.info-value {
+  flex: 1;
+  color: #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.info-input {
+  flex: 1;
+  padding: 5px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.edit-icon {
+  cursor: pointer;
+  color: #999;
+  font-size: 0.9rem;
+}
+
+.edit-icon:hover { color: var(--primary-blue); }
+
+/* --- Medical Tables --- */
+.table-container {
+  background: #fdfdfd;
+  border-radius: 12px;
+  padding: 10px;
+  border: 1px solid #eee;
+}
+
+.medical-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 15px;
+}
+
+.medical-table th {
+  text-align: left;
+  padding: 12px;
+  background-color: #faf5ef; /* Πολύ απαλό μπεζ */
+  color: #666;
+  font-size: 0.9rem;
+  border-bottom: 2px solid #eee;
+}
+
+.medical-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  color: #444;
+  font-size: 0.95rem;
+}
+
+.table-input {
+  width: 100%;
+  padding: 6px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.sort-btn {
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  padding: 5px 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  margin-left: auto;
+}
+
+.add-row-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+}
+
+.btn-add-entry {
+  background-color: transparent;
+  border: 1px solid #aaa;
+  padding: 5px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #555;
+  transition: all 0.2s;
+}
+
+.btn-add-entry:hover {
+  background-color: #f0f0f0;
+}
+
+.btn-save-entry {
+  background-color: #27AE60;
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: bold;
+}
