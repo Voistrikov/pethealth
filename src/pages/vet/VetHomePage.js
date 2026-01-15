@@ -18,7 +18,7 @@ import VetNavbar from '../../components/vet/VetNavbar';
 import '../../styles/VetHomePage.css';
 
 // Import Context και Data
-import { useVetPatient } from '../../components/vet/VetPatientContext';
+import { useVetPatient } from '../../components/VetPatientContext';
 import usersData from '../../data/users.json';
 
 // Image

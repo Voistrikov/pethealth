@@ -13,7 +13,7 @@ import '../../styles/SubPages.css';
 import vetHeroIllustration from '../../assets/vet_hero_small.png';
 
 // 1. Import το Context Hook
-import { useVetPatient } from '../../components/vet/VetPatientContext';
+import { useVetPatient } from '../../components/VetPatientContext';
 
 const VetPatientPage = () => {
   // 2. Αντί για useState, παίρνουμε τις τιμές και τις συναρτήσεις από το Context
@@ -106,9 +106,9 @@ const VetPatientPage = () => {
 
         <div className="main-area">
           <h1 className="page-title">ο Ασθενής μου</h1>
-          <div className="hero-image-area">
+          {/* <div className="hero-image-area">
             <img src={vetHeroIllustration} style={{position: 'absolute', zIndex: '0', top: '130px', right: '30px'}} alt="Vet Team" />
-          </div>
+          </div> */}
           {!searchResult && (
             <button className="new-pet-btn" onClick={() => alert('Πλοήγηση σε φόρμα...')}>
               <Plus />

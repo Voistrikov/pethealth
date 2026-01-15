@@ -3,7 +3,7 @@ import { PawPrint, User, Syringe, Activity, Stethoscope, ChevronDown } from 'luc
 import PetInfoCard from '../PetInfoCard';
 import OwnerInfoCard from '../OwnerInfoCard';
 import { MedicalTable } from './VetMedicalComponents';
-import { useVetPatient } from './VetPatientContext';
+import { useVetPatient } from '../VetPatientContext';
 import { useAuth } from '../AuthContext'; 
 import '../../styles/VetMedicalFolder.css';
 

@@ -5,6 +5,8 @@ import ScrollToTop from './components/ScrollToTop';
 import HomePage from './pages/HomePage';
 
 import { AuthProvider } from './components/AuthContext';
+import { VetPatientProvider } from './components/VetPatientContext';
+
 import LoginPage from './pages/LoginPage';
 import RegisterVetPage from './pages/RegisterVetPage';
 import RegisterOwnerPage from './pages/RegisterOwnerPage';
@@ -13,7 +15,6 @@ import VetMain from './components/vet/VetMain';
 import OwnerMain from './components/OwnerMain';
 import MissingPetsPage from './pages/MissingPetsPage';
 
-import { VetPatientProvider } from './components/vet/VetPatientContext';
 import VetProfilePage from './pages/vet/VetProfilePage';
 import VetPatientPage from './pages/vet/VetPatientPage';
 import VetPetRecord from './pages/vet/VetPetRecordPage';

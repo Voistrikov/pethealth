@@ -216,3 +216,42 @@
     border: 1px solid #ccc !important; font-size: 0.85rem !important;
   }
 }
+
+/* --- Helper Classes για εναλλαγή Οθόνης/Εκτύπωσης --- */
+
+/* Από default κρύβουμε το print-view στην οθόνη */
+.print-view {
+  display: none !important;
+}
+
+/* Στην εκτύπωση: */
+@media print {
+  /* Κρύβουμε το View της οθόνης (τα tabs) */
+  .screen-view {
+    display: none !important;
+  }
+
+  /* Εμφανίζουμε το Print View */
+  .print-view {
+    display: block !important;
+  }
+
+  /* Εξασφαλίζουμε ότι οι πίνακες φαίνονται σωστά */
+  .print-view .medical-table {
+    border: 1px solid #ccc;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+  
+  .print-view th {
+    background-color: #eee !important;
+    color: black !important;
+    font-weight: bold;
+    border: 1px solid #ccc;
+  }
+  
+  .print-view td {
+    border: 1px solid #ccc;
+    color: black;
+  }
+}

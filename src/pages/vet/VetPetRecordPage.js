@@ -11,7 +11,7 @@ import VetNavbar from '../../components/vet/VetNavbar';
 import VetMedicalFolder from '../../components/vet/VetMedicalFolder'; 
 
 // Context & Styles
-import { useVetPatient } from '../../components/vet/VetPatientContext';
+import { useVetPatient } from '../../components/VetPatientContext';
 import '../../styles/VetMedicalFolder.css'; 
 
 const VetPetRecordPage = () => {

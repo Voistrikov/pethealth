@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 import '../../styles/ComponentsLayout.css';
 // 1. Import το Hook του Context
-import { useVetPatient } from './VetPatientContext'; 
+import { useVetPatient } from '../VetPatientContext'; 
 
 const VetNavbar = ({ isPatientFound = false }) => {
   const location = useLocation();
