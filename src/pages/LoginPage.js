@@ -122,9 +122,15 @@ const LoginPage = () => {
                 </button>
               </div>
 
-              <Link to="/forgot-password" className="forgot-pass-link">
+              
+              <a 
+                href="https://youtu.be/E4WlUXrJgy4" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="forgot-pass-link"
+              >
                 Ξέχασα τον κωδικό μου
-              </Link>
+              </a>
             </div>
 
             <button type="submit" className="login-submit-btn">
