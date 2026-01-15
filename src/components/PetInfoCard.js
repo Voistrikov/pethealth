@@ -1,11 +1,13 @@
 import React from 'react';
-import { PawPrint } from 'lucide-react';
-import '../styles/VetCards.css'; // Import το νέο CSS
+import { PawPrint, ArrowLeft } from 'lucide-react'; // Προσθήκη ArrowLeft
+import '../styles/VetCards.css';
+import defaultDogImage from '../assets/default_dog.png';
+import defaultCatImage from '../assets/default_cat.png';
 
-const PetInfoCard = ({ pet }) => {
+// Προσθήκη του prop 'onBack'
+const PetInfoCard = ({ pet, onBack }) => {
   if (!pet) return null;
 
-  // Helper function για την ηλικία (μεταφέρθηκε εδώ)
   const calculateAge = (birthDate) => {
     const today = new Date();
     const birth = new Date(birthDate);
@@ -17,18 +19,48 @@ const PetInfoCard = ({ pet }) => {
     return `${age} ετών`;
   };
 
+  // Συνάρτηση για όταν δεν βρίσκεται η εικόνα
+  const defaultPetImage = (e) => {
+    e.target.onerror = null;
+    // Βάζουμε μια generic εικόνα ή ένα placeholder
+    if (pet.species === 'Σκύλος') {
+      e.target.src = defaultDogImage; // Παράδειγμα placeholder για σκύλο
+    } else {
+      e.target.src = defaultCatImage; // Παράδειγμα placeholder για γάτα
+    }
+  };
+
   return (
     <div className="info-card">
       <div className="card-header-pill">
+        {/* Αν υπάρχει η λειτουργία onBack, εμφανίζουμε το βελάκι */}
+        {onBack && (
+          <button
+            onClick={onBack}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              marginRight: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              color: '#555'
+            }}
+            title="Επιστροφή στη λίστα"
+          >
+            <ArrowLeft size={20} />
+          </button>
+        )}
+
         <PawPrint size={20} color="#e67e22" />
-        <span>Στοιχεία Κατοικιδίου</span>
+        <span style={{ marginLeft: onBack ? '0' : '8px' }}>Στοιχεία Κατοικιδίου</span>
       </div>
 
       <div className="card-content">
         <img
-          src={pet.image || "/assets/pets/default-pet.jpg"}
-          alt={pet.name}
+          src={pet.image || defaultPetImage}
           className="pet-image-large"
+          onError={defaultPetImage}          
         />
 
         <table className="data-table">

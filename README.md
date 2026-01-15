@@ -1,6 +1,12 @@
+# npm install
+
 npm install @fullcalendar/react @fullcalendar/daygrid @fullcalendar/timegrid @fullcalendar/list @fullcalendar/interaction react-icons
 
 npm install lucide-react
+
+npm install leaflet react-leaflet
+
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # 
 
 # Getting Started with Create React App
 

@@ -11,6 +11,11 @@ const VetReviewsPage = () => {
       <Header />
       <Breadcrumb paths={[{ name: "Κτηνίατρος", url: "/vet" }, { name: "οι Αξιολογήσεις μου", url: null }]} />
         <VetNavbar />
+        <div className="page-container">
+        <div className="main-area">
+          <h1 className="page-title">οι Αξιολογήσεις μου</h1>
+        </div>
+      </div>
       <Footer />
     </div>
   );
