@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react'; // ΝΕΟ: Προσθήκη useRef
 import { useNavigate } from 'react-router-dom';
-import { Plus, X, SaveIcon, Edit, CameraIcon, Copy } from 'lucide-react';
+import { Plus, X, SaveIcon, Edit, CameraIcon, Copy, Trash2 } from 'lucide-react'; // Πρόσθεσε το Trash2
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import VetNavbar from '../../components/vet/VetNavbar';
@@ -12,6 +12,9 @@ const VetProfilePage = () => {
   const [originalVet, setOriginalVet] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
+  
+  // ΝΕΟ: Ref για το κρυφό input αρχείων
+  const fileInputRef = useRef(null);
 
   const navigate = useNavigate();
   const API_URL = "http://localhost:5000/users"; 
@@ -22,55 +25,28 @@ const VetProfilePage = () => {
   };
 
   useEffect(() => {
-    // 1. Διάβασμα χρήστη από LocalStorage
     const storedUserStr = localStorage.getItem('user');
-    
-    if (!storedUserStr) {
-      navigate('/login');
-      return;
-    }
+    if (!storedUserStr) { navigate('/login'); return; }
 
     const currentUser = JSON.parse(storedUserStr);
-
     // Προαιρετικά: Έλεγχος αν είναι vet
-    if (currentUser.role !== 'vet') {
-        alert("Δεν έχετε δικαίωμα πρόσβασης.");
-        navigate('/'); 
-        return;
-    }
+    // if (currentUser.role !== 'vet') { alert("Δεν έχετε δικαίωμα πρόσβασης."); navigate('/'); return; }
 
-    // 2. Fetch τα δεδομένα του logged-in χρήστη
     fetch(`${API_URL}/${currentUser.id}`)
       .then(res => res.json())
       .then(data => {
-        // --- DATA SANITIZATION (Η ΛΥΣΗ ΓΙΑ ΤΑ CRASHES) ---
-        // Ελέγχουμε αν λείπουν βασικά αντικείμενα και τα δημιουργούμε
-        
+        // --- DATA SANITIZATION ---
         if (!data.vet_details) data.vet_details = {};
-        
-        // Αρχικοποίηση Τηλεφώνων
-        if (!Array.isArray(data.vet_details.phones)) {
-            data.vet_details.phones = [];
-        }
-
-        // Αρχικοποίηση Εκπαίδευσης
+        if (!Array.isArray(data.vet_details.phones)) data.vet_details.phones = [];
         if (!data.vet_details.education) data.vet_details.education = {};
-        if (!Array.isArray(data.vet_details.education.degrees)) {
-            data.vet_details.education.degrees = [];
-        }
-
-        // Αρχικοποίηση Ωραρίου (Εδώ χτυπούσε το λάθος σου)
-        if (!data.vet_details.operating_hours) {
-            data.vet_details.operating_hours = {};
-        }
-        
-        // Βεβαιωνόμαστε ότι κάθε μέρα υπάρχει ως πίνακας
+        if (!Array.isArray(data.vet_details.education.degrees)) data.vet_details.education.degrees = [];
+        if (!data.vet_details.operating_hours) data.vet_details.operating_hours = {};
         Object.keys(daysMap).forEach(day => {
             if (!Array.isArray(data.vet_details.operating_hours[day])) {
                 data.vet_details.operating_hours[day] = [];
             }
         });
-        // ---------------------------------------------------
+        // ---------------------------
 
         setVet(data);
         setOriginalVet(JSON.parse(JSON.stringify(data))); 
@@ -91,6 +67,38 @@ const VetProfilePage = () => {
       current[path[path.length - 1]] = val;
       return newVet;
     });
+  };
+
+  // --- ΝΕΟ: Handler για την επιλογή φωτογραφίας ---
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // Προαιρετικός έλεγχος μεγέθους (π.χ. όριο 2MB επειδή το base64 βαραίνει το json)
+    if (file.size > 2 * 1024 * 1024) {
+        alert("Το αρχείο είναι πολύ μεγάλο. Παρακαλώ επιλέξτε εικόνα μικρότερη από 2MB.");
+        return;
+    }
+
+    // Χρήση FileReader για μετατροπή της εικόνας σε Base64 string
+    const reader = new FileReader();
+    reader.onloadend = () => {
+        // Το result είναι ένα μακρύ string τύπου "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
+        const base64String = reader.result;
+        // Ενημερώνουμε το state όπως κάνουμε και με τα άλλα πεδία
+        handleChange(base64String, ['avatar']);
+    };
+    // Διαβάζουμε το αρχείο ως Data URL
+    reader.readAsDataURL(file);
+  };
+
+  // --- ΝΕΟ: Handler για διαγραφή φωτογραφίας ---
+  const handleRemoveAvatar = () => {
+    if (window.confirm("Είστε σίγουροι ότι θέλετε να αφαιρέσετε τη φωτογραφία;")) {
+        // Ορίζουμε το avatar ως κενό string. 
+        // Ο κώδικας στο render θα δείξει αυτόματα το default.png
+        handleChange("", ['avatar']); 
+    }
   };
 
   const handleArrayChange = (val, index, arrayPath) => {
@@ -198,7 +206,6 @@ const VetProfilePage = () => {
   };
 
   const handleSave = () => {
-    // Αποθήκευση στο σωστό ID
     fetch(`${API_URL}/${vet.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -207,11 +214,8 @@ const VetProfilePage = () => {
       .then(() => {
         setOriginalVet(JSON.parse(JSON.stringify(vet)));
         setIsEditing(false);
-        
-        // Ενημέρωση και του LocalStorage για να μείνουν τα νέα στοιχεία (π.χ. όνομα)
         const currentUser = JSON.parse(localStorage.getItem('user'));
-        const updatedUser = { ...currentUser, ...vet };
-        localStorage.setItem('user', JSON.stringify(updatedUser));
+        localStorage.setItem('user', JSON.stringify({ ...currentUser, ...vet }));
       })
       .catch(err => alert("Error saving data"));
   };
@@ -255,11 +259,39 @@ const VetProfilePage = () => {
             <div className="profile-left">
               <div className="section-title">Φωτογραφία</div>
               <div className="profile-img-box">
+                {/* Αν το vet.avatar είναι κενό, δείχνει το default.png */}
                 <img src={vet.avatar || "/assets/avatars/default_user.png"} alt="Vet Profile" />
+                
                 {isEditing && (
-                  <button className="avatar-edit-overlay" onClick={() => alert("Upload logic here")}>
-                    <CameraIcon size={16}/> Αλλαγή
-                  </button>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px', alignItems: 'center' }}>
+                    
+                    {/* Κουμπί Αλλαγής */}
+                    <button 
+                        className="avatar-edit-overlay" 
+                        style={{ margin: 0, width: '100%', justifyContent: 'center' }} 
+                        onClick={() => fileInputRef.current.click()}
+                    >
+                        <CameraIcon size={16}/> Αλλαγή
+                    </button>
+
+                    {/* ΝΕΟ: Κουμπί Αφαίρεσης */}
+                    <button 
+                        className="avatar-edit-overlay" 
+                        style={{ margin: 0, width: '100%', justifyContent: 'center', color: '#e74c3c', borderColor: '#e74c3c' }} 
+                        onClick={handleRemoveAvatar}
+                    >
+                        <Trash2 size={16}/> Αφαίρεση
+                    </button>
+
+                    {/* Κρυφό Input */}
+                    <input 
+                        type="file" 
+                        ref={fileInputRef} 
+                        style={{display: 'none'}} 
+                        accept="image/*"
+                        onChange={handleFileChange}
+                    />
+                  </div>
                 )}
               </div>
             </div>
@@ -359,7 +391,6 @@ const VetProfilePage = () => {
                    <div className='info-label' style={{marginTop: '20px', marginBottom: '10px'}}>Ωράριο Λειτουργίας</div>
                    <div className="schedule-container">
                     {Object.entries(daysMap).map(([key, label], index) => {
-                      // Πλέον είμαστε σίγουροι ότι το operating_hours[key] είναι πίνακας (ή άδειος)
                       const isOpen = details.operating_hours[key] && details.operating_hours[key].length > 0;
                       
                       return (
