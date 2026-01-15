@@ -180,55 +180,6 @@ const VetHomePage = () => {
                             <img src={vetHeroIllustration} alt="Vet Team" />
                         </div>
                     </div>
-
-                    {/* --- CALENDAR SECTION (FullCalendar) --- */}
-                    <div className="calendar-container">
-                        {/* Toolbar με τα κουμπιά Zoom */}
-                        <div className="calendar-toolbar-custom" style={{ marginBottom: '10px', display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                            <button onClick={handleZoomOut} className="tool-btn" title="Σμίκρυνση">
-                                <ZoomOut size={20} />
-                            </button>
-                            <button onClick={handleZoomIn} className="tool-btn" title="Μεγέθυνση">
-                                <ZoomIn size={20} />
-                            </button>
-                        </div>
-
-                        {/* Περνάμε τη μεταβλητή CSS στο wrapper του ημερολογίου */}
-                        <div style={{ "--fc-slot-height": `${slotHeight}px`, height: '100%' }}>
-                            <FullCalendar
-                                plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
-                                initialView="timeGridWeek"
-                                headerToolbar={{
-                                    left: 'prev,next today',
-                                    center: 'title',
-                                    right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
-                                }}
-                                locale={elLocale} // Ελληνικά
-
-                                // Ρυθμίσεις Εμφάνισης
-                                slotMinTime="07:00:00"
-                                slotMaxTime="23:00:00"
-                                allDaySlot={false}
-                                slotDuration="00:30:00"
-                                height="100%"
-                                contentHeight={700}
-                                expandRows={true}
-                                stickyHeaderDates={true}
-
-                                // Δεδομένα & Interactivity
-                                events={events}
-                                editable={true} // Drag & Drop
-                                selectable={true} // Click & Drag to create
-                                selectMirror={true}
-                                dayMaxEvents={true}
-
-                                // Handlers
-                                select={handleDateSelect}
-                                eventClick={handleEventClick}
-                                eventDrop={handleEventDrop}
-                            />
-                        </div>
-                    </div>
                 </main>
             </div>
             <Footer />

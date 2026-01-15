@@ -189,3 +189,193 @@
   background: #f0f0f0;
   color: #2D9CDB;
 }
+
+/* =========================================
+   OWNER DASHBOARD & PET CARDS
+   ========================================= */
+
+/* --- Typography --- */
+.owner-dashboard-title {
+  margin-bottom: 20px;
+  color: #8ecae6;
+  font-size: 2.5rem;
+  padding-left: 20px;
+  font-weight: 700;
+}
+
+.section-title {
+  margin-bottom: 15px;
+  color: #555;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* --- Carousel Section --- */
+.carousel-section {
+  margin-bottom: 40px;
+  padding: 0 20px;
+}
+
+.pets-carousel-container {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding-bottom: 15px;
+  scroll-behavior: smooth;
+  scrollbar-width: thin; /* Firefox */
+}
+
+/* Custom Scrollbar for Webkit (Chrome, Safari) */
+.pets-carousel-container::-webkit-scrollbar {
+  height: 8px;
+}
+.pets-carousel-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+.pets-carousel-container::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 4px;
+}
+.pets-carousel-container::-webkit-scrollbar-thumb:hover {
+  background: #bbb;
+}
+
+.no-pets-message {
+  padding: 20px;
+  background-color: #FFF5EE;
+  border-radius: 8px;
+  text-align: center;
+  color: #666;
+  font-style: italic;
+}
+
+/* --- Pet Info Card Component --- */
+.pet-mini-card {
+  min-width: 280px;
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid #f0f0f0;
+  transition: transform 0.2s;
+  cursor: default;
+}
+
+.pet-mini-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+}
+
+.pet-image-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-bottom: 10px;
+  border: 3px solid #FFF5EE;
+  background-color: #fafafa;
+}
+
+.pet-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pet-card-name {
+  margin: 0 0 5px 0;
+  color: #333;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.pet-card-details {
+  margin: 0 0 20px 0;
+  font-size: 0.9rem;
+  color: #777;
+}
+
+.pet-actions-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+/* --- Action Buttons (Common) --- */
+.pet-action-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+/* Button: Health Record (Beige) */
+.btn-health {
+  background-color: #FFF5EE;
+  border: 1px solid #EADBC8;
+  color: #555;
+}
+
+.btn-health:hover {
+  background-color: #faebd7;
+  border-color: #deb887;
+  transform: translateY(-2px);
+}
+
+/* Button: Vet Visit (Cyan) */
+.btn-visit {
+  background-color: #E0F7FA;
+  border: 1px solid #B2EBF2;
+  color: #006064;
+}
+
+.btn-visit:hover {
+  background-color: #B2EBF2;
+  border-color: #80DEEA;
+  transform: translateY(-2px);
+}
+
+/* --- Calendar Section Specifics --- */
+.calendar-section-wrapper {
+  margin-top: 20px;
+  padding: 0 20px;
+}
+
+.calendar-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.calendar-header-title {
+  margin: 0;
+  color: #555;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.calendar-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.calendar-wrapper-styled {
+  background-color: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  /* Το height ελέγχεται inline μέσω CSS Variable για το zoom */
+}

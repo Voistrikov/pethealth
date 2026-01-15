@@ -10,17 +10,19 @@ import VetPatientSearch from '../../components/vet/VetPatientSearch';
 import PetSelector from '../../components/PetSelector';
 import '../../styles/SubPages.css';
 
+import vetHeroIllustration from '../../assets/vet_hero_small.png';
+
 // 1. Import το Context Hook
 import { useVetPatient } from '../../components/vet/VetPatientContext';
 
 const VetPatientPage = () => {
   // 2. Αντί για useState, παίρνουμε τις τιμές και τις συναρτήσεις από το Context
-  const { 
-    searchResult, 
-    setSearchResult, 
-    selectedPet, 
-    setSelectedPet, 
-    clearSearch 
+  const {
+    searchResult,
+    setSearchResult,
+    selectedPet,
+    setSelectedPet,
+    clearSearch
   } = useVetPatient();
 
   const [searchInputs, setSearchInputs] = useState({ microchip: '', afm: '' });
@@ -28,53 +30,53 @@ const VetPatientPage = () => {
 
   const handleSearch = async (type) => { // Πρόσθεσε το async
     setError('');
-    setSelectedPet(null); 
+    setSelectedPet(null);
     setSearchResult(null);
 
     try {
-        // 1. Ζητάμε ΟΛΟΥΣ τους χρήστες από τον server
-        const response = await fetch('http://localhost:5000/users');
-        const users = await response.json();
+      // 1. Ζητάμε ΟΛΟΥΣ τους χρήστες από τον server
+      const response = await fetch('http://localhost:5000/users');
+      const users = await response.json();
 
-        let foundOwner = null;
-        let foundPets = [];
-        let specificPet = null;
+      let foundOwner = null;
+      let foundPets = [];
+      let specificPet = null;
 
-        if (type === 'microchip') {
-          if (!searchInputs.microchip) return;
-          foundOwner = users.find(u => 
-            u.role === 'owner' && 
-            u.owner_details.pets.some(p => p.microchip === searchInputs.microchip)
-          );
-          if (foundOwner) {
-            foundPets = foundOwner.owner_details.pets;
-            specificPet = foundPets.find(p => p.microchip === searchInputs.microchip);
-          }
-        } else if (type === 'afm') {
-          if (!searchInputs.afm) return;
-          foundOwner = users.find(u => 
-            u.role === 'owner' && u.afm === searchInputs.afm
-          );
-          if (foundOwner) {
-            foundPets = foundOwner.owner_details.pets;
-          }
-        }
-
+      if (type === 'microchip') {
+        if (!searchInputs.microchip) return;
+        foundOwner = users.find(u =>
+          u.role === 'owner' &&
+          u.owner_details.pets.some(p => p.microchip === searchInputs.microchip)
+        );
         if (foundOwner) {
-          setSearchResult({ owner: foundOwner, pets: foundPets });
-
-          if (specificPet) {
-            setSelectedPet(specificPet);
-          } else if (foundPets.length === 1) {
-            setSelectedPet(foundPets[0]);
-          }
-        } else {
-          setError('Δεν βρέθηκε κατοικίδιο ή ιδιοκτήτης με αυτά τα στοιχεία.');
+          foundPets = foundOwner.owner_details.pets;
+          specificPet = foundPets.find(p => p.microchip === searchInputs.microchip);
         }
+      } else if (type === 'afm') {
+        if (!searchInputs.afm) return;
+        foundOwner = users.find(u =>
+          u.role === 'owner' && u.afm === searchInputs.afm
+        );
+        if (foundOwner) {
+          foundPets = foundOwner.owner_details.pets;
+        }
+      }
+
+      if (foundOwner) {
+        setSearchResult({ owner: foundOwner, pets: foundPets });
+
+        if (specificPet) {
+          setSelectedPet(specificPet);
+        } else if (foundPets.length === 1) {
+          setSelectedPet(foundPets[0]);
+        }
+      } else {
+        setError('Δεν βρέθηκε κατοικίδιο ή ιδιοκτήτης με αυτά τα στοιχεία.');
+      }
 
     } catch (err) {
-        console.error(err);
-        setError('Σφάλμα σύνδεσης με τον server (βεβαιώσου ότι τρέχει το json-server).');
+      console.error(err);
+      setError('Σφάλμα σύνδεσης με τον server (βεβαιώσου ότι τρέχει το json-server).');
     }
   };
 
@@ -104,10 +106,12 @@ const VetPatientPage = () => {
 
         <div className="main-area">
           <h1 className="page-title">ο Ασθενής μου</h1>
-
+          <div className="hero-image-area">
+            <img src={vetHeroIllustration} style={{position: 'absolute', zIndex: '0', top: '130px', right: '30px'}} alt="Vet Team" />
+          </div>
           {!searchResult && (
             <button className="new-pet-btn" onClick={() => alert('Πλοήγηση σε φόρμα...')}>
-              <Plus/>
+              <Plus />
               Νέο Κατοικίδιο
             </button>
           )}
@@ -115,7 +119,7 @@ const VetPatientPage = () => {
           {error && <div className="error-message">{error}</div>}
 
           {!searchResult ? (
-            <VetPatientSearch 
+            <VetPatientSearch
               inputs={searchInputs}
               onInputChange={handleInputChange}
               onSearch={handleSearch}
@@ -124,30 +128,30 @@ const VetPatientPage = () => {
             <div className="results-view-container">
               <div className="action-bar">
                 <button className="new-search-btn" onClick={resetSearch}>
-                  <Search/>
+                  <Search />
                   Νέα Αναζήτηση
                 </button>
               </div>
 
               <div className="results-grid">
                 {selectedPet ? (
-                  <PetInfoCard 
-                      pet={selectedPet} 
-                      onBack={
-                          searchResult.pets.length > 1 
-                          ? () => setSelectedPet(null) 
-                          : null
-                      }
+                  <PetInfoCard
+                    pet={selectedPet}
+                    onBack={
+                      searchResult.pets.length > 1
+                        ? () => setSelectedPet(null)
+                        : null
+                    }
                   />
                 ) : (
-                  <PetSelector 
-                    pets={searchResult.pets} 
-                    onSelect={(pet) => setSelectedPet(pet)} 
+                  <PetSelector
+                    pets={searchResult.pets}
+                    onSelect={(pet) => setSelectedPet(pet)}
                   />
                 )}
 
                 <OwnerInfoCard owner={searchResult.owner} />
-                
+
                 {selectedPet && (
                   <button className="adoption-btn" onClick={() => alert('Λειτουργία μεταβίβασης...')}>
                     Μεταβίβαση Υιοθεσίας
