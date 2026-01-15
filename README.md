@@ -6,6 +6,8 @@ npm install lucide-react
 
 npm install leaflet react-leaflet
 
+npm install react-to-print
+
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # 
 
 # Getting Started with Create React App
