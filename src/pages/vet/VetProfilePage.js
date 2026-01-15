@@ -1,91 +1,507 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useReactToPrint } from 'react-to-print';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Printer, PawPrint, User, Syringe, Activity, Stethoscope, ChevronDown } from 'lucide-react';
-
-// Components
+import { Plus, X, SaveIcon, Edit, CameraIcon, Copy } from 'lucide-react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
-import Breadcrumb from '../../components/Breadcrumb';
 import VetNavbar from '../../components/vet/VetNavbar';
-import VetMedicalFolder from '../../components/vet/VetMedicalFolder'; 
+import Breadcrumb from '../../components/Breadcrumb';
+import '../../styles/SubPages.css';
 
-// Context & Styles
-import { useVetPatient } from '../../components/vet/VetPatientContext';
-import '../../styles/VetMedicalFolder.css'; 
+const VetProfilePage = () => {
+  const [vet, setVet] = useState(null);
+  const [originalVet, setOriginalVet] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-const VetPetRecordPage = () => {
-  const { selectedPet, searchResult, clearSearch } = useVetPatient();
   const navigate = useNavigate();
-  const componentRef = useRef();
+  const API_URL = "http://localhost:5000/users"; 
 
-  const handleNewSearch = () => {
-    clearSearch();
-    navigate('/vet/my-patient');
+  const daysMap = {
+    monday: "Δευτέρα", tuesday: "Τρίτη", wednesday: "Τετάρτη",
+    thursday: "Πέμπτη", friday: "Παρασκευή", saturday: "Σάββατο", sunday: "Κυριακή"
   };
 
-  const handlePrint = useReactToPrint({
-    contentRef: componentRef, 
-    documentTitle: `Medical_Record_${selectedPet?.name || 'Pet'}`,
-    // Σημείωση: Στο CSS (@media print) έχουμε ορίσει τα sections να είναι πάντα ανοιχτά
-    // οπότε δεν χρειάζεται περίπλοκη λογική εδώ.
-  });
+  useEffect(() => {
+    // 1. Διάβασμα χρήστη από LocalStorage
+    const storedUserStr = localStorage.getItem('user');
+    
+    if (!storedUserStr) {
+      navigate('/login');
+      return;
+    }
 
-  if (!selectedPet) {
-      return (
-        navigate('/vet/my-patient')
-      );
-  }
+    const currentUser = JSON.parse(storedUserStr);
 
-  const owner = searchResult?.owner;
+    // Προαιρετικά: Έλεγχος αν είναι vet
+    if (currentUser.role !== 'vet') {
+        alert("Δεν έχετε δικαίωμα πρόσβασης.");
+        navigate('/'); 
+        return;
+    }
 
-  // Το Header που θα εμφανίζεται ΜΟΝΟ στην εκτύπωση
-  const PrintHeader = (
-    <div style={{ display: 'none' }} className="print-only-header">
-       <h1>ΙΑΤΡΙΚΟΣ ΦΑΚΕΛΟΣ</h1>
-       <h3>Ασθενής: {selectedPet.name} | Ιδιοκτήτης: {owner.name + " " + owner.surname}</h3>
-       <hr style={{ borderTop: '2px solid #000', margin: '20px 0' }}/>
-    </div>
-  );
+    // 2. Fetch τα δεδομένα του logged-in χρήστη
+    fetch(`${API_URL}/${currentUser.id}`)
+      .then(res => res.json())
+      .then(data => {
+        // --- DATA SANITIZATION (Η ΛΥΣΗ ΓΙΑ ΤΑ CRASHES) ---
+        // Ελέγχουμε αν λείπουν βασικά αντικείμενα και τα δημιουργούμε
+        
+        if (!data.vet_details) data.vet_details = {};
+        
+        // Αρχικοποίηση Τηλεφώνων
+        if (!Array.isArray(data.vet_details.phones)) {
+            data.vet_details.phones = [];
+        }
+
+        // Αρχικοποίηση Εκπαίδευσης
+        if (!data.vet_details.education) data.vet_details.education = {};
+        if (!Array.isArray(data.vet_details.education.degrees)) {
+            data.vet_details.education.degrees = [];
+        }
+
+        // Αρχικοποίηση Ωραρίου (Εδώ χτυπούσε το λάθος σου)
+        if (!data.vet_details.operating_hours) {
+            data.vet_details.operating_hours = {};
+        }
+        
+        // Βεβαιωνόμαστε ότι κάθε μέρα υπάρχει ως πίνακας
+        Object.keys(daysMap).forEach(day => {
+            if (!Array.isArray(data.vet_details.operating_hours[day])) {
+                data.vet_details.operating_hours[day] = [];
+            }
+        });
+        // ---------------------------------------------------
+
+        setVet(data);
+        setOriginalVet(JSON.parse(JSON.stringify(data))); 
+        setLoading(false);
+      })
+      .catch(err => {
+          console.error("Error fetching vet data:", err);
+          setLoading(false);
+      });
+  }, [navigate]);
+
+  // --- Handlers ---
+  const handleChange = (val, path) => {
+    setVet(prev => {
+      const newVet = { ...prev };
+      let current = newVet;
+      for (let i = 0; i < path.length - 1; i++) current = current[path[i]];
+      current[path[path.length - 1]] = val;
+      return newVet;
+    });
+  };
+
+  const handleArrayChange = (val, index, arrayPath) => {
+    setVet(prev => {
+      const newVet = JSON.parse(JSON.stringify(prev));
+      const arr = arrayPath.reduce((obj, key) => obj[key], newVet);
+      arr[index] = val;
+      return newVet;
+    });
+  };
+
+  const addItem = (item, arrayPath) => {
+    setVet(prev => {
+      const newVet = JSON.parse(JSON.stringify(prev));
+      const arr = arrayPath.reduce((obj, key) => obj[key], newVet);
+      arr.push(item);
+      return newVet;
+    });
+  };
+
+  const removeItem = (index, arrayPath) => {
+    setVet(prev => {
+      const newVet = JSON.parse(JSON.stringify(prev));
+      const arr = arrayPath.reduce((obj, key) => obj[key], newVet);
+      arr.splice(index, 1);
+      return newVet;
+    });
+  };
+
+  // Phone Handlers
+  const handlePhoneChange = (index, field, val) => {
+    setVet(prev => {
+      const newVet = JSON.parse(JSON.stringify(prev));
+      newVet.vet_details.phones[index][field] = val;
+      return newVet;
+    });
+  };
+
+  const addPhone = () => {
+    setVet(prev => {
+      const newVet = JSON.parse(JSON.stringify(prev));
+      newVet.vet_details.phones.push({ type: "Κινητό", number: "" });
+      return newVet;
+    });
+  };
+
+  const removePhone = (index) => {
+    setVet(prev => {
+      const newVet = JSON.parse(JSON.stringify(prev));
+      newVet.vet_details.phones.splice(index, 1);
+      return newVet;
+    });
+  };
+
+  // Schedule Handlers
+  const handleTimeChange = (day, index, field, val) => {
+    setVet(prev => {
+      const newVet = JSON.parse(JSON.stringify(prev));
+      newVet.vet_details.operating_hours[day][index][field] = val;
+      return newVet;
+    });
+  };
+
+  const addTimeSlot = (day) => {
+    setVet(prev => {
+      const newVet = JSON.parse(JSON.stringify(prev));
+      newVet.vet_details.operating_hours[day].push({ start: "17:00", end: "21:00" });
+      return newVet;
+    });
+  };
+
+  const removeTimeSlot = (day, index) => {
+    setVet(prev => {
+      const newVet = JSON.parse(JSON.stringify(prev));
+      newVet.vet_details.operating_hours[day].splice(index, 1);
+      return newVet;
+    });
+  };
+
+  const toggleDayStatus = (day) => {
+    setVet(prev => {
+      const newVet = JSON.parse(JSON.stringify(prev));
+      const currentHours = newVet.vet_details.operating_hours[day];
+      if (currentHours && currentHours.length > 0) {
+        newVet.vet_details.operating_hours[day] = [];
+      } else {
+        newVet.vet_details.operating_hours[day] = [{ start: "09:00", end: "17:00" }];
+      }
+      return newVet;
+    });
+  };
+
+  const copyDaySchedule = (currentDayKey) => {
+    const daysOrder = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    const currentIndex = daysOrder.indexOf(currentDayKey);
+    if (currentIndex > 0) {
+      const prevDayKey = daysOrder[currentIndex - 1];
+      const prevDaySchedule = vet.vet_details.operating_hours[prevDayKey];
+      setVet(prev => {
+        const newVet = JSON.parse(JSON.stringify(prev));
+        newVet.vet_details.operating_hours[currentDayKey] = JSON.parse(JSON.stringify(prevDaySchedule));
+        return newVet;
+      });
+    }
+  };
+
+  const handleSave = () => {
+    // Αποθήκευση στο σωστό ID
+    fetch(`${API_URL}/${vet.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(vet)
+    })
+      .then(() => {
+        setOriginalVet(JSON.parse(JSON.stringify(vet)));
+        setIsEditing(false);
+        
+        // Ενημέρωση και του LocalStorage για να μείνουν τα νέα στοιχεία (π.χ. όνομα)
+        const currentUser = JSON.parse(localStorage.getItem('user'));
+        const updatedUser = { ...currentUser, ...vet };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+      })
+      .catch(err => alert("Error saving data"));
+  };
+
+  const handleCancel = () => {
+    setVet(JSON.parse(JSON.stringify(originalVet)));
+    setIsEditing(false);
+  };
+
+  if (loading) return <div className="page-container" style={{marginLeft:'250px'}}>Φόρτωση προφίλ...</div>;
+  if (!vet) return <div className="page-container" style={{marginLeft:'250px'}}>Ο χρήστης δεν βρέθηκε.</div>;
+
+  const details = vet.vet_details;
 
   return (
     <div className="landing-container">
-      <div className="no-print">
-         <Header />
-         <Breadcrumb
-            paths={[
-            { name: "Κτηνίατρος", url: "/vet" },
-            { name: "ο Ασθενής μου", url: "/vet/my-patient" },
-            { name: "Κτηνιατρικός Φάκελος", url: null }
-            ]}
-         />
-         <VetNavbar isPatientFound={true} />
-      </div>
+      <Header />
+      <Breadcrumb paths={[{ name: "Κτηνίατρος", url: "/vet" }, { name: "το Προφίλ μου", url: null }]} />
 
       <div className="page-container">
+        <VetNavbar />
+
         <div className="main-area">
-            <h1 className="page-title">Κτηνιατρικός Φάκελος</h1>
-            
-            {/* Κουμπιά Ενεργειών */}
-            <div className="folder-actions no-print">
-                <button className="action-btn btn-print" onClick={handlePrint}>
-                    <Printer size={20} /> Εκτύπωση Βιβλιαρίου
+          <div style={{marginBottom:'20px'}}>
+            <h1 className="page-title">το Προφίλ μου</h1>
+            <div className="actions">
+              {isEditing ? (
+                <>
+                  <button className="edit-btn save-btn" onClick={handleSave}><SaveIcon size={18}/> Αποθήκευση</button>
+                  <button className="edit-btn cancel-btn" onClick={handleCancel}><X size={18}/> Ακύρωση</button>
+                </>
+              ) : (
+                <button className="edit-btn" onClick={() => setIsEditing(true)}>
+                  <Edit size={18}/> Επεξεργασία
                 </button>
+              )}
+            </div>
+          </div>
+
+          <div className="profile-content">
+            <div className="profile-left">
+              <div className="section-title">Φωτογραφία</div>
+              <div className="profile-img-box">
+                <img src={vet.avatar || "/assets/avatars/default_user.png"} alt="Vet Profile" />
+                {isEditing && (
+                  <button className="avatar-edit-overlay" onClick={() => alert("Upload logic here")}>
+                    <CameraIcon size={16}/> Αλλαγή
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Χρήση του Component Φακέλου */}
-            <VetMedicalFolder 
-               printableRef={componentRef} 
-               printHeader={PrintHeader} 
-            />
-            
+            <div className="profile-right">
+              {/* --- 1. Προσωπικά Στοιχεία --- */}
+              <div>
+                <div className="section-title">Προσωπικά Στοιχεία</div>
+                <div className="info-panel">
+                  <div className="info-row">
+                    <div className="info-label">Όνομα</div>
+                    <div className="info-value">
+                      {isEditing ? <input className="edit-input" value={vet.name || ""} onChange={(e) => handleChange(e.target.value, ['name'])} /> : vet.name}
+                    </div>
+                  </div>
+                  <div className="info-row">
+                    <div className="info-label">Επώνυμο</div>
+                    <div className="info-value">
+                      {isEditing ? <input className="edit-input" value={vet.surname || ""} onChange={(e) => handleChange(e.target.value, ['surname'])} /> : vet.surname}
+                    </div>
+                  </div>
+                  <div className="info-row">
+                    <div className="info-label">ΑΦΜ</div>
+                    <div className="info-value">
+                      {isEditing ? <input className="edit-input" value={vet.afm || ""} onChange={(e) => handleChange(e.target.value, ['afm'])} /> : vet.afm}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* --- 2. Σπουδές --- */}
+              <div>
+                <div className="section-title">Σπουδές και Εμπειρία</div>
+                <div className="info-panel">
+                  <div className="info-row">
+                    <div className="info-label">Επαγγελματικός Τίτλος</div>
+                    <div className="info-value">
+                      {isEditing ? <input className="edit-input" value={details.education.title || ""} onChange={(e) => handleChange(e.target.value, ['vet_details', 'education', 'title'])} /> : details.education.title}
+                    </div>
+                  </div>
+                  
+                  {details.education.degrees.map((degree, idx) => (
+                    <div className="info-row" key={idx}>
+                      <div className="info-label">Πτυχίο {idx + 1}</div>
+                      <div className="info-value" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                        {isEditing ? (
+                          <>
+                            <input className="edit-input" value={degree} onChange={(e) => handleArrayChange(e.target.value, idx, ['vet_details', 'education', 'degrees'])} />
+                            <span className="remove-icon" onClick={() => removeItem(idx, ['vet_details', 'education', 'degrees'])}><X size={18}/></span>
+                          </>
+                        ) : (
+                          <span>{degree}</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {isEditing && (
+                    <div className="info-row add-action-row">
+                      <div className="info-label"></div>
+                      <button className="plus-btn" onClick={() => addItem("", ['vet_details', 'education', 'degrees'])}>
+                        <Plus size={16} /> Προσθήκη Πτυχίου
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="info-row">
+                    <div className="info-label">Έτος έναρξης επαγγ.</div>
+                    <div className="info-value">
+                      {isEditing ? (
+                          <input type="number" className="edit-input" value={details.education.start_year || ""} onChange={(e) => handleChange(e.target.value, ['vet_details', 'education', 'start_year'])} />
+                      ) : (
+                          <span>{details.education.start_year || "-"}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* --- 3. Στοιχεία Ιατρείου --- */}
+              <div>
+                <div className="section-title">Στοιχεία Ιατρείου</div>
+                <div className="info-panel">
+                  <div className="info-row">
+                    <div className="info-label">Όνομα Κτηνιατρείου</div>
+                    <div className="info-value">
+                      {isEditing ? <input className="edit-input" value={details.clinic_name || ""} onChange={(e) => handleChange(e.target.value, ['vet_details', 'clinic_name'])} /> : details.clinic_name}
+                    </div>
+                  </div>
+                  <div className="info-row">
+                    <div className="info-label">Διεύθυνση</div>
+                    <div className="info-value">
+                      {isEditing ? <input className="edit-input" value={details.address_info?.street || ""} onChange={(e) => handleChange(e.target.value, ['vet_details', 'address_info', 'street'])} /> : details.address_info?.street}
+                    </div>
+                  </div>
+
+                   <div className='info-label' style={{marginTop: '20px', marginBottom: '10px'}}>Ωράριο Λειτουργίας</div>
+                   <div className="schedule-container">
+                    {Object.entries(daysMap).map(([key, label], index) => {
+                      // Πλέον είμαστε σίγουροι ότι το operating_hours[key] είναι πίνακας (ή άδειος)
+                      const isOpen = details.operating_hours[key] && details.operating_hours[key].length > 0;
+                      
+                      return (
+                        <div key={key} className={`schedule-row ${isEditing ? 'editing' : ''} ${!isOpen ? 'closed' : ''}`}>
+                          <div className="day-label">
+                            {isEditing && (
+                                <label className="switch-container" style={{marginRight:'10px'}}>
+                                    <input type="checkbox" className="switch-input" checked={isOpen} onChange={() => toggleDayStatus(key)} />
+                                    <span className="switch-slider"></span>
+                                </label>
+                            )}
+                            {label}
+                          </div>
+                          <div className="day-content">
+                            {isOpen ? (
+                              <>
+                                {details.operating_hours[key].map((slot, idx) => (
+                                  <div key={idx} className={`time-chip-styled ${!isEditing ? 'view-mode' : ''}`}>
+                                    {isEditing ? (
+                                      <>
+                                        <input type="time" className="time-input-styled" value={slot.start} onChange={(e) => handleTimeChange(key, idx, 'start', e.target.value)} />
+                                        <span>-</span>
+                                        <input type="time" className="time-input-styled" value={slot.end} onChange={(e) => handleTimeChange(key, idx, 'end', e.target.value)} />
+                                        <span className="remove-icon" onClick={() => removeTimeSlot(key, idx)} style={{marginLeft:'5px'}}><X size={14} /></span>
+                                      </>
+                                    ) : (
+                                      <span>{slot.start} - {slot.end}</span>
+                                    )}
+                                  </div>
+                                ))}
+                                {isEditing && (
+                                  <button className="plus-icon-btn" onClick={() => addTimeSlot(key)}><Plus size={14} /></button>
+                                )}
+                              </>
+                            ) : (
+                              <span style={{fontStyle:'italic', color:'#999', fontSize:'0.9rem'}}>Κλειστά</span>
+                            )}
+                            {isEditing && !isOpen && index > 0 && (
+                                <button className="copy-btn" onClick={() => copyDaySchedule(key)}><Copy size={12}/> Αντιγραφή {Object.values(daysMap)[index-1]}ς</button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* --- 4. Στοιχεία Επικοινωνίας --- */}
+              <div>
+                <div className="section-title">Στοιχεία Επικοινωνίας</div>
+                <div className="info-panel">
+                  {details.phones.map((phone, idx) => (
+                    <div className="info-row" key={idx}>
+                      <div className="info-label">
+                          {isEditing ? `Τηλέφωνο ${idx + 1}` : phone.type}
+                      </div>
+                      
+                      <div className="info-value" style={{ display: 'flex', alignItems: 'center' }}>
+                        {isEditing ? (
+                          <>
+                            <select 
+                              className="phone-select"
+                              value={phone.type}
+                              onChange={(e) => handlePhoneChange(idx, 'type', e.target.value)}
+                            >
+                              <option value="Σταθερό">Σταθερό</option>
+                              <option value="Κινητό">Κινητό</option>
+                              <option value="Ιατρείο">Ιατρείο</option>
+                              <option value="Έκτακτης Ανάγκης">Έκτακτης Ανάγκης</option>
+                            </select>
+                            <input 
+                              className="phone-input"
+                              type="tel"
+                              value={phone.number} 
+                              onChange={(e) => handlePhoneChange(idx, 'number', e.target.value)} 
+                              placeholder="Αριθμός"
+                            />
+                            <span className="remove-icon" onClick={() => removePhone(idx)} style={{marginLeft:'8px'}}><X size={18}/></span>
+                          </>
+                        ) : (
+                          <span>{phone.number}</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+
+                  {isEditing && (
+                    <div className="info-row add-action-row">
+                      <div className="info-label"></div>
+                      <button className="plus-btn" onClick={addPhone}>
+                        <Plus size={16} /> Προσθήκη Τηλεφώνου
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="info-row">
+                    <div className="info-label">Email</div>
+                    <div className="info-value">
+                      {isEditing ? <input className="edit-input" value={vet.email} onChange={(e) => handleChange(e.target.value, ['email'])} /> : vet.email}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* --- Περιγραφή --- */}
+              <div>
+                <div className="section-title">Περιγραφή</div>
+                <div className="info-panel">
+                   {isEditing ? (
+                       <div className="desc-container">
+                           <textarea 
+                              className="desc-textarea" 
+                              value={details.description || ""} 
+                              maxLength={300}
+                              onChange={(e) => handleChange(e.target.value, ['vet_details', 'description'])} 
+                              style={{
+                                width: '98%', 
+                                padding: '10px', 
+                                minHeight: '100px',
+                                borderRadius: '4px',
+                                border: '1px solid #ccc',
+                                fontFamily: 'inherit'
+                              }} 
+                           />
+                           <div style={{textAlign: 'right', fontSize: '0.8rem', color: '#888', marginTop: '5px'}}>
+                              {details.description ? details.description.length : 0}/300 χαρακτήρες
+                           </div>
+                       </div>
+                   ) : (
+                       <p>{details.description || "Δεν έχει προστεθεί περιγραφή."}</p>
+                   )}
+                </div>
+              </div>
+
+            </div>
+          </div>
         </div>
       </div>
-      <div className="no-print">
-        <Footer />
-      </div>
+      <Footer />
     </div>
   );
 };
 
-export default VetPetRecordPage;
+export default VetProfilePage;
