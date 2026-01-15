@@ -1,7 +1,44 @@
 {
   "users": [
-    { "id": "1", "role": "owner", "full_name": "Γιώργος Παπαδόπουλος" },
-    { "id": "2", "role": "vet", "full_name": "Δρ. Μαρία Κτηνοτρόφου" }
+    {
+      "id": "1",
+      "role": "owner",
+      "username": "giorgos",
+      "password": "123",
+      "email": "giorgos@mail.com",
+      "firstName": "Γιώργος",
+      "lastName": "Παπαδόπουλος",
+      "afm": "123456789",
+      "address": "Ερμού 15",
+      "city": "Αθήνα",
+      "zip": "10563",
+      "mobilePhone": "6971234567",
+      "fixedPhone": "2101234567"
+    },
+    {
+      "id": "2",
+      "role": "vet",
+      "username": "drmaria",
+      "password": "123",
+      "email": "maria@vet.gr",
+      "firstName": "Μαρία",
+      "lastName": "Κτηνοτρόφου",
+      "afm": "998877665",
+      "specialty": "Χειρουργός",
+      "degree": "Αριστοτέλειο Πανεπιστήμιο",
+      "experienceYears": "10",
+      "description": "Εξειδίκευση στα μικρά ζώα.",
+      "clinicName": "VetCare Center",
+      "clinicAddress": "Λεωφόρος Αλεξάνδρας 100",
+      "clinicCity": "Αθήνα",
+      "clinicZip": "11475",
+      "mobilePhone": "6989998888",
+      "fixedPhone": "2109998888",
+      "openingHours": {
+        "start": "09:00",
+        "end": "21:00"
+      }
+    }
   ],
   "pets": [
     {
@@ -12,8 +49,8 @@
       "microchip": "553628900032567",
       "status": "missing",
       "location": "Διόνυσος",
-      "lat": 38.1000,
-      "lng": 23.8900,
+      "lat": 38.1,
+      "lng": 23.89,
       "ownerPhone": "210 5567 890",
       "image": "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=300&q=80",
       "size": "Μεσαίο (10 - 25 κιλά)",
@@ -31,8 +68,8 @@
       "microchip": "900123456789001",
       "status": "missing",
       "location": "Κυψέλη",
-      "lat": 38.0000,
-      "lng": 23.7400,
+      "lat": 38,
+      "lng": 23.74,
       "ownerPhone": "6971234567",
       "image": "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=300&q=80",
       "size": "Μεγάλο (> 25 κιλά)",
@@ -50,8 +87,8 @@
       "microchip": "900987654321222",
       "status": "found",
       "location": "Ηράκλειο",
-      "lat": 38.0500,
-      "lng": 23.7600,
+      "lat": 38.05,
+      "lng": 23.76,
       "ownerPhone": "6989998888",
       "image": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=300&q=80",
       "size": "Μικρό (< 10 κιλά)",
