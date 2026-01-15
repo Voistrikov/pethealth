@@ -1,7 +1,7 @@
 // Παράδειγμα αν έχεις φτιάξει AuthContext
-import { useAuth } from './AuthContext';
-import VetPage from '../pages/VetPage';
-import VetHomePage from '../pages/vet/VetHomePage';
+import { useAuth } from '../AuthContext';
+import VetPage from '../../pages/VetPage';
+import VetHomePage from '../../pages/vet/VetHomePage';
 
 const VetMain = () => {
   const { user } = useAuth();

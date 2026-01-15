@@ -1,7 +1,7 @@
 import React from 'react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
-import VetNavbar from '../../components/VetNavbar';
+import VetNavbar from '../../components/vet/VetNavbar';
 import Breadcrumb from '../../components/Breadcrumb';
 import '../../styles/SubPages.css';
 

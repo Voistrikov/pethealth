@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Search, Plus, ZoomIn, ZoomOut } from 'lucide-react'; // Κρατάμε μόνο όσα χρησιμοποιούμε
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 // FullCalendar Imports
 import FullCalendar from '@fullcalendar/react';
@@ -14,8 +14,12 @@ import elLocale from '@fullcalendar/core/locales/el'; // Ελληνικά
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Breadcrumb from '../../components/Breadcrumb';
-import VetNavbar from '../../components/VetNavbar';
+import VetNavbar from '../../components/vet/VetNavbar';
 import '../../styles/VetHomePage.css';
+
+// Import Context και Data
+import { useVetPatient } from '../../components/vet/VetPatientContext';
+import usersData from '../../data/users.json';
 
 // Image
 import vetHeroIllustration from '../../assets/vet_hero_small.png';
@@ -23,22 +27,13 @@ import vetHeroIllustration from '../../assets/vet_hero_small.png';
 const VetHomePage = () => {
     const [searchQuery, setSearchQuery] = useState('');
 
+    const navigate = useNavigate();
+    const { setSearchResult, setSelectedPet } = useVetPatient();
+
     // State για τα γεγονότα (Ραντεβού)
     // ΣΗΜΕΙΩΣΗ: Χρησιμοποιώ στατικές ημερομηνίες για το demo. 
     // Σε πραγματική εφαρμογή θα είναι δυναμικές.
     const [events, setEvents] = useState([
-        { id: '1', title: '(Δ) Θανάση', start: '2025-11-17T09:00:00', end: '2025-11-17T09:30:00', classNames: ['event-exam'] },
-        { id: '2', title: '(Χ) Παπαδόπουλου', start: '2025-11-17T09:30:00', end: '2025-11-17T12:30:00', classNames: ['event-surgery'] },
-        { id: '3', title: '(Ε) Παπασταύρου', start: '2025-11-17T17:00:00', end: '2025-11-17T17:30:00', classNames: ['event-visit'] },
-
-        { id: '4', title: '(Χ) Στεφανίδη', start: '2025-11-18T09:00:00', end: '2025-11-18T12:00:00', classNames: ['event-surgery'] },
-        { id: '5', title: '(Ε) Δελόγλου', start: '2025-11-18T17:30:00', end: '2025-11-18T18:00:00', classNames: ['event-blue'] },
-        { id: '6', title: '(Ε) Τζίνη', start: '2025-11-18T18:00:00', end: '2025-11-18T18:30:00', classNames: ['event-blue'] },
-
-        { id: '7', title: '(Δ) Βαρώνος', start: '2025-11-19T09:30:00', end: '2025-11-19T10:00:00', classNames: ['event-exam'] },
-        { id: '8', title: '(Δ) Παπαπαρασκευά', start: '2025-11-19T11:30:00', end: '2025-11-19T12:00:00', classNames: ['event-dark'] },
-
-        { id: '9', title: '(Χ) Μάνης', start: '2025-11-20T10:00:00', end: '2025-11-20T13:00:00', classNames: ['event-surgery'] },
     ]);
 
     // ΝΕΟ STATE: Ελέγχει το ύψος του κάθε κελιού (30λεπτο)
@@ -47,19 +42,60 @@ const VetHomePage = () => {
 
     // --- Logic 1: Αναζήτηση (Mock) ---
     const handleSearch = () => {
-        if (!searchQuery.trim()) {
+        const query = searchQuery.trim();
+        if (!query) {
             alert("Παρακαλώ πληκτρολογήστε Microchip ή ΑΦΜ");
             return;
         }
-        // Mock DB
-        const mockDB = [
-            { id: '123', name: 'Max', owner: 'Παπαδόπουλος' },
-            { id: '456', name: 'Bella', owner: 'Στεφανίδη' }
-        ];
-        const found = mockDB.find(p => p.id === searchQuery || p.owner.includes(searchQuery));
 
-        if (found) alert(`Βρέθηκε!\nΖώο: ${found.name}\nΙδιοκτήτης: ${found.owner}`);
-        else alert('Δεν βρέθηκε εγγραφή.');
+        const users = usersData.users || [];
+        let foundOwner = null;
+        let foundPets = [];
+        let specificPet = null;
+
+        // Βήμα Α: Έλεγχος αν είναι Microchip (ψάχνουμε μέσα στα pets των owners)
+        //
+        foundOwner = users.find(u => 
+            u.role === 'owner' && 
+            u.owner_details.pets.some(p => p.microchip === query)
+        );
+
+        if (foundOwner) {
+            foundPets = foundOwner.owner_details.pets;
+            specificPet = foundPets.find(p => p.microchip === query);
+        } else {
+            // Βήμα Β: Έλεγχος αν είναι ΑΦΜ
+            foundOwner = users.find(u => 
+                u.role === 'owner' && u.afm === query
+            );
+            if (foundOwner) {
+                foundPets = foundOwner.owner_details.pets;
+            }
+        }
+
+        // Βήμα Γ: Αποτέλεσμα και Πλοήγηση
+        if (foundOwner) {
+            // Ενημέρωση του Context
+            setSearchResult({ owner: foundOwner, pets: foundPets });
+
+            // Λογική επιλογής κατοικιδίου
+            if (specificPet) {
+                // Αν βρέθηκε με microchip, επιλέγουμε το συγκεκριμένο
+                setSelectedPet(specificPet);
+            } else if (foundPets.length === 1) {
+                // Αν βρέθηκε με ΑΦΜ και έχει μόνο ένα ζώο, το επιλέγουμε
+                setSelectedPet(foundPets[0]);
+            } else {
+                // Αν έχει πολλά ζώα (με ΑΦΜ), δεν επιλέγουμε κανένα (θα επιλέξει ο χρήστης)
+                setSelectedPet(null);
+            }
+
+            // Πλοήγηση στη σελίδα "Ο Ασθενής μου"
+            // ΣΗΜΕΙΩΣΗ: Αντικαταστήστε το '/vet/patient' με το ακριβές path που έχετε στο App.js
+            navigate('/vet/my-patient');
+        } else {
+            alert('Δεν βρέθηκε εγγραφή με αυτό το Microchip ή ΑΦΜ.');
+        }
     };
 
     // --- Logic 2: Προσθήκη Ραντεβού (Click & Drag) ---
@@ -135,8 +171,8 @@ const VetHomePage = () => {
                                 </div>
                             </div>
 
-                            <Link to="/add-pet" className="new-pet-btn" style={{ textDecoration: 'none' }}>
-                                <Plus size={18} /> Νέο Κατοικίδιο
+                            <Link to="/add-pet" className="new-pet-btn" style={{ textDecoration: 'none', marginTop: '30px', marginLeft: '30px' }}>
+                                <Plus size={20} /> Νέο Κατοικίδιο
                             </Link>
                         </div>
 

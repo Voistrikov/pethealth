@@ -4,10 +4,9 @@
 .info-card {
     background-color: #FFF5EE; /* pet-champagne */
     border-radius: 15px;
-    /* padding: 0 0 2px 0; */
-    /* overflow: hidden; */
     height: 100%; /* Για να έχουν ίδιο ύψος στο grid */
     box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    overflow: hidden; /* Για να κόβονται σωστά οι γωνίες */
   }
   
   .card-header-pill {
@@ -17,40 +16,43 @@
     gap: 10px;
     padding: 10px 25px;
     border-radius: 0 0 20px 0;
-    margin-bottom: 20px;
+    margin-bottom: 0; /* Αφαιρέθηκε το margin γιατί έχουμε padding στο content */
     font-weight: bold;
     color: #555;
     box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
   }
   
   .card-content {
-    padding: 0 30px;
-    text-align: center;
+    padding: 20px 30px;
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    flex-direction: row; /* ΑΛΛΑΓΗ: Οριζόντια διάταξη */
+    align-items: flex-start; /* Ευθυγράμμιση πάνω */
+    gap: 30px; /* Απόσταση μεταξύ εικόνας και πίνακα */
+    text-align: left; /* Αριστερή στοίχιση κειμένου */
   }
   
   /* --- IMAGES --- */
   .pet-image-large, .owner-image-large {
-    width: 200px;
-    height: 200px;
+    width: 180px; /* Ελαφρώς μικρότερη για να ταιριάζει καλύτερα */
+    height: 180px;
     object-fit: cover;
     border-radius: 10px;
-    margin-bottom: 20px;
     border: 4px solid white;
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    flex-shrink: 0; /* Να μην συρρικνώνεται η εικόνα */
+    margin-bottom: 0; /* ΑΛΛΑΓΗ: Δεν χρειάζεται απόσταση από κάτω πλέον */
   }
   
   /* --- DATA TABLES --- */
   .data-table {
+    flex: 1; /* Ο πίνακας πιάνει όλο τον υπόλοιπο χώρο */
     width: 100%;
     text-align: left;
     border-collapse: collapse;
   }
   
   .data-table td {
-    padding: 8px 0;
+    padding: 6px 0; /* Λίγο πιο συμπαγές padding */
     border-bottom: 1px solid #e0e0e0;
   }
   
@@ -61,7 +63,8 @@
   .data-table .label {
     font-weight: 600;
     color: #666;
-    width: 45%;
+    width: 40%; /* Προσαρμογή πλάτους στήλης */
+    vertical-align: top; /* Σε περίπτωση που το κείμενο σπάει γραμμές */
   }
   
   .data-table .value {
@@ -69,13 +72,31 @@
     color: #333;
   }
   
- /* --- PET SELECTOR STYLES --- */
+  /* --- RESPONSIVE: Σε κινητά ξαναγίνονται κάθετα --- */
+  @media (max-width: 768px) {
+    .card-content {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+  
+    .pet-image-large, .owner-image-large {
+      margin-bottom: 20px;
+      width: 200px;
+      height: 200px;
+    }
+    
+    .data-table {
+        text-align: left; /* Ο πίνακας μένει αριστερά για αναγνωσιμότητα */
+    }
+  }
+
+ /* --- PET SELECTOR STYLES (Παραμένουν ως έχουν) --- */
 .selector-content {
   display: flex;
   flex-direction: column;
   justify-content: top center;
   height: 100%;
-  /* padding-top: 20px; */
 }
 
 .selector-title {
@@ -86,8 +107,9 @@
 
 .selector-subtitle {
   color: #777;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
   font-size: 0.95rem;
+  margin-top: -20px;
 }
 
 .select-wrapper {
@@ -95,6 +117,7 @@
   width: 100%;
   max-width: 350px;
   margin-bottom: 40px;
+  margin-top: -30px;
 }
 
 .pet-dropdown {
@@ -104,7 +127,7 @@
   color: #333;
   border: 1px solid #ccc;
   border-radius: 8px;
-  appearance: none; /* Κρύβει το default βελάκι του browser */
+  appearance: none;
   background-color: white;
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0,0,0,0.05);

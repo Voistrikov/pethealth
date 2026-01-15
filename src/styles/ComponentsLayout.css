@@ -97,6 +97,7 @@
   background-color: white;
   color: var(--primary-green);
   padding: 10px 30px;
+  padding-top: 0.5rem;
   border-radius: 8px;
   text-decoration: none;
   font-weight: 700;
@@ -337,7 +338,8 @@
   width: 100%;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin-top: auto;
-  z-index: 80;
+  position: relative;
+  z-index: 2000;
   height: 250px;
 }
 

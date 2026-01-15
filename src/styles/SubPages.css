@@ -30,6 +30,359 @@
     font-weight: bold;
 }
 
+/* --- PROFILE PAGE --- */
+
+.profile-content {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+    padding: 0px 0;
+}
+
+.profile-left {
+    flex: 0 0 250px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.profile-img-box img {
+    width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.profile-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    position: relative;
+}
+
+.edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--pet-blue-btn);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: -60px;
+    margin-left: 998px;
+    font-size: large;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    position: absolute;
+}
+
+.edit-btn:hover {
+    background-color: #2481b5;
+}
+
+.save-btn {
+    background-color: #31a562;
+    color: white;
+    margin-left: 810px;
+}
+
+.save-btn:hover {
+    background-color: #298c52;
+}
+
+.cancel-btn {
+    background-color: rgb(215, 38, 38);
+    color: white;
+    margin-left: 1026px;
+}
+
+.cancel-btn:hover {
+    background-color: rgb(184, 33, 33);
+}
+
+.avatar-edit-overlay {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #fff;
+    color: #29abe2; /* PetHealth Blue */
+    border: 1px dashed #29abe2;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    margin-top: 5px;
+}
+
+.avatar-edit-overlay:hover {
+    background-color: #f0f9ff;
+    border-style: solid;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(41, 171, 226, 0.15);
+}
+
+.section-title {
+    background-color: #FCE8D6;
+    /* Το μπεζ header */
+    padding: 10px 15px;
+    border-radius: 8px 8px 0 0;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 0;
+}
+
+.info-panel {
+    background-color: #FDF5ED;
+    /* Το πολύ ανοιχτό μπεζ body */
+    padding: 20px;
+    padding-bottom: 0.1rem;
+    border-radius: 0 0 8px 8px;
+}
+
+/* Stylized Add Button (Pill shape) */
+.plus-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #fff;
+    color: #29abe2; /* PetHealth Blue */
+    border: 1px dashed #29abe2;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    margin-top: 5px;
+}
+
+.plus-btn:hover {
+    background-color: #f0f9ff;
+    border-style: solid;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(41, 171, 226, 0.15);
+}
+
+/* Specific adjustment to align with inputs */
+.info-row.add-action-row {
+    margin-top: -5px;
+    padding-bottom: 15px;
+}
+
+/* Grid για τις ετικέτες και τις τιμές */
+.info-row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    margin-bottom: 12px;
+    align-items: baseline;
+    border-bottom: 1px solid #e0d5cb;
+    padding-bottom: 8px;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.info-value {
+    color: #333;
+}
+
+/* Inputs styling for Edit Mode */
+.edit-input {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+/* --- SCHEDULE STYLES --- */
+/* Το δοχείο του ωραρίου ώστε να "αναπνέει" μέσα στο πάνελ */
+.schedule-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+    width: 100%;
+}
+
+/* Κάθε γραμμή ημέρας */
+.schedule-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.5); /* Ημιδιάφανο λευκό για να δένει με το μπεζ */
+    border: 1px solid #EADBC8; /* Το ίδιο χρώμα με τις γραμμές του πίνακα */
+    transition: all 0.2s;
+    min-height: 45px;
+}
+
+/* Όταν είναι κλειστά ή σε View Mode */
+.schedule-row.closed {
+    background-color: transparent;
+    border-color: transparent;
+    opacity: 0.8;
+}
+
+/* Όταν κάνεις hover σε Edit Mode */
+.schedule-row.editing:hover {
+    background-color: #fff;
+    border-color: #29abe2;
+    box-shadow: 0 2px 8px rgba(41, 171, 226, 0.1);
+}
+
+/* Η ετικέτα της ημέρας (Δευτέρα, Τρίτη...) */
+.day-label {
+    width: 140px; /* Σταθερό πλάτος για ευθυγράμμιση */
+    font-weight: 600;
+    color: #666; /* Το ίδιο γκρι με τα υπόλοιπα labels */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.day-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* --- TOGGLE SWITCH (Customized for PetHealth Theme) --- */
+.switch-container {
+    position: relative;
+    display: inline-block;
+    width: 36px;
+    height: 20px;
+}
+
+.switch-input { opacity: 0; width: 0; height: 0; }
+
+.switch-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+.switch-input:checked + .switch-slider {
+    background-color: var(--pet-blue-btn); /* Το μπλε του site */
+}
+
+.switch-input:checked + .switch-slider:before {
+    transform: translateX(16px);
+}
+
+/* --- TIME CHIPS (Styling όπως τα inputs της σελίδας) --- */
+.time-chip-styled {
+    background: #fff;
+    border: 1px solid #ccc; /* Ίδιο border με τα edit-input */
+    color: #555;
+    padding: 4px 10px;
+    border-radius: 20px; /* Pill shape */
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+}
+
+.time-chip-styled.view-mode {
+    background-color: transparent;
+    border: 1px solid var(--pet-blue-btn); /* Μπλε περίγραμμα σε View Mode για έμφαση */
+    color: var(--pet-blue-btn);
+    font-weight: 600;
+}
+
+.time-input-styled {
+    border: none;
+    background: transparent;
+    color: #333;
+    font-family: inherit;
+    font-weight: 500;
+    width: 70px; /* Λίγο πιο φαρδύ για άνεση */
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.time-input-styled:focus {
+    outline: none;
+    border-bottom: 2px solid var(--pet-blue-btn);
+}
+
+/* --- BUTTONS --- */
+.copy-btn {
+    background: none;
+    border: 1px dashed #aaa;
+    color: #777;
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 15px;
+    margin-left: auto;
+    transition: all 0.2s;
+}
+
+.copy-btn:hover {
+    border-color: var(--pet-blue-btn);
+    color: var(--pet-blue-btn);
+    background: #fff;
+}
+
+.remove-icon {
+    color: #e74c3c;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    font-size: 1.1rem;
+    margin-left: 2px;
+}
+.remove-icon:hover { transform: scale(1.2); }
+
+.plus-icon-btn {
+    background: #fff;
+    border: 1px solid var(--pet-blue-btn);
+    color: #29abe2;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.plus-icon-btn:hover {
+    background: var(--pet-blue-btn);
+    color: #fff;
+}
+
 /* --- RESULTS STATE LAYOUT --- */
 .results-view-container {
     width: 100%;
@@ -46,6 +399,25 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 40px;
+}
+
+/* Phone Specific Styles */
+.phone-select {
+    width: 30%; /* Πιάνει το 30% του χώρου */
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #fff;
+    margin-right: 8px;
+    font-family: inherit;
+    color: #555;
+}
+
+.phone-input {
+    width: 60%; /* Το υπόλοιπο για τον αριθμό */
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
 }
 
 /* --- BUTTONS --- */
@@ -82,6 +454,10 @@
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+.new-pet-btn:hover {
+    background-color: #227aaf;
+}
+
 .adoption-btn {
     background-color: #29abe2;
     color: white;
@@ -111,3 +487,5 @@
         transform: translateY(0);
     }
 }
+
+

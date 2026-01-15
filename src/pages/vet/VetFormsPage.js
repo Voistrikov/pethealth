@@ -3,7 +3,7 @@ import { Search } from 'lucide-react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Breadcrumb from '../../components/Breadcrumb';
-import VetNavbar from '../../components/VetNavbar'; 
+import VetNavbar from '../../components/vet/VetNavbar'; 
 
 const VetForms = () => {
   return (

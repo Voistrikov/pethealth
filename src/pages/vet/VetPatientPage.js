@@ -3,16 +3,15 @@ import { Search, Plus } from 'lucide-react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Breadcrumb from '../../components/Breadcrumb';
-import VetNavbar from '../../components/VetNavbar';
+import VetNavbar from '../../components/vet/VetNavbar';
 import PetInfoCard from '../../components/PetInfoCard';
 import OwnerInfoCard from '../../components/OwnerInfoCard';
-import VetPatientSearch from '../../components/VetPatientSearch';
+import VetPatientSearch from '../../components/vet/VetPatientSearch';
 import PetSelector from '../../components/PetSelector';
-import usersData from '../../data/users.json';
 import '../../styles/SubPages.css';
 
 // 1. Import το Context Hook
-import { useVetPatient } from '../../components/VetPatientContext';
+import { useVetPatient } from '../../components/vet/VetPatientContext';
 
 const VetPatientPage = () => {
   // 2. Αντί για useState, παίρνουμε τις τιμές και τις συναρτήσεις από το Context
@@ -27,49 +26,55 @@ const VetPatientPage = () => {
   const [searchInputs, setSearchInputs] = useState({ microchip: '', afm: '' });
   const [error, setError] = useState('');
 
-  const handleSearch = (type) => {
+  const handleSearch = async (type) => { // Πρόσθεσε το async
     setError('');
-    // Καθαρίζουμε προηγούμενα, αλλά μέσω του Context
     setSelectedPet(null); 
     setSearchResult(null);
 
-    const users = usersData.users || [];
-    let foundOwner = null;
-    let foundPets = [];
-    let specificPet = null;
+    try {
+        // 1. Ζητάμε ΟΛΟΥΣ τους χρήστες από τον server
+        const response = await fetch('http://localhost:5000/users');
+        const users = await response.json();
 
-    if (type === 'microchip') {
-      if (!searchInputs.microchip) return;
-      foundOwner = users.find(u => 
-        u.role === 'owner' && 
-        u.owner_details.pets.some(p => p.microchip === searchInputs.microchip)
-      );
-      if (foundOwner) {
-        foundPets = foundOwner.owner_details.pets;
-        specificPet = foundPets.find(p => p.microchip === searchInputs.microchip);
-      }
-    } else if (type === 'afm') {
-      if (!searchInputs.afm) return;
-      foundOwner = users.find(u => 
-        u.role === 'owner' && u.afm === searchInputs.afm
-      );
-      if (foundOwner) {
-        foundPets = foundOwner.owner_details.pets;
-      }
-    }
+        let foundOwner = null;
+        let foundPets = [];
+        let specificPet = null;
 
-    if (foundOwner) {
-      // 3. Ενημερώνουμε το Context
-      setSearchResult({ owner: foundOwner, pets: foundPets });
+        if (type === 'microchip') {
+          if (!searchInputs.microchip) return;
+          foundOwner = users.find(u => 
+            u.role === 'owner' && 
+            u.owner_details.pets.some(p => p.microchip === searchInputs.microchip)
+          );
+          if (foundOwner) {
+            foundPets = foundOwner.owner_details.pets;
+            specificPet = foundPets.find(p => p.microchip === searchInputs.microchip);
+          }
+        } else if (type === 'afm') {
+          if (!searchInputs.afm) return;
+          foundOwner = users.find(u => 
+            u.role === 'owner' && u.afm === searchInputs.afm
+          );
+          if (foundOwner) {
+            foundPets = foundOwner.owner_details.pets;
+          }
+        }
 
-      if (specificPet) {
-        setSelectedPet(specificPet);
-      } else if (foundPets.length === 1) {
-        setSelectedPet(foundPets[0]);
-      }
-    } else {
-      setError('Δεν βρέθηκε κατοικίδιο ή ιδιοκτήτης με αυτά τα στοιχεία.');
-      setTimeout(() => setError(''), 3000);
+        if (foundOwner) {
+          setSearchResult({ owner: foundOwner, pets: foundPets });
+
+          if (specificPet) {
+            setSelectedPet(specificPet);
+          } else if (foundPets.length === 1) {
+            setSelectedPet(foundPets[0]);
+          }
+        } else {
+          setError('Δεν βρέθηκε κατοικίδιο ή ιδιοκτήτης με αυτά τα στοιχεία.');
+        }
+
+    } catch (err) {
+        console.error(err);
+        setError('Σφάλμα σύνδεσης με τον server (βεβαιώσου ότι τρέχει το json-server).');
     }
   };
 
@@ -102,7 +107,7 @@ const VetPatientPage = () => {
 
           {!searchResult && (
             <button className="new-pet-btn" onClick={() => alert('Πλοήγηση σε φόρμα...')}>
-              <Plus size={20} />
+              <Plus/>
               Νέο Κατοικίδιο
             </button>
           )}
@@ -119,7 +124,7 @@ const VetPatientPage = () => {
             <div className="results-view-container">
               <div className="action-bar">
                 <button className="new-search-btn" onClick={resetSearch}>
-                  <Search size={20} />
+                  <Search/>
                   Νέα Αναζήτηση
                 </button>
               </div>

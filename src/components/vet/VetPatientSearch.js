@@ -1,6 +1,6 @@
 import React from 'react';
 import { Search } from 'lucide-react';
-import '../styles/VetPatientSearch.css'; 
+import '../../styles/VetPatientSearch.css'; 
 
 const VetPatientSearch = ({ inputs, onInputChange, onSearch }) => {
   return (

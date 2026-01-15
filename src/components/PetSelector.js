@@ -1,6 +1,6 @@
 import React from 'react';
 import { PawPrint, ChevronDown } from 'lucide-react';
-import '../styles/VetCards.css'; // Χρησιμοποιούμε τα ίδια styles
+import '../styles/InfoCards.css'; // Χρησιμοποιούμε τα ίδια styles
 
 const PetSelector = ({ pets, onSelect }) => {
   return (
