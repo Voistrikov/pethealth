@@ -16,7 +16,10 @@
       "vet_details": {
         "clinic_name": "PetCare Clinic",
         "license_number": "GR-998877",
-        "specialties": ["Κτηνίατρος", "Χειρουργός"],
+        "specialties": [
+          "Κτηνίατρος",
+          "Χειρουργός"
+        ],
         "description": "Εξειδίκευση στα μικρά ζώα.",
         "experienceYears": "10",
         "calendar_settings": {
@@ -118,11 +121,30 @@
             "image": "/assets/pets/kaltsas.png",
             "medical_history": {
               "vaccines": [
-                { "id": 1, "date": "27 Ιουνίου 2024", "product": "Nobivac DHPPi", "reason": "-", "vet": "Α. Γεωργόπουλος", "next": "27 Ιουλίου 2024" },
-                { "id": 2, "date": "25 Ιουλίου 2024", "product": "VERSICAN Plus L4R", "reason": "Αντιλυσσικό", "vet": "Α. Γεωργόπουλος", "next": "25 Αυγούστου 2024" }
+                {
+                  "id": 1,
+                  "date": "27 Ιουνίου 2024",
+                  "product": "Nobivac DHPPi",
+                  "reason": "-",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "27 Ιουλίου 2024"
+                },
+                {
+                  "id": 2,
+                  "date": "25 Ιουλίου 2024",
+                  "product": "VERSICAN Plus L4R",
+                  "reason": "Αντιλυσσικό",
+                  "vet": "Α. Γεωργόπουλος",
+                  "next": "25 Αυγούστου 2024"
+                }
               ],
               "surgeries": [
-                { "id": 1, "date": "19 Φεβρουαρίου 2025", "type": "Στείρωση", "vet": "Α. Γεωργόπουλος" }
+                {
+                  "id": 1,
+                  "date": "19 Φεβρουαρίου 2025",
+                  "type": "Στείρωση",
+                  "vet": "Α. Γεωργόπουλος"
+                }
               ],
               "exams": []
             }
@@ -140,8 +162,8 @@
       "microchip": "553628900032567",
       "status": "missing",
       "location": "Διόνυσος",
-      "lat": 38.1000,
-      "lng": 23.8900,
+      "lat": 38.1,
+      "lng": 23.89,
       "ownerPhone": "6979573553",
       "image": "/assets/pets/kaltsas.png",
       "size": "Μεσαίο (10 - 25 κιλά)",
@@ -159,8 +181,8 @@
       "microchip": "900123456789001",
       "status": "missing",
       "location": "Κυψέλη",
-      "lat": 38.0000,
-      "lng": 23.7400,
+      "lat": 38,
+      "lng": 23.74,
       "ownerPhone": "6971234567",
       "image": "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=300&q=80",
       "size": "Μεγάλο (> 25 κιλά)",
@@ -178,8 +200,8 @@
       "microchip": "900555666777888",
       "status": "found",
       "location": "Ηράκλειο",
-      "lat": 38.0500,
-      "lng": 23.7600,
+      "lat": 38.05,
+      "lng": 23.76,
       "ownerPhone": "6975558899",
       "image": "/assets/pets/siam.jpg",
       "size": "Μικρό (< 10 κιλά)",
