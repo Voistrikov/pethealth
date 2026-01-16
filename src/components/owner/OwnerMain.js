@@ -1,7 +1,7 @@
 import React from 'react';
-import { useAuth } from './AuthContext'; // Αν έχεις AuthContext
-import OwnerPage from '../pages/OwnerPage';         // Η Landing page του Ιδιοκτήτη
-import OwnerHomePage from '../pages/owner/OwnerHomePage'; // Το Dashboard του Ιδιοκτήτη
+import { useAuth } from '../AuthContext'; // Αν έχεις AuthContext
+import OwnerPage from '../../pages/OwnerPage';         // Η Landing page του Ιδιοκτήτη
+import OwnerHomePage from '../../pages/owner/OwnerHomePage'; // Το Dashboard του Ιδιοκτήτη
 
 const OwnerMain = () => {
     const { user } = useAuth();

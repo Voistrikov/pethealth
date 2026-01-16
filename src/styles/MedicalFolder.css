@@ -1,0 +1,270 @@
+/* =========================================
+   1. SCREEN STYLES (Εμφάνιση στην Οθόνη)
+   ========================================= */
+:root {
+  --folder-bg-beige: #FDF4E7;
+  --btn-orange: #F2994A;
+}
+
+.medical-folder-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+}
+
+.folder-actions {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 25px;
+  border-radius: 25px;
+  border: none;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-print {
+  background-color: var(--btn-orange);
+  margin-top: -10px;
+}
+
+/* --- Collapsible Accordion --- */
+.collapsible-wrapper {
+  margin-bottom: 10px;
+}
+
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background-color: var(--folder-bg-beige);
+  padding: 12px 20px;
+  border-radius: 30px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.collapsible-header:hover {
+  background-color: #faebd7;
+}
+
+.header-icon-circle {
+  background: white;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2A9D8F;
+}
+
+.header-title {
+  flex: 1;
+  font-size: 1.1rem;
+  color: #555;
+  margin: 0;
+}
+
+.arrow-indicator {
+  transition: transform 0.3s ease;
+}
+.arrow-indicator.open {
+  transform: rotate(180deg);
+}
+
+/* Λογική εμφάνισης/απόκρυψης */
+.section-content {
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.section-content.expanded {
+  max-height: 2000px;
+  opacity: 1;
+  padding: 15px 5px;
+}
+.section-content.collapsed {
+  max-height: 0;
+  opacity: 0;
+  padding: 0 5px;
+}
+
+/* --- Tables (Οθόνη) --- */
+.medical-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.medical-table th {
+  background: #f8f9fa;
+  padding: 12px;
+  text-align: left;
+  color: #666;
+}
+
+.medical-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  color: #444;
+}
+
+/* --- Helper Classes --- */
+.print-view {
+  display: none !important; /* Κρύβουμε το print layout στην οθόνη */
+}
+
+
+/* =========================================
+   2. PRINT STYLES (COMPACT & CENTERED)
+   ========================================= */
+@media print {
+  @page {
+    margin: 1cm; /* Μικρότερο περιθώριο σελίδας (ήταν 1.5cm) */
+    size: auto;
+  }
+
+  body {
+    visibility: hidden;
+    overflow: hidden;
+    background: white;
+  }
+
+  #printable-content,
+  #printable-content * {
+    visibility: visible;
+  }
+
+  #printable-content {
+    /* Σωστό κεντράρισμα και επαναφορά ροής */
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: white;
+    color: black;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 11px; /* Γενικά μικρότερη γραμματοσειρά */
+  }
+
+  /* Απόκρυψη στοιχείων UI */
+  .no-print,
+  .folder-actions,
+  .arrow-indicator,
+  .header-icon-circle,
+  .action-btn,
+  .actions-cell,
+  .screen-view {
+    display: none !important;
+  }
+
+  /* Εμφάνιση Print View */
+  .print-view {
+    display: block !important;
+  }
+
+  /* --- Header --- */
+  .print-only-header {
+    display: block !important;
+    text-align: center;
+    margin-bottom: 20px; /* Λιγότερο κενό */
+    border-bottom: 2px solid #2A9D8F; /* Πιο λεπτή γραμμή */
+    padding-bottom: 10px;
+    width: 100%;
+  }
+
+  .print-only-header h1 {
+    font-size: 20px; /* Μικρότερος τίτλος (ήταν 24px) */
+    color: #2A9D8F;
+    margin: 0 0 5px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .print-only-header h3 {
+    font-size: 14px; /* Μικρότερο (ήταν 18px) */
+    color: #555;
+    margin: 0;
+    font-weight: normal;
+  }
+
+  /* --- Grid: Pet & Owner --- */
+  .print-info-grid {
+    display: flex !important;
+    justify-content: space-between;
+    gap: 15px; /* Μικρότερο κενό ανάμεσα στα κουτιά */
+    margin-bottom: 20px;
+    width: 100%;
+  }
+
+  .print-col {
+    flex: 1;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 10px; /* Λιγότερο padding μέσα στα κουτιά */
+    background-color: #fcfcfc;
+  }
+  
+  .print-col h3 {
+    font-size: 12px !important;
+    margin-bottom: 8px !important;
+    border-bottom: 1px solid #ddd;
+  }
+  
+  .print-col table td {
+     padding: 2px 0 !important; /* Πολύ πυκνό grid στοιχείων */
+     font-size: 11px !important;
+  }
+
+  /* --- Tables (Συμπυκνωμένα) --- */
+  .medical-table {
+    box-shadow: none !important;
+    border: 1px solid #999 !important;
+    width: 100% !important;
+    margin-bottom: 15px; /* Λιγότερο κενό κάτω από πίνακες */
+  }
+
+  /* Κεφαλίδες Πίνακα */
+  .medical-table th {
+    background-color: #eee !important;
+    color: black !important;
+    border: 1px solid #999 !important;
+    font-size: 11px !important; /* Μικρά γράμματα */
+    font-weight: bold;
+    padding: 4px 6px !important; /* ΣΥΜΠΥΚΝΩΣΗ: Πολύ μικρό padding */
+    height: auto !important;
+  }
+
+  /* Κελιά Πίνακα */
+  .medical-table td {
+    border: 1px solid #999 !important;
+    font-size: 11px !important; /* Μικρά γράμματα */
+    color: black !important;
+    padding: 4px 6px !important; /* ΣΥΜΠΥΚΝΩΣΗ: Πολύ μικρό padding */
+    height: auto !important;
+  }
+
+  /* Τίτλοι Ενοτήτων (π.χ. Εμβολιασμοί) */
+  .print-view h3 {
+    color: black !important;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-size: 13px !important;
+    border-bottom: 1px solid #333;
+    padding-bottom: 2px;
+  }
+}

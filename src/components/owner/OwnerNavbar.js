@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, ChevronDown } from 'lucide-react';
-import '../styles/ComponentsLayout.css';
+import '../../styles/ComponentsLayout.css';
 
 const OwnerNavbar = () => {
   const location = useLocation();

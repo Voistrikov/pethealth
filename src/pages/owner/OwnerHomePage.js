@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Breadcrumb from '../../components/Breadcrumb';
-import OwnerNavbar from '../../components/OwnerNavbar';
+import OwnerNavbar from '../../components/owner/OwnerNavbar';
 import MiniPetInfoCard from '../../components/MiniPetInfoCard';
 
 // Context
@@ -94,12 +94,21 @@ const OwnerHomePage = () => {
   };
 
   // --- Handlers ---
+  const handleCardClick = (pet) => {
+    navigate('/owner/my-pets', { // Βεβαιώσου ότι το path ταιριάζει με το App.js
+      state: {
+        targetPetId: pet.pet_id,
+        targetTab: 'info' // Οδηγεί στα Βασικά Στοιχεία
+      }
+    });
+  };
+
   const handleHealthRecordClick = (pet) => {
     // Μεταφορά στη σελίδα "Τα Κατοικίδιά μου" (έλεγξε αν το route στο App.js είναι '/owner/pets' ή κάτι άλλο)
     navigate('/owner/my-pets', {
       state: {
         targetPetId: pet.pet_id, // Στέλνουμε το ID του ζώου
-        targetTab: 'info'      // Στέλνουμε εντολή να ανοίξει το tab 'health'
+        targetTab: 'health'      // Στέλνουμε εντολή να ανοίξει το tab 'health'
       }
     });
   };
@@ -265,6 +274,7 @@ const OwnerHomePage = () => {
                           <div key={pet.microchip || index} style={{ flex: '0 0 auto' }}>
                             <MiniPetInfoCard
                               pet={pet}
+                              onCardClick={handleCardClick}
                               onHealthRecordClick={handleHealthRecordClick}
                               onVetVisitClick={handleVetVisitClick}
                             />

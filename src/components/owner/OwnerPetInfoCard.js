@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { PawPrint, Edit2, Save, X } from 'lucide-react';
-import defaultDogImage from '../assets/default_dog.png';
-import defaultCatImage from '../assets/default_cat.png';
+import defaultDogImage from '../../assets/default_dog.png';
+import defaultCatImage from '../../assets/default_cat.png';
 
 const PetInfoCard = ({ pet, onSave }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -46,7 +46,7 @@ const PetInfoCard = ({ pet, onSave }) => {
 
   return (
     <div className="pet-info-card" style={{
-        background: 'white', borderRadius: '12px', padding: '20px', 
+        background: 'white', borderRadius: '12px', padding: '20px',
         border: '1px solid #eee', display: 'flex', gap: '30px', alignItems: 'flex-start'
     }}>
       

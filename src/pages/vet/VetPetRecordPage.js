@@ -12,7 +12,7 @@ import VetMedicalFolder from '../../components/vet/VetMedicalFolder';
 
 // Context & Styles
 import { useVetPatient } from '../../components/VetPatientContext';
-import '../../styles/VetMedicalFolder.css'; 
+import '../../styles/MedicalFolder.css'; 
 
 const VetPetRecordPage = () => {
   const { selectedPet, searchResult, clearSearch } = useVetPatient();

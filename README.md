@@ -8,6 +8,10 @@ npm install leaflet react-leaflet
 
 npm install react-to-print
 
+# json-server
+
+npx json-server --watch src/data/users.json --port 5000
+
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # 
 
 # Getting Started with Create React App

@@ -1,25 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom'; // 1. Προσθήκη useLocation
+import { Printer, Stethoscope, AlertTriangle, ArrowLeft } from 'lucide-react';
+
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
-import OwnerNavbar from '../../components/OwnerNavbar';
+import OwnerNavbar from '../../components/owner/OwnerNavbar';
 import Breadcrumb from '../../components/Breadcrumb';
-import MiniPetInfoCard from '../../components/MiniPetInfoCard'; // Για τη λίστα
-import OwnerPetDetailView from '../../components/OwnerPetDetailView'; // Το νέο component λεπτομερειών
+import MiniPetInfoCard from '../../components/MiniPetInfoCard';
+import OwnerPetDetailView from '../../components/owner/OwnerPetDetailView';
 import { useAuth } from '../../components/AuthContext';
 import '../../styles/SubPages.css';
 
 const OwnerPetsPage = () => {
   const { user } = useAuth();
-  const location = useLocation(); // Hook για να διαβάσουμε το state
-  
+  const navigate = useNavigate();
+  const location = useLocation(); // 2. Λήψη του location object
+
   const [pets, setPets] = useState([]);
   const [selectedPet, setSelectedPet] = useState(null);
-  
-  // Νέο State για να καθορίζουμε ποιο tab θα ανοίξει (default: 'info')
-  const [initialTab, setInitialTab] = useState('info'); 
-  
   const [loading, setLoading] = useState(true);
+  
+  // 3. State για το ποια καρτέλα θα ανοίξει (info, health, history)
+  const [initialTab, setInitialTab] = useState('info');
 
   // --- Fetch Data ---
   useEffect(() => {
@@ -33,23 +35,26 @@ const OwnerPetsPage = () => {
 
         setPets(ownerPets);
 
-        // --- ΛΟΓΙΚΗ ΕΠΙΛΟΓΗΣ ---
-        // 1. Έλεγχος αν ήρθαμε από την Αρχική με συγκεκριμένο στόχο
-        if (location.state?.targetPetId) {
+        // --- 4. ΛΟΓΙΚΗ ΕΠΙΛΟΓΗΣ (Deep Linking) ---
+        // Ελέγχουμε αν ήρθαμε από την Αρχική με συγκεκριμένο στόχο
+        if (location.state && location.state.targetPetId) {
+            // Βρίσκουμε το ζώο που ζητήθηκε
             const target = ownerPets.find(p => p.pet_id === location.state.targetPetId);
+            
             if (target) {
                 setSelectedPet(target);
-                // Αν ζητήθηκε συγκεκριμένο tab (π.χ. 'health'), το θέτουμε
+                
+                // Αν ζητήθηκε συγκεκριμένη καρτέλα (π.χ. 'health'), τη ρυθμίζουμε
                 if (location.state.targetTab) {
                     setInitialTab(location.state.targetTab);
                 }
             }
         } 
-        // 2. Αν δεν υπάρχει target, και έχουμε μόνο 1 ζώο, το επιλέγουμε αυτόματα
+        // Αν δεν ζητήθηκε συγκεκριμένο, αλλά ο χρήστης έχει μόνο 1 ζώο, το επιλέγουμε αυτόματα
         else if (ownerPets.length === 1) {
             setSelectedPet(ownerPets[0]);
         }
-        
+
       } catch (err) {
         console.error(err);
       } finally {
@@ -57,21 +62,51 @@ const OwnerPetsPage = () => {
       }
     };
     fetchPets();
-  }, [user, location.state]); // Προσθήκη location.state στα dependencies
+  }, [user, location.state]); // Προσθήκη location.state στα dependencies για να τρέχει όταν αλλάζει
 
-  // --- Handler για επιστροφή στη λίστα (αν έχει πολλά ζώα) ---
   const handleBackToList = () => {
     setSelectedPet(null);
+    setInitialTab('info'); // Reset στο info όταν γυρνάμε πίσω
   };
 
-  // --- Handler για ενημέρωση ονόματος (Refresh local state) ---
   const handlePetUpdate = (updatedPet) => {
     const updatedList = pets.map(p => p.pet_id === updatedPet.pet_id ? updatedPet : p);
     setPets(updatedList);
-    setSelectedPet(updatedPet); // Ενημερώνουμε και το επιλεγμένο για να φανεί η αλλαγή άμεσα
+    setSelectedPet(updatedPet);
+  };
+
+  // --- Handlers Κουμπιών ---
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleBookVisit = () => {
+    if (selectedPet) navigate(`/book-appointment/${selectedPet.microchip}`);
+  };
+
+  const handleReportMissing = () => {
+    if (!selectedPet) return;
+    let speciesCode = 'other';
+    const s = selectedPet.species?.toLowerCase();
+    if (s === 'σκύλος' || s === 'dog') speciesCode = 'dog';
+    if (s === 'γάτα' || s === 'cat') speciesCode = 'cat';
+
+    navigate('/missing-pets', {
+      state: {
+        isReportMode: true,
+        petData: { ...selectedPet, species: speciesCode, ownerPhone: user?.phone }
+      }
+    });
   };
 
   if (loading) return <div className="loading-screen">Φόρτωση...</div>;
+
+  const btnStyle = (bg) => ({
+    display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px',
+    border: 'none', borderRadius: '6px', cursor: 'pointer',
+    fontWeight: '600', fontSize: '0.9rem', color: 'white', background: bg,
+    boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+  });
 
   return (
     <div className="landing-container dashboard-bg">
@@ -81,38 +116,71 @@ const OwnerPetsPage = () => {
       <div className="dashboard-layout">
         <div className="sidebar-area"><OwnerNavbar /></div>
 
-        <main className="dashboard-main" style={{ padding: '30px' }}>
-          <h1 className="page-title" style={{ fontFamily: 'Segoe UI', marginTop: '10px', marginLeft: '260px' }}>τα Κατοικίδια μου</h1>
+        <main className="dashboard-main" style={{ padding: '30px 40px', marginTop: '20px', marginLeft: '250px', maxWidth: '1200px' }}>
+          
+          {/* --- Header Row --- */}
+          <div className="no-print" style={{
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            marginBottom: '20px',
+            borderBottom: selectedPet ? '1px solid #eee' : 'none',
+            paddingBottom: selectedPet ? '20px' : '0'
+          }}>
+            
+            <div style={{display: 'flex', alignItems: 'center', gap: '15px'}}>
+               {pets.length > 1 && selectedPet && (
+                  <button onClick={handleBackToList} style={{background:'none', border:'none', cursor:'pointer', color:'#666', display:'flex', alignItems:'center'}}>
+                      <ArrowLeft size={24}/>
+                  </button>
+               )}
+               
+               <h1 className="dashboard-title" style={{ 
+                 margin: 0, 
+                 fontSize: '2.5rem', 
+                 color: '#87CEEB', 
+                 fontFamily: 'Segoe UI'
+               }}>
+                 {selectedPet ? selectedPet.name : 'τα Κατοικίδια μου'}
+               </h1>
+            </div>
 
-          {/* ΠΕΡΙΠΤΩΣΗ 1: Λίστα (αν υπάρχουν πολλά και δεν έχει επιλεγεί κανένα) */}
-          {pets.length > 1 && !selectedPet && (
-            <>
-              {/* Προσθήκη justifyContent: 'center' για να πάνε στη μέση */}
-              <div className="pets-grid-container" style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '30px',
-                marginTop: '40px',
-                justifyContent: 'center' /* <--- ΕΔΩ ΕΙΝΑΙ Η ΑΛΛΑΓΗ */
-              }}>
-                {pets.map(pet => (
-                  <div key={pet.pet_id} onClick={() => setSelectedPet(pet)} style={{ cursor: 'pointer' }}>
-                    <div style={{ pointerEvents: 'none' }}>
-                      <MiniPetInfoCard pet={pet} />
-                    </div>
-                  </div>
-                ))}
+            {selectedPet && (
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button onClick={handlePrint} style={btnStyle('#607d8b')}>
+                  <Printer size={18} /> Εκτύπωση
+                </button>
+                <button onClick={handleBookVisit} style={btnStyle('#00bcd4')}>
+                  <Stethoscope size={18} /> Νέα Επίσκεψη
+                </button>
+                <button onClick={handleReportMissing} style={btnStyle('#d32f2f')}>
+                  <AlertTriangle size={18} /> Δήλωση Εξαφάνισης
+                </button>
               </div>
-            </>
+            )}
+          </div>
+
+          {/* --- Περιεχόμενο --- */}
+          
+          {/* Λίστα (αν δεν έχει επιλεγεί κανένα) */}
+          {pets.length > 1 && !selectedPet && (
+            <div className="pets-grid-container" style={{ display: 'flex', flexWrap: 'wrap', gap: '30px', justifyContent: 'flex-start' }}>
+              {pets.map(pet => (
+                <div key={pet.pet_id} onClick={() => setSelectedPet(pet)} style={{ cursor: 'pointer' }}>
+                  <div style={{ pointerEvents: 'none' }}>
+                    <MiniPetInfoCard pet={pet} />
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
 
-          {/* ΠΕΡΙΠΤΩΣΗ 2: Προβολή Λεπτομερειών (Αυτόματα αν 1 pet, ή μετά από κλικ) */}
+          {/* Προβολή Λεπτομερειών */}
           {selectedPet && (
             <OwnerPetDetailView
               pet={selectedPet}
-              initialTab={initialTab} // <--- ΠΕΡΝΑΜΕ ΤΟ PROP ΕΔΩ
-              onBack={pets.length > 1 ? handleBackToList : null}
               onUpdate={handlePetUpdate}
+              initialTab={initialTab} // 5. Περνάμε το initialTab στο DetailView
             />
           )}
 

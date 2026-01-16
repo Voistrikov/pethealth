@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Plus, X, SaveIcon, Edit, CameraIcon, Copy, Trash2 } from 'lucide-react'; // Πρόσθεσε το Trash2
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
-import OwnerNavbar from '../../components/OwnerNavbar';
+import OwnerNavbar from '../../components/owner/OwnerNavbar';
 import Breadcrumb from '../../components/Breadcrumb';
 import '../../styles/SubPages.css';
 

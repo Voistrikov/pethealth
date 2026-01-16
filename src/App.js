@@ -12,7 +12,7 @@ import RegisterVetPage from './pages/RegisterVetPage';
 import RegisterOwnerPage from './pages/RegisterOwnerPage';
 
 import VetMain from './components/vet/VetMain';
-import OwnerMain from './components/OwnerMain';
+import OwnerMain from './components/owner/OwnerMain';
 import MissingPetsPage from './pages/MissingPetsPage';
 
 import VetProfilePage from './pages/vet/VetProfilePage';
@@ -26,7 +26,6 @@ import VetFaqPage from './pages/vet/VetFaqPage';
 
 import OwnerProfilePage from './pages/owner/OwnerProfilePage';
 import OwnerPetsPage from './pages/owner/OwnerPetsPage';
-import OwnerPetRecordPage from './pages/owner/OwnerPetRecordPage';
 import OwnerAppointmentsPage from './pages/owner/OwnerAppointmentsPage';
 import OwnerFindVetPage from './pages/owner/OwnerFindVetPage';
 import OwnerVisitHistoryPage from './pages/owner/OwnerVisitHistoryPage';
@@ -66,7 +65,6 @@ function App() {
 
                 <Route path="/owner/my-profile" element={<OwnerProfilePage />} />
                 <Route path="/owner/my-pets" element={<OwnerPetsPage />} />
-                <Route path="/owner/my-pets/pet-record" element={<OwnerPetRecordPage />} />
                 <Route path="/owner/my-appointments" element={<OwnerAppointmentsPage />} />
                 <Route path="/owner/my-appointments/find-vet" element={<OwnerFindVetPage />} />
                 <Route path="/owner/my-appointments/visit-history" element={<OwnerVisitHistoryPage />} />
