@@ -77,9 +77,7 @@ const RegisterOwnerPage = () => {
       if (value.length < 8) hints.push('τουλάχιστον 8 χαρακτήρες');
 
       setPasswordHints(hints);
-
-      if (hints.length > 0) error = 'Δες τα παρακάτω σημεία';
-      else error = '';
+      error = hints.length > 0 ? 'Δες τα παρακάτω σημεία' : '';
     }
 
     setErrors(prev => ({ ...prev, [name]: error }));
@@ -130,9 +128,7 @@ const RegisterOwnerPage = () => {
       city: formData.city,
       zip: formData.zip,
       avatar: '',
-      owner_details: {
-        pets: []
-      }
+      owner_details: { pets: [] }
     };
 
     fetch('http://localhost:5000/users', {
@@ -155,10 +151,11 @@ const RegisterOwnerPage = () => {
   const labelStyle = { display: 'block', fontWeight: '500', marginBottom: '4px' };
   const hintStyle = { fontSize: '0.8rem', color: '#666', marginBottom: '6px' };
   const errorStyle = { color: 'red', fontSize: '0.8rem', marginTop: '4px' };
-  const inputStyle = { width: '100%', padding: '10px', borderRadius: '6px', border: '2px solid #118315' };
+  const inputStyle = { width: '100%', padding: '10px', borderRadius: '6px', border: '2px solid #4CAF50' };
   const btnPrimary = { padding: '10px 20px', background: '#2196F3', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer' };
   const btnComplete = { ...btnPrimary, background: '#4CAF50', fontWeight: 'bold' };
   const btnDisabled = { ...btnPrimary, opacity: 0.5, cursor: 'not-allowed' };
+  const btnDisabledComplete = { ...btnComplete, opacity: 0.5, cursor: 'not-allowed' };
 
   return (
     <div className="landing-container">
@@ -171,12 +168,12 @@ const RegisterOwnerPage = () => {
 
           {/* Progress Bar */}
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '40px', position: 'relative' }}>
-            <div style={{ position: 'absolute', top: '20px', left: 0, right: 0, height: '2px', background: '#eee', zIndex: 0 }}></div>
+            <div style={{ position: 'absolute', top: '20px', left: 0, right: 0, height: '2px', background: '#eee' }} />
             {[{ s: 1, i: <User size={20} />, t: 'Στοιχεία' },
               { s: 2, i: <Phone size={20} />, t: 'Επικοινωνία' },
               { s: 3, i: <Lock size={20} />, t: 'Κωδικοί' }
             ].map(item => (
-              <div key={item.s} style={{ zIndex: 1, textAlign: 'center' }}>
+              <div key={item.s} style={{ textAlign: 'center', zIndex: 1 }}>
                 <div style={{ width: 40, height: 40, borderRadius: '50%', background: step >= item.s ? '#2196F3' : '#eee', color: step >= item.s ? 'white' : '#777', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto' }}>{item.i}</div>
                 <span style={{ fontSize: '0.8rem', color: step >= item.s ? '#2196F3' : '#999', fontWeight: 'bold' }}>{item.t}</span>
               </div>
@@ -190,45 +187,31 @@ const RegisterOwnerPage = () => {
                 <div style={{ fontSize: '0.85rem', color: '#777', marginBottom: '6px' }}>* Υποχρεωτικά πεδία</div>
                 <h3 style={{ borderBottom: '2px solid #f0f0f0', paddingBottom: '10px' }}>Προσωπικά Στοιχεία</h3>
 
-                <div style={formGroup}>
-                  <label style={labelStyle}>Όνομα *</label>
-                  <div style={hintStyle}>(μόνο ελληνικοί ή αγγλικοί χαρακτήρες)</div>
-                  <input style={inputStyle} name="firstName" onChange={handleChange} />
-                  {errors.firstName && <div style={errorStyle}>{errors.firstName}</div>}
-                </div>
+                {[
+                  { label: 'Όνομα *', name: 'firstName', hint: '(μόνο ελληνικοί ή αγγλικοί χαρακτήρες)' },
+                  { label: 'Επώνυμο *', name: 'lastName', hint: '(μόνο ελληνικοί ή αγγλικοί χαρακτήρες)' },
+                  { label: 'ΑΦΜ *', name: 'afm', hint: '(9-ψήφιος αριθμός)' }
+                ].map(f => (
+                  <div key={f.name} style={formGroup}>
+                    <label style={labelStyle}>{f.label}</label>
+                    <div style={hintStyle}>{f.hint}</div>
+                    <input style={inputStyle} name={f.name} value={formData[f.name]} onChange={handleChange} />
+                    {errors[f.name] && <div style={errorStyle}>{errors[f.name]}</div>}
+                  </div>
+                ))}
 
-                <div style={formGroup}>
-                  <label style={labelStyle}>Επώνυμο *</label>
-                  <div style={hintStyle}>(μόνο ελληνικοί ή αγγλικοί χαρακτήρες)</div>
-                  <input style={inputStyle} name="lastName" onChange={handleChange} />
-                  {errors.lastName && <div style={errorStyle}>{errors.lastName}</div>}
-                </div>
+                {['address', 'city', 'zip'].map(f => (
+                  <div key={f} style={formGroup}>
+                    <label style={labelStyle}>{f === 'address' ? 'Διεύθυνση *' : f === 'city' ? 'Πόλη *' : 'Τ.Κ. *'}</label>
+                    <input style={inputStyle} name={f} value={formData[f]} onChange={handleChange} />
+                    {errors[f] && <div style={errorStyle}>{errors[f]}</div>}
+                  </div>
+                ))}
 
-                <div style={formGroup}>
-                  <label style={labelStyle}>ΑΦΜ *</label>
-                  <div style={hintStyle}>(9-ψήφιος αριθμός)</div>
-                  <input style={inputStyle} name="afm" onChange={handleChange} />
-                  {errors.afm && <div style={errorStyle}>{errors.afm}</div>}
-                </div>
-
-                <div style={formGroup}>
-                  <label style={labelStyle}>Διεύθυνση *</label>
-                  <input style={inputStyle} name="address" onChange={handleChange} />
-                </div>
-
-                <div style={formGroup}>
-                  <label style={labelStyle}>Πόλη *</label>
-                  <input style={inputStyle} name="city" onChange={handleChange} />
-                </div>
-
-                <div style={formGroup}>
-                  <label style={labelStyle}>Τ.Κ. *</label>
-                  <input style={inputStyle} name="zip" onChange={handleChange} />
-                  {errors.zip && <div style={errorStyle}>{errors.zip}</div>}
-                </div>
-
-                <div style={{ textAlign: 'right', marginTop: '20px' }}>
-                  <button type="button" onClick={() => setStep(2)} style={isStep1Valid ? btnPrimary : btnDisabled}>Επόμενο <ArrowRight size={18} /></button>
+                <div style={{ textAlign: 'right' }}>
+                  <button type="button" onClick={() => setStep(2)} style={isStep1Valid ? btnPrimary : btnDisabled}>
+                    Επόμενο <ArrowRight size={18} />
+                  </button>
                 </div>
               </>
             )}
@@ -239,27 +222,23 @@ const RegisterOwnerPage = () => {
                 <div style={{ fontSize: '0.85rem', color: '#777', marginBottom: '6px' }}>* Υποχρεωτικά πεδία</div>
                 <h3 style={{ borderBottom: '2px solid #f0f0f0', paddingBottom: '10px' }}>Στοιχεία Επικοινωνίας</h3>
 
-                <div style={formGroup}>
-                  <label style={labelStyle}>Κινητό τηλέφωνο *</label>
-                  <input style={inputStyle} name="mobilePhone" onChange={handleChange} />
-                  {errors.mobilePhone && <div style={errorStyle}>{errors.mobilePhone}</div>}
-                </div>
+                {['mobilePhone', 'fixedPhone', 'email'].map(f => (
+                  <div key={f} style={formGroup}>
+                    <label style={labelStyle}>
+                      {f === 'mobilePhone' ? 'Κινητό τηλέφωνο *' : f === 'fixedPhone' ? 'Σταθερό τηλέφωνο' : 'Email *'}
+                    </label>
+                    <input style={inputStyle} name={f} value={formData[f]} onChange={handleChange} />
+                    {errors[f] && <div style={errorStyle}>{errors[f]}</div>}
+                  </div>
+                ))}
 
-                <div style={formGroup}>
-                  <label style={labelStyle}>Σταθερό τηλέφωνο</label>
-                  <input style={inputStyle} name="fixedPhone" onChange={handleChange} />
-                  {errors.fixedPhone && <div style={errorStyle}>{errors.fixedPhone}</div>}
-                </div>
-
-                <div style={formGroup}>
-                  <label style={labelStyle}>Email *</label>
-                  <input style={inputStyle} name="email" onChange={handleChange} />
-                  {errors.email && <div style={errorStyle}>{errors.email}</div>}
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '20px' }}>
-                  <button type="button" onClick={() => setStep(1)} style={btnPrimary}><ArrowLeft size={18}/> Προηγούμενο</button>
-                  <button type="button" onClick={() => setStep(3)} style={isStep2Valid ? btnPrimary : btnDisabled}>Επόμενο <ArrowRight size={18} /></button>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <button type="button" onClick={() => setStep(1)} style={btnPrimary}>
+                    <ArrowLeft size={18} /> Προηγούμενο
+                  </button>
+                  <button type="button" onClick={() => setStep(3)} style={isStep2Valid ? btnPrimary : btnDisabled}>
+                    Επόμενο <ArrowRight size={18} />
+                  </button>
                 </div>
               </>
             )}
@@ -270,29 +249,36 @@ const RegisterOwnerPage = () => {
                 <div style={{ fontSize: '0.85rem', color: '#777', marginBottom: '6px' }}>* Υποχρεωτικά πεδία</div>
                 <h3 style={{ borderBottom: '2px solid #f0f0f0', paddingBottom: '10px' }}>Στοιχεία Σύνδεσης</h3>
 
-                <div style={formGroup}>
-                  <label style={labelStyle}>Όνομα χρήστη *</label>
-                  <input style={inputStyle} name="username" onChange={handleChange} />
-                </div>
+                {['username', 'password'].map(f => (
+                  <div key={f} style={formGroup}>
+                    <label style={labelStyle}>{f === 'username' ? 'Όνομα χρήστη *' : 'Κωδικός *'}</label>
+                    <input
+                      type={f === 'password' ? 'password' : 'text'}
+                      style={inputStyle}
+                      name={f}
+                      value={formData[f]}
+                      onChange={handleChange}
+                    />
+                    {errors[f] && <div style={errorStyle}>{errors[f]}</div>}
+                  </div>
+                ))}
 
-                <div style={formGroup}>
-                  <label style={labelStyle}>Κωδικός *</label>
-                  <input type="password" style={inputStyle} name="password" onChange={handleChange} />
-                  {errors.password && <div style={errorStyle}>{errors.password}</div>}
-                  {passwordHints.length > 0 && (
-                    <ul style={{ color: 'red', fontSize: '0.8rem', marginTop: '4px', paddingLeft: '20px' }}>
-                      {passwordHints.map((h, i) => <li key={i}>{h}</li>)}
-                    </ul>
-                  )}
-                </div>
+                {passwordHints.length > 0 && (
+                  <ul style={{ color: 'red', fontSize: '0.8rem', paddingLeft: '20px' }}>
+                    {passwordHints.map((h, i) => <li key={i}>{h}</li>)}
+                  </ul>
+                )}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '20px' }}>
-                  <button type="button" onClick={() => setStep(2)} style={btnPrimary}><ArrowLeft size={18}/> Προηγούμενο</button>
-                  <button type="submit" disabled={!isStep3Valid} style={isStep3Valid ? btnComplete : btnDisabled}>Ολοκλήρωση <Check size={18} /></button>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <button type="button" onClick={() => setStep(2)} style={btnPrimary}>
+                    <ArrowLeft size={18} /> Προηγούμενο
+                  </button>
+                  <button type="submit" style={isStep3Valid ? btnComplete : btnDisabledComplete} disabled={!isStep3Valid}>
+                    Ολοκλήρωση <Check size={18} />
+                  </button>
                 </div>
               </>
             )}
-
           </form>
         </div>
       </main>
