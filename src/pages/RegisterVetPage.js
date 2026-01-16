@@ -3,13 +3,16 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Breadcrumb from '../components/Breadcrumb';
-import { User, BookOpen, MapPin, Phone, Lock, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+import {
+  User, BookOpen, MapPin, Phone, Lock,
+  ArrowRight, ArrowLeft, Check
+} from 'lucide-react';
 
 const RegisterVetPage = () => {
   const navigate = useNavigate();
-  const location = useLocation(); 
+  const location = useLocation();
 
-  // --- BREADCRUMBS LOGIC ---
+  // Breadcrumbs
   const previousBreadcrumbs = location.state?.breadcrumbTrail || [];
   const breadcrumbPaths = [
     ...previousBreadcrumbs,
@@ -17,21 +20,117 @@ const RegisterVetPage = () => {
   ];
 
   const [step, setStep] = useState(1);
+
   const [formData, setFormData] = useState({
-    firstName: '', lastName: '', afm: '', 
-    specialty: '', degree: '', experienceYears: '', description: '', 
-    clinicName: '', clinicAddress: '', clinicCity: '', clinicZip: '',
-    mobilePhone: '', fixedPhone: '', email: '',
-    username: '', password: ''
+    firstName: '',
+    lastName: '',
+    afm: '',
+    specialty: '',
+    degree: '',
+    experienceYears: '',
+    description: '',
+    clinicName: '',
+    clinicAddress: '',
+    clinicCity: '',
+    clinicZip: '',
+    mobilePhone: '',
+    fixedPhone: '',
+    email: '',
+    username: '',
+    password: ''
   });
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const [errors, setErrors] = useState({});
+  const [passwordHints, setPasswordHints] = useState([]);
 
-  const handleSubmit = (e) => {
+  // Regex
+  const nameRegex = /^[A-Za-zΑ-Ωα-ωΆΈΉΊΌΎΏάέήίόύώ\s]+$/;
+  const numberRegex = /^[0-9]+$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  const validateField = (name, value) => {
+    let error = '';
+
+    if ((name === 'firstName' || name === 'lastName') && value && !nameRegex.test(value)) {
+      error = 'Μόνο ελληνικοί ή αγγλικοί χαρακτήρες';
+    }
+
+    if (name === 'afm' && value) {
+      if (!numberRegex.test(value)) error = 'Μόνο αριθμοί';
+      else if (value.length !== 9) error = '9-ψήφιος αριθμός';
+    }
+
+    if ((name === 'clinicZip' || name === 'mobilePhone' || name === 'fixedPhone') && value) {
+      if (!numberRegex.test(value)) error = 'Μόνο αριθμοί';
+    }
+
+    if (name === 'mobilePhone' && value.length !== 10) {
+      error = '10 ψηφία';
+    }
+
+    if (name === 'experienceYears' && value && !numberRegex.test(value)) {
+      error = 'Μόνο αριθμοί';
+    }
+
+    if (name === 'email' && value && !emailRegex.test(value)) {
+      error = 'Μη έγκυρο email';
+    }
+
+    if (name === 'password') {
+      const hints = [];
+      if (!/[A-Za-z]/.test(value)) hints.push('τουλάχιστον ένα γράμμα');
+      if (!/[0-9]/.test(value)) hints.push('τουλάχιστον ένας αριθμός');
+      if (!/[!@#$%^&*(),.?":{}|<>]/.test(value)) hints.push('ένας ειδικός χαρακτήρας');
+      if (value.length < 8) hints.push('τουλάχιστον 8 χαρακτήρες');
+      setPasswordHints(hints);
+      error = hints.length ? 'Ο κωδικός δεν είναι έγκυρος' : '';
+    }
+
+    setErrors(prev => ({ ...prev, [name]: error }));
+  };
+
+  const handleChange = e => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    validateField(name, value);
+  };
+
+  // Validation per step
+  const step1Valid =
+    formData.firstName &&
+    formData.lastName &&
+    formData.afm &&
+    !errors.firstName &&
+    !errors.lastName &&
+    !errors.afm;
+
+  const step2Valid =
+    formData.specialty &&
+    formData.degree &&
+    !errors.experienceYears;
+
+  const step3Valid =
+    formData.clinicName &&
+    formData.clinicAddress &&
+    formData.clinicCity &&
+    formData.clinicZip &&
+    !errors.clinicZip;
+
+  const step4Valid =
+    formData.mobilePhone &&
+    formData.email &&
+    !errors.mobilePhone &&
+    !errors.email;
+
+  const step5Valid =
+    formData.username &&
+    formData.password &&
+    !errors.password;
+
+  const handleSubmit = e => {
     e.preventDefault();
-    
-    // Δημιουργία αντικειμένου VET για τη νέα βάση
-    const newVet = { 
+
+    const newVet = {
       id: Date.now().toString(),
       role: 'vet',
       username: formData.username,
@@ -40,21 +139,16 @@ const RegisterVetPage = () => {
       email: formData.email,
       afm: formData.afm,
       phone: formData.mobilePhone,
-      address: formData.clinicAddress, // Διεύθυνση Ιατρείου ως κύρια
+      address: formData.clinicAddress,
       city: formData.clinicCity,
       zip: formData.clinicZip,
-      avatar: "", 
+      avatar: '',
       vet_details: {
         clinic_name: formData.clinicName,
-        license_number: "GR-" + Date.now().toString().slice(-6), // Προσωρινή άδεια
+        license_number: 'GR-' + Date.now().toString().slice(-6),
         specialties: [formData.specialty],
         description: formData.description,
-        experienceYears: formData.experienceYears,
-        calendar_settings: {
-          slot_duration: "00:30:00",
-          start_time: "09:00",
-          end_time: "17:00"
-        }
+        experienceYears: formData.experienceYears
       }
     };
 
@@ -62,17 +156,38 @@ const RegisterVetPage = () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newVet)
-    })
-    .then(res => {
+    }).then(res => {
       if (res.ok) {
-        alert('Η εγγραφή κτηνιάτρου ολοκληρώθηκε!');
+        alert('Η εγγραφή κτηνίατρου ολοκληρώθηκε!');
         navigate('/login');
       } else {
-        alert('Σφάλμα κατά την εγγραφή.');
+        alert('Σφάλμα εγγραφής');
       }
-    })
-    .catch(err => console.error(err));
+    });
   };
+
+  // Styles (ίδια φιλοσοφία με owner)
+  const formGroup = { marginBottom: '26px' };
+  const label = { display: 'block', fontWeight: '500', marginBottom: '4px' };
+  const hint = { fontSize: '0.8rem', color: '#666', marginBottom: '6px' };
+  const error = { color: 'red', fontSize: '0.8rem', marginTop: '4px' };
+  const input = {
+    width: '100%',
+    padding: '10px',
+    borderRadius: '6px',
+    border: '2px solid #4CAF50'
+  };
+  const btn = {
+    padding: '10px 20px',
+    background: '#2196F3',
+    color: 'white',
+    border: 'none',
+    borderRadius: '5px',
+    cursor: 'pointer'
+  };
+  const btnDisabled = { ...btn, opacity: 0.5, cursor: 'not-allowed' };
+  const btnComplete = { ...btn, background: '#4CAF50', fontWeight: 'bold' };
+  const btnDisabledComplete = { ...btnComplete, opacity: 0.5, cursor: 'not-allowed' };
 
   return (
     <div className="landing-container">
@@ -80,8 +195,8 @@ const RegisterVetPage = () => {
       <Breadcrumb paths={breadcrumbPaths} />
 
       <main className="main-content" style={{ padding: '40px 20px', background: '#f8f9fa' }}>
-        <div style={{ maxWidth: '700px', margin: '0 auto', background: 'white', padding: '40px', borderRadius: '15px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
-          <h2 style={{ textAlign: 'center', color: '#00695c', marginBottom: '30px' }}>Εγγραφή Κτηνιάτρου</h2>
+        <div style={{ maxWidth: '700px', margin: '0 auto', background: '#fff', padding: '40px', borderRadius: '15px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
+          <h2 style={{ textAlign: 'center', marginBottom: '30px' }}>Εγγραφή Κτηνίατρου</h2>
 
           {/* Steps Progress */}
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '40px', position: 'relative' }}>
@@ -90,7 +205,7 @@ const RegisterVetPage = () => {
                 { n: 1, i: <User size={18} />, l: 'Στοιχεία' },
                 { n: 2, i: <BookOpen size={18} />, l: 'Σπουδές' },
                 { n: 3, i: <MapPin size={18} />, l: 'Ιατρείο' },
-                { n: 4, i: <Phone size={18} />, l: 'Επαφή' },
+                { n: 4, i: <Phone size={18} />, l: 'Επικοινωνία' },
                 { n: 5, i: <Lock size={18} />, l: 'Κωδικοί' }
             ].map((s) => (
                 <div key={s.n} style={{ zIndex: 1, textAlign: 'center', display:'flex', flexDirection:'column', alignItems:'center' }}>
@@ -100,79 +215,143 @@ const RegisterVetPage = () => {
             ))}
           </div>
 
-          <form onSubmit={handleSubmit}>
-            {/* STEP 1: ΠΡΟΣΩΠΙΚΑ */}
-            {step === 1 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <h3 style={{ borderBottom: '2px solid #f0f0f0', paddingBottom: '10px' }}>Προσωπικά Στοιχεία</h3>
-                <div style={{ display: 'flex', gap: '15px' }}>
-                    <input name="firstName" placeholder="Όνομα *" required className="green-border-input" style={{flex:1}} onChange={handleChange} />
-                    <input name="lastName" placeholder="Επώνυμο *" required className="green-border-input" style={{flex:1}} onChange={handleChange} />
-                </div>
-                <input name="afm" placeholder="ΑΦΜ *" required className="green-border-input" onChange={handleChange} />
-                <div style={{ textAlign: 'right', marginTop: '20px' }}><button type="button" className="btn-primary" onClick={() => setStep(2)} style={{ padding: '10px 20px', background:'#2196F3', color:'white', border:'none', borderRadius:'5px', cursor:'pointer' }}>Επόμενο <ArrowRight size={18}/></button></div>
-              </div>
-            )}
+          {/* STEP 1 */}
+          {step === 1 && (
+            <>
+              <div style={{ fontSize: '0.85rem', color: '#777' }}>* Υποχρεωτικά πεδία</div>
+              <h3>Προσωπικά Στοιχεία</h3>
 
-            {/* STEP 2: ΣΠΟΥΔΕΣ */}
-            {step === 2 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <h3 style={{ borderBottom: '2px solid #f0f0f0', paddingBottom: '10px' }}>Σπουδές & Εμπειρία</h3>
-                <input name="specialty" placeholder="Ειδικότητα *" required className="green-border-input" onChange={handleChange} />
-                <input name="degree" placeholder="Πτυχίο *" required className="green-border-input" onChange={handleChange} />
-                <input name="experienceYears" placeholder="Έτη Προϋπηρεσίας" className="green-border-input" onChange={handleChange} />
-                <textarea name="description" placeholder="Σύντομο Βιογραφικό" className="green-border-input" rows="3" onChange={handleChange} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '20px' }}>
-                    <button type="button" onClick={() => setStep(1)} style={{ padding: '10px 20px', background:'#eee', border:'none', borderRadius:'5px', cursor:'pointer' }}>Πίσω</button>
-                    <button type="button" className="btn-primary" onClick={() => setStep(3)} style={{ padding: '10px 20px', background:'#2196F3', color:'white', border:'none', borderRadius:'5px', cursor:'pointer' }}>Επόμενο <ArrowRight size={18}/></button>
+              {[
+                { l: 'Όνομα *', n: 'firstName', h: '(μόνο ελληνικοί ή αγγλικοί χαρακτήρες)' },
+                { l: 'Επώνυμο *', n: 'lastName', h: '(μόνο ελληνικοί ή αγγλικοί χαρακτήρες)' },
+                { l: 'ΑΦΜ *', n: 'afm', h: '(9-ψήφιος αριθμός)' }
+              ].map(f => (
+                <div key={f.n} style={formGroup}>
+                  <label style={label}>{f.l}</label>
+                  <div style={hint}>{f.h}</div>
+                  <input style={input} name={f.n} value={formData[f.n]} onChange={handleChange} />
+                  {errors[f.n] && <div style={error}>{errors[f.n]}</div>}
                 </div>
-              </div>
-            )}
+              ))}
 
-            {/* STEP 3: ΙΑΤΡΕΙΟ */}
-            {step === 3 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <h3 style={{ borderBottom: '2px solid #f0f0f0', paddingBottom: '10px' }}>Ιατρείο</h3>
-                <input name="clinicName" placeholder="Όνομα Ιατρείου *" required className="green-border-input" onChange={handleChange} />
-                <input name="clinicAddress" placeholder="Διεύθυνση *" required className="green-border-input" onChange={handleChange} />
-                <div style={{ display: 'flex', gap: '15px' }}>
-                    <input name="clinicCity" placeholder="Πόλη *" required className="green-border-input" style={{flex:2}} onChange={handleChange} />
-                    <input name="clinicZip" placeholder="Τ.Κ. *" required className="green-border-input" style={{flex:1}} onChange={handleChange} />
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '20px' }}>
-                    <button type="button" onClick={() => setStep(2)} style={{ padding: '10px 20px', background:'#eee', border:'none', borderRadius:'5px', cursor:'pointer' }}>Πίσω</button>
-                    <button type="button" className="btn-primary" onClick={() => setStep(4)} style={{ padding: '10px 20px', background:'#2196F3', color:'white', border:'none', borderRadius:'5px', cursor:'pointer' }}>Επόμενο <ArrowRight size={18}/></button>
-                </div>
+              <div style={{ textAlign: 'right' }}>
+                <button onClick={() => setStep(2)} style={step1Valid ? btn : btnDisabled}>Επόμενο <ArrowRight size={18} /></button>
               </div>
-            )}
+            </>
+          )}
 
-            {/* STEP 4: ΕΠΙΚΟΙΝΩΝΙΑ */}
-            {step === 4 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <h3 style={{ borderBottom: '2px solid #f0f0f0', paddingBottom: '10px' }}>Επικοινωνία</h3>
-                <input name="mobilePhone" placeholder="Κινητό *" required className="green-border-input" onChange={handleChange} />
-                <input name="fixedPhone" placeholder="Σταθερό" className="green-border-input" onChange={handleChange} />
-                <input name="email" type="email" placeholder="Email *" required className="green-border-input" onChange={handleChange} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '20px' }}>
-                    <button type="button" onClick={() => setStep(3)} style={{ padding: '10px 20px', background:'#eee', border:'none', borderRadius:'5px', cursor:'pointer' }}>Πίσω</button>
-                    <button type="button" className="btn-primary" onClick={() => setStep(5)} style={{ padding: '10px 20px', background:'#2196F3', color:'white', border:'none', borderRadius:'5px', cursor:'pointer' }}>Επόμενο <ArrowRight size={18}/></button>
-                </div>
-              </div>
-            )}
+          {/* STEP 2 */}
+          {step === 2 && (
+            <>
+              <h3>Σπουδές & Εμπειρία</h3>
 
-            {/* STEP 5: ΚΩΔΙΚΟΙ */}
-            {step === 5 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <h3 style={{ borderBottom: '2px solid #f0f0f0', paddingBottom: '10px' }}>Σύνδεση</h3>
-                <input name="username" placeholder="Username *" required className="green-border-input" onChange={handleChange} />
-                <input name="password" type="password" placeholder="Password *" required className="green-border-input" onChange={handleChange} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '20px' }}>
-                    <button type="button" onClick={() => setStep(4)} style={{ padding: '10px 20px', background:'#eee', border:'none', borderRadius:'5px', cursor:'pointer' }}>Πίσω</button>
-                    <button type="submit" className="btn-primary" style={{ padding: '10px 20px', background:'#4CAF50', color:'white', border:'none', borderRadius:'5px', cursor:'pointer', fontWeight:'bold' }}>Ολοκλήρωση <Check size={18}/></button>
+              {[
+                { l: 'Ειδικότητα *', n: 'specialty' },
+                { l: 'Πτυχίο *', n: 'degree' },
+                { l: 'Έτη Προϋπηρεσίας', n: 'experienceYears' }
+              ].map(f => (
+                <div key={f.n} style={formGroup}>
+                  <label style={label}>{f.l}</label>
+                  <input style={input} name={f.n} value={formData[f.n]} onChange={handleChange} />
+                  {errors[f.n] && <div style={error}>{errors[f.n]}</div>}
                 </div>
+              ))}
+
+              <div style={formGroup}>
+                <label style={label}>Σύντομο Βιογραφικό</label>
+                <textarea style={input} rows="3" name="description" value={formData.description} onChange={handleChange} />
               </div>
-            )}
-          </form>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <button onClick={() => setStep(1)} style={btn}><ArrowLeft size={18}/> Προηγούμενο</button>
+                <button onClick={() => setStep(3)} style={step2Valid ? btn : btnDisabled}>Επόμενο <ArrowRight size={18}/></button>
+              </div>
+            </>
+          )}
+
+          {/* STEP 3 */}
+          {step === 3 && (
+            <>
+              <h3>Ιατρείο</h3>
+
+              {[
+                { l: 'Όνομα Ιατρείου *', n: 'clinicName' },
+                { l: 'Διεύθυνση *', n: 'clinicAddress' },
+                { l: 'Πόλη *', n: 'clinicCity' },
+                { l: 'Τ.Κ. *', n: 'clinicZip' }
+              ].map(f => (
+                <div key={f.n} style={formGroup}>
+                  <label style={label}>{f.l}</label>
+                  <input style={input} name={f.n} value={formData[f.n]} onChange={handleChange} />
+                  {errors[f.n] && <div style={error}>{errors[f.n]}</div>}
+                </div>
+              ))}
+
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <button onClick={() => setStep(2)} style={btn}><ArrowLeft size={18}/> Προηγούμενο</button>
+                <button onClick={() => setStep(4)} style={step3Valid ? btn : btnDisabled}>Επόμενο <ArrowRight size={18}/></button>
+              </div>
+            </>
+          )}
+
+          {/* STEP 4 */}
+          {step === 4 && (
+            <>
+              <h3>Επικοινωνία</h3>
+
+              {[
+                { l: 'Κινητό *', n: 'mobilePhone' },
+                { l: 'Σταθερό', n: 'fixedPhone' },
+                { l: 'Email *', n: 'email' }
+              ].map(f => (
+                <div key={f.n} style={formGroup}>
+                  <label style={label}>{f.l}</label>
+                  <input style={input} name={f.n} value={formData[f.n]} onChange={handleChange} />
+                  {errors[f.n] && <div style={error}>{errors[f.n]}</div>}
+                </div>
+              ))}
+
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <button onClick={() => setStep(3)} style={btn}><ArrowLeft size={18}/> Προηγούμενο</button>
+                <button onClick={() => setStep(5)} style={step4Valid ? btn : btnDisabled}>Επόμενο <ArrowRight size={18}/></button>
+              </div>
+            </>
+          )}
+
+          {/* STEP 5 */}
+          {step === 5 && (
+            <form onSubmit={handleSubmit}>
+              <h3>Σύνδεση</h3>
+
+              {['username', 'password'].map(f => (
+                <div key={f} style={formGroup}>
+                  <label style={label}>{f === 'username' ? 'Username *' : 'Κωδικός *'}</label>
+                  <input
+                    type={f === 'password' ? 'password' : 'text'}
+                    style={input}
+                    name={f}
+                    value={formData[f]}
+                    onChange={handleChange}
+                  />
+                  {errors[f] && <div style={error}>{errors[f]}</div>}
+                </div>
+              ))}
+
+              {passwordHints.length > 0 && (
+                <ul style={{ color: 'red', fontSize: '0.8rem' }}>
+                  {passwordHints.map((h, i) => <li key={i}>{h}</li>)}
+                </ul>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <button onClick={() => setStep(4)} style={btn}><ArrowLeft size={18}/> Προηγούμενο</button>
+                <button type="submit" style={step5Valid ? btnComplete : btnDisabledComplete} disabled={!step5Valid}>
+                  Ολοκλήρωση <Check size={18}/>
+                </button>
+              </div>
+            </form>
+          )}
+
         </div>
       </main>
       <Footer />
