@@ -60,10 +60,7 @@ const isDateReasonable = (isoDate) => {
 export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }) => {
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  
-  // ΝΕΟ STATE: Για την επιβεβαίωση διαγραφής μέσα στη γραμμή
   const [deletingId, setDeletingId] = useState(null);
-  
   const [rowState, setRowState] = useState({});
   const [errors, setErrors] = useState({});
 
@@ -75,7 +72,7 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
     setRowState(defaultValues);
     setIsAdding(true);
     setEditingId(null);
-    setDeletingId(null); // Κλείσιμο τυχόν διαγραφής
+    setDeletingId(null);
     setErrors({});
   };
 
@@ -98,51 +95,69 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
       handleInputChange(key, "");
   };
 
-  // --- Logic Διαγραφής (Χωρίς Pop-up) ---
-  
-  // 1. Ζητάει επιβεβαίωση (Εμφανίζει τα κουμπιά στη γραμμή)
+  // --- Logic Διαγραφής ---
   const initiateDelete = (index) => {
       setDeletingId(index);
       setIsAdding(false);
       setEditingId(null);
   };
 
-  // 2. Εκτελεί τη διαγραφή
   const confirmDelete = (index) => {
       const newData = data.filter((_, i) => i !== index);
       onUpdateList(newData);
       setDeletingId(null);
   };
 
-  // 3. Ακυρώνει τη διαγραφή
   const cancelDelete = () => {
       setDeletingId(null);
   };
 
 
-  // --- Logic Αποθήκευσης με Μηνύματα Σφάλματος ---
+  // --- Logic Αποθήκευσης ---
   const handleSave = () => {
     let rowToSave = { ...rowState };
     let validationErrors = {};
 
-    // 1. Υποχρεωτικά Πεδία
-    const mandatoryKeys = ['date', 'product', 'vet', 'type', 'reason'];
+    // 1. Καθορισμός ΥΠΟΧΡΕΩΤΙΚΩΝ πεδίων ανάλογα με τον τύπο του πίνακα
+    
+    // Πάντα υποχρεωτικά
+    const mandatoryKeys = ['date', 'vet'];
+
+    // Αν είναι πίνακας Εμβολίων (έχει στήλη product), το product είναι υποχρεωτικό
+    const isVaccineTable = columns.some(col => col.key === 'product');
+    if (isVaccineTable) {
+        mandatoryKeys.push('product');
+        // Στα εμβόλια το 'reason' ΔΕΝ είναι υποχρεωτικό, άρα δεν το βάζουμε
+    }
+
+    // Αν είναι πίνακας Επεμβάσεων (έχει στήλη type)
+    if (columns.some(col => col.key === 'type')) {
+        mandatoryKeys.push('type');
+    }
+
+    // Αν ΔΕΝ είναι εμβόλια, αλλά έχει 'reason' (άρα είναι Εξετάσεις), τότε το reason είναι υποχρεωτικό
+    if (!isVaccineTable && columns.some(col => col.key === 'reason')) {
+        mandatoryKeys.push('reason');
+    }
+
+    // 2. Έλεγχος Υποχρεωτικών Πεδίων
     mandatoryKeys.forEach(key => {
+        // Ελέγχουμε αν η στήλη υπάρχει στον πίνακα
         const columnExists = columns.some(col => col.key === key);
+        
         if (columnExists) {
             const val = rowToSave[key];
-            if (!val || val.trim() === '') {
-                // Απλό μήνυμα
-                validationErrors[key] = "Συμπληρώστε το πεδίο";
+            // Έλεγχος: Αν είναι κενό Ή αν είναι απλά μια παύλα "-"
+            if (!val || val.trim() === '' || val.trim() === '-') {
+                validationErrors[key] = "Υποχρεωτικό πεδίο";
             }
         }
     });
 
-    // 2. Έλεγχοι Ημερομηνιών
+    // 3. Έλεγχοι Ημερομηνιών
     const currentIso = toISODate(rowToSave['date']);
     const nextIso = toISODate(rowToSave['next']);
 
-    // Έλεγχος εύρους ετών
     if (currentIso && !validationErrors['date'] && !isDateReasonable(currentIso)) {
         validationErrors['date'] = "Ελέγξτε τη χρονολογία";
     }
@@ -150,7 +165,6 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
         validationErrors['next'] = "Ελέγξτε τη χρονολογία";
     }
 
-    // Έλεγχος σειράς (Next > Current)
     if (currentIso && nextIso && !validationErrors['date'] && !validationErrors['next']) {
         const d1 = new Date(currentIso);
         const d2 = new Date(nextIso);
@@ -159,13 +173,12 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
         }
     }
 
-    // Αν υπάρχουν λάθη, ενημερώνουμε το UI και σταματάμε
     if (Object.keys(validationErrors).length > 0) {
         setErrors(validationErrors);
         return;
     }
 
-    // Μετατροπή σε Ελληνικά και Αποθήκευση
+    // 4. Αποθήκευση
     columns.forEach(col => {
         if (isDateColumn(col.key)) {
             rowToSave[col.key] = rowToSave[col.key] ? toGreekDate(rowToSave[col.key]) : "";
@@ -180,7 +193,6 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
     }
     onUpdateList(newData);
     
-    // Reset states
     setRowState({});
     setIsAdding(false);
     setEditingId(null);
@@ -193,7 +205,7 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
       setErrors({});
   };
 
-  // --- Render Input Cell ---
+  // --- Render Input ---
   const renderInputCell = (col) => {
       const isDate = isDateColumn(col.key);
       const isNextDate = col.key === 'next';
@@ -209,7 +221,6 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
                     style={{ 
                         width: '100%', 
                         padding: '6px',
-                        // Κόκκινο πλαίσιο αν υπάρχει σφάλμα
                         border: errors[col.key] ? '1px solid #ef4444' : '1px solid #ccc',
                         backgroundColor: errors[col.key] ? '#fef2f2' : '#fff',
                         borderRadius: '4px',
@@ -232,7 +243,6 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
                 )}
             </div>
             
-            {/* Εμφάνιση Μηνύματος Σφάλματος */}
             {errors[col.key] && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
                     <AlertCircle size={12} color="#ef4444" />
@@ -272,7 +282,6 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
                     {isEditingThisRow ? (
                         renderInputCell(col)
                     ) : (
-                        // Απλή προβολή
                         isDateColumn(col.key) ? toGreekDate(row[col.key]) : (row[col.key] || '-')
                     )}
                   </td>
@@ -280,7 +289,6 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
 
                 <td className="actions-cell" style={{ verticalAlign: 'top', paddingTop: isEditingThisRow ? '5px' : '8px' }}>
                   
-                  {/* Περίπτωση 1: Επεξεργασία */}
                   {isEditingThisRow && (
                     <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
                       <Check size={18} color="green" cursor="pointer" onClick={handleSave} title="Αποθήκευση" />
@@ -288,16 +296,14 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
                     </div>
                   )}
 
-                  {/* Περίπτωση 2: Επιβεβαίωση Διαγραφής (Inline) */}
                   {isDeletingThisRow && (
                     <div style={{ display: 'flex', gap: '5px', alignItems: 'center', justifyContent: 'center' }}>
                         <span style={{ fontSize: '0.75rem', color: '#ef4444', fontWeight: 'bold' }}>Σίγουρα;</span>
-                        <Check size={18} color="#ef4444" cursor="pointer" onClick={() => confirmDelete(rIdx)} title="Ναι, Διαγραφή" />
-                        <X size={18} color="#555" cursor="pointer" onClick={cancelDelete} title="Όχι, Ακύρωση" />
+                        <Check size={18} color="#ef4444" cursor="pointer" onClick={() => confirmDelete(rIdx)} title="Ναι" />
+                        <X size={18} color="#555" cursor="pointer" onClick={cancelDelete} title="Όχι" />
                     </div>
                   )}
 
-                  {/* Περίπτωση 3: Κανονική Προβολή */}
                   {!isEditingThisRow && !isDeletingThisRow && (
                     <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
                       <Edit2 size={16} color="#555" cursor="pointer" onClick={() => handleStartEdit(row, rIdx)} title="Επεξεργασία" />
@@ -309,7 +315,6 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
             );
           })}
 
-          {/* Γραμμή Προσθήκης */}
           {isAdding && (
             <tr style={{ backgroundColor: '#f0fdf4' }}>
               <td style={{ verticalAlign: 'top', paddingTop:'8px' }}>*</td>
