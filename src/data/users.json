@@ -120,17 +120,53 @@
                   "vet": "Δρ. Μαρία Κτηνοτρόφου",
                   "next": "15 Ιανουαρίου 2027",
                   "product": "12345"
-                },
-                {
-                  "date": "2026-01-15",
-                  "vet": "Δρ. Ε. Πορτοκάλογλου",
-                  "next": "2027-01-15",
-                  "product": "τεστ"
                 }
               ],
               "exams": [],
               "surgeries": []
             }
+          },
+          {
+            "pet_id": "p_bruno_claire",
+            "name": "Μπρούνο",
+            "species": "Σκύλος",
+            "breed": "Beagle",
+            "color": "Τρίχρωμο",
+            "gender": "Αρσενικό",
+            "birth_date": "2020-05-10",
+            "microchip": "941000022233344",
+            "weight_kg": "Μεσαίο (10-25 κιλά)",
+            "neutered": true,
+            "image": "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=300&q=80",
+            "medical_history": { "vaccines": [], "exams": [], "surgeries": [] }
+          },
+          {
+            "pet_id": "p_luna_claire",
+            "name": "Λούνα",
+            "species": "Γάτα",
+            "breed": "Ευρωπαϊκή",
+            "color": "Άσπρο/Μαύρο",
+            "gender": "Θηλυκό",
+            "birth_date": "2021-02-15",
+            "microchip": "941000055566677",
+            "weight_kg": "Μικρό (< 10 κιλά)",
+            "neutered": true,
+            "image": "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=300&q=80",
+            "medical_history": { "vaccines": [], "exams": [], "surgeries": [] }
+          },
+          {
+            "pet_id": "p_charlie_claire",
+            "name": "Τσάρλι",
+            "species": "Σκύλος",
+            "breed": "Poodle",
+            "color": "Λευκό",
+            "gender": "Αρσενικό",
+            "birth_date": "2018-08-20",
+            "microchip": "941000088899900",
+            "weight_kg": "Μικρό (< 10 κιλά)",
+            "neutered": false,
+            "image": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80",
+            "medical_history": { "vaccines": [], "exams": [], "surgeries": [] }
           }
         ]
       }
@@ -440,7 +476,122 @@
       "age": "2 ετών",
       "hair": "Κοντό",
       "date": "07/11/2025"
+    },
+    {
+      "id": "p_bruno_claire",
+      "name": "Μπρούνο",
+      "species": "dog",
+      "breed": "Beagle",
+      "microchip": "941000022233344",
+      "status": "missing",
+      "location": "Σύνταγμα, Αθήνα",
+      "lat": 37.9755,
+      "lng": 23.7348,
+      "ownerPhone": "6945222222",
+      "image": "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=300&q=80",
+      "size": "Μεσαίο (10-25 κιλά)",
+      "gender": "Αρσενικό",
+      "color": "Τρίχρωμο",
+      "age": "4 ετών",
+      "hair": "Κοντό",
+      "date": "2026-01-14"
+    },
+    {
+      "id": "p_luna_claire",
+      "name": "Λούνα",
+      "species": "cat",
+      "breed": "Ευρωπαϊκή",
+      "microchip": "941000055566677",
+      "status": "missing",
+      "location": "Μοναστηράκι, Αθήνα",
+      "lat": 37.9760,
+      "lng": 23.7250,
+      "ownerPhone": "6945222222",
+      "image": "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=300&q=80",
+      "size": "Μικρό (< 10 κιλά)",
+      "gender": "Θηλυκό",
+      "color": "Άσπρο/Μαύρο",
+      "age": "3 ετών",
+      "hair": "Κοντό",
+      "date": "2026-01-15"
+    },
+    {
+      "id": "p_charlie_claire",
+      "name": "Τσάρλι",
+      "species": "dog",
+      "breed": "Poodle",
+      "microchip": "941000088899900",
+      "status": "missing",
+      "location": "Πλάκα, Αθήνα",
+      "lat": 37.9730,
+      "lng": 23.7300,
+      "ownerPhone": "6945222222",
+      "image": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80",
+      "size": "Μικρό (< 10 κιλά)",
+      "gender": "Αρσενικό",
+      "color": "Λευκό",
+      "age": "5 ετών",
+      "hair": "Μακρύ",
+      "date": "2026-01-16"
     }
   ],
-  "sightings": []
+  "sightings": [
+    {
+      "id": "p_bruno_claire",
+      "name": "Μπρούνο",
+      "species": "dog",
+      "breed": "Beagle",
+      "microchip": "941000022233344",
+      "status": "missing",
+      "location": "Σύνταγμα, Αθήνα",
+      "lat": 37.9755,
+      "lng": 23.7348,
+      "ownerPhone": "6945222222",
+      "image": "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=300&q=80",
+      "size": "Μεσαίο (10-25 κιλά)",
+      "gender": "Αρσενικό",
+      "color": "Τρίχρωμο",
+      "age": "4 ετών",
+      "hair": "Κοντό",
+      "date": "2026-01-14"
+    },
+    {
+      "id": "p_luna_claire",
+      "name": "Λούνα",
+      "species": "cat",
+      "breed": "Ευρωπαϊκή",
+      "microchip": "941000055566677",
+      "status": "missing",
+      "location": "Μοναστηράκι, Αθήνα",
+      "lat": 37.9760,
+      "lng": 23.7250,
+      "ownerPhone": "6945222222",
+      "image": "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=300&q=80",
+      "size": "Μικρό (< 10 κιλά)",
+      "gender": "Θηλυκό",
+      "color": "Άσπρο/Μαύρο",
+      "age": "3 ετών",
+      "hair": "Κοντό",
+      "date": "2026-01-15"
+    },
+    {
+      "id": "p_charlie_claire",
+      "name": "Τσάρλι",
+      "species": "dog",
+      "breed": "Poodle",
+      "microchip": "941000088899900",
+      "status": "missing",
+      "location": "Πλάκα, Αθήνα",
+      "lat": 37.9730,
+      "lng": 23.7300,
+      "ownerPhone": "6945222222",
+      "image": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80",
+      "size": "Μικρό (< 10 κιλά)",
+      "gender": "Αρσενικό",
+      "color": "Λευκό",
+      "age": "5 ετών",
+      "hair": "Μακρύ",
+      "date": "2026-01-16"
+    }
+  ]
 }
