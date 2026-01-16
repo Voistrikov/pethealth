@@ -166,7 +166,7 @@ const RegisterVetPage = () => {
     });
   };
 
-  // Styles (ίδια φιλοσοφία με owner)
+  // Styles 
   const formGroup = { marginBottom: '26px' };
   const label = { display: 'block', fontWeight: '500', marginBottom: '4px' };
   const hint = { fontSize: '0.8rem', color: '#666', marginBottom: '6px' };
