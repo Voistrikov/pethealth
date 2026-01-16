@@ -28,6 +28,7 @@ import OwnerProfilePage from './pages/owner/OwnerProfilePage';
 import OwnerPetsPage from './pages/owner/OwnerPetsPage';
 import OwnerAppointmentsPage from './pages/owner/OwnerAppointmentsPage';
 import OwnerFindVetPage from './pages/owner/OwnerFindVetPage';
+import OwnerVetProfile from './pages/owner/OwnerVetProfile';
 import OwnerVisitHistoryPage from './pages/owner/OwnerVisitHistoryPage';
 import OwnerFormsPage from './pages/owner/OwnerFormsPage';
 import OwnerReviewsPage from './pages/owner/OwnerReviewsPage';
@@ -67,6 +68,7 @@ function App() {
                 <Route path="/owner/my-pets" element={<OwnerPetsPage />} />
                 <Route path="/owner/my-appointments" element={<OwnerAppointmentsPage />} />
                 <Route path="/owner/my-appointments/find-vet" element={<OwnerFindVetPage />} />
+                <Route path="/owner/my-appointments/find-vet/vet-profile/:id" element={<OwnerVetProfile />} />
                 <Route path="/owner/my-appointments/visit-history" element={<OwnerVisitHistoryPage />} />
                 <Route path="/owner/my-forms" element={<OwnerFormsPage />} />
                 <Route path="/owner/my-reviews" element={<OwnerReviewsPage />} />
