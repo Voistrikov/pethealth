@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Plus, X, SaveIcon, Edit, CameraIcon, Copy, Trash2 } from 'lucide-react'; // Πρόσθεσε το Trash2
+import { X, SaveIcon, Edit, CameraIcon, Trash2 } from 'lucide-react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import OwnerNavbar from '../../components/owner/OwnerNavbar';
@@ -11,113 +11,100 @@ const OwnerProfilePage = () => {
     const [originalUser, setOriginalUser] = useState(null);
     const [isEditing, setIsEditing] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [errors, setErrors] = useState({});
 
-    // ΝΕΟ: Ref για το κρυφό input αρχείων
     const fileInputRef = useRef(null);
-
-    // URL του API
     const API_URL = "http://localhost:5000/users";
 
+    const nameRegex = /^[A-Za-zΑ-Ωα-ωΆΈΉΊΌΎΏάέήίόύώ\s]+$/;
+    const numberRegex = /^[0-9]+$/;
+
     useEffect(() => {
-        // 1. Ανάκτηση του συνδεδεμένου χρήστη από το localStorage
-        // Προϋπόθεση: Κατά το Login, πρέπει να αποθηκεύεις τα στοιχεία του χρήστη (π.χ. localStorage.setItem('user', JSON.stringify(loggedInUser)))
         const storedUserStr = localStorage.getItem('user');
-
-        let currentUserId = null;
-
-        if (storedUserStr) {
-            const storedUser = JSON.parse(storedUserStr);
-            currentUserId = storedUser.id; // Παίρνουμε το ID από τα αποθηκευμένα στοιχεία
-        } else {
-            // Αν δεν βρεθεί χρήστης, μπορείς να κάνεις redirect ή να δείξεις μήνυμα
-            console.warn("Δεν βρέθηκε συνδεδεμένος χρήστης στο localStorage.");
+        if (!storedUserStr) {
             setLoading(false);
             return;
         }
 
-        // 2. Κλήση στο API με το δυναμικό ID
+        const currentUserId = JSON.parse(storedUserStr).id;
+
         fetch(`${API_URL}/${currentUserId}`)
             .then(res => res.json())
             .then(data => {
-                // Initialization checks για να αποφύγουμε errors αν λείπουν πεδία
-                if (!data.owner_details) data.owner_details = {};
-                if (!data.owner_details.pets) data.owner_details.pets = [];
-
                 setUser(data);
                 setOriginalUser(JSON.parse(JSON.stringify(data)));
                 setLoading(false);
             })
-            .catch(err => {
-                console.error("Error fetching owner data:", err);
-                setLoading(false);
-            });
+            .catch(() => setLoading(false));
     }, []);
 
-    // --- Handlers ---
+    const validateField = (field, value) => {
+        let error = '';
+
+        if (!value) error = 'Υποχρεωτικό πεδίο';
+
+        if ((field === 'name' || field === 'surname') && value && !nameRegex.test(value)) {
+            error = 'Δεν επιτρέπονται αριθμοί';
+        }
+
+        if (field === 'afm') {
+            if (!numberRegex.test(value)) error = 'Μόνο αριθμοί';
+            else if (value.length !== 9) error = '9 ψηφία';
+        }
+
+        if ((field === 'zip' || field === 'phone') && value && !numberRegex.test(value)) {
+            error = 'Μόνο αριθμοί';
+        }
+
+        setErrors(prev => ({ ...prev, [field]: error }));
+    };
+
     const handleChange = (val, path) => {
+        const field = path[path.length - 1];
+
         setUser(prev => {
             const newUser = { ...prev };
             let current = newUser;
             for (let i = 0; i < path.length - 1; i++) current = current[path[i]];
-            current[path[path.length - 1]] = val;
+            current[field] = val;
             return newUser;
         });
+
+        validateField(field, val);
     };
 
-    // --- ΝΕΟ: Handler για την επιλογή φωτογραφίας ---
-    const handleFileChange = (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        // Προαιρετικός έλεγχος μεγέθους (π.χ. όριο 2MB επειδή το base64 βαραίνει το json)
-        if (file.size > 2 * 1024 * 1024) {
-            alert("Το αρχείο είναι πολύ μεγάλο. Παρακαλώ επιλέξτε εικόνα μικρότερη από 2MB.");
-            return;
-        }
-
-        // Χρήση FileReader για μετατροπή της εικόνας σε Base64 string
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            // Το result είναι ένα μακρύ string τύπου "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
-            const base64String = reader.result;
-            // Ενημερώνουμε το state όπως κάνουμε και με τα άλλα πεδία
-            handleChange(base64String, ['avatar']);
-        };
-        // Διαβάζουμε το αρχείο ως Data URL
-        reader.readAsDataURL(file);
-    };
-
-    // --- ΝΕΟ: Handler για διαγραφή φωτογραφίας ---
-    const handleRemoveAvatar = () => {
-        if (window.confirm("Είστε σίγουροι ότι θέλετε να αφαιρέσετε τη φωτογραφία;")) {
-            // Ορίζουμε το avatar ως κενό string. 
-            // Ο κώδικας στο render θα δείξει αυτόματα το default.png
-            handleChange("", ['avatar']);
-        }
-    };
+    const isFormValid =
+        user &&
+        ['name', 'surname', 'afm', 'address', 'city', 'zip', 'phone', 'email']
+            .every(f => user[f] && !errors[f]);
 
     const handleSave = () => {
-        // Χρησιμοποιούμε το user.id που έχουμε ήδη στο state
         fetch(`${API_URL}/${user.id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(user)
-        })
-            .then(() => {
-                setOriginalUser(JSON.parse(JSON.stringify(user)));
-                setIsEditing(false);
-                alert("Τα στοιχεία ενημερώθηκαν επιτυχώς!");
-            })
-            .catch(err => alert("Σφάλμα κατά την αποθήκευση"));
+        }).then(() => {
+            setOriginalUser(JSON.parse(JSON.stringify(user)));
+            setIsEditing(false);
+            alert("Τα στοιχεία ενημερώθηκαν επιτυχώς!");
+        });
     };
 
     const handleCancel = () => {
         setUser(JSON.parse(JSON.stringify(originalUser)));
+        setErrors({});
         setIsEditing(false);
     };
 
     if (loading) return <div className="page-loading" style={{ padding: '50px', textAlign: 'center' }}>Φόρτωση προφίλ...</div>;
-    if (!user) return <div className="page-error" style={{ padding: '50px', textAlign: 'center' }}>Παρακαλώ συνδεθείτε για να δείτε το προφίλ σας.</div>;
+    if (!user) return <div className="page-error" style={{ padding: '50px', textAlign: 'center' }}>Παρακαλώ συνδεθείτε.</div>;
+
+    const renderError = field =>
+        isEditing && errors[field] && (
+            <div style={{ color: 'red', fontSize: '0.75rem', marginTop: '4px' }}>
+                {errors[field]}
+            </div>
+        );
 
     return (
         <div className="landing-container">
@@ -133,8 +120,17 @@ const OwnerProfilePage = () => {
                         <div className="actions">
                             {isEditing ? (
                                 <>
-                                    <button className="edit-btn save-btn" onClick={handleSave}><SaveIcon size={18} /> Αποθήκευση</button>
-                                    <button className="edit-btn cancel-btn" onClick={handleCancel}><X size={18} /> Ακύρωση</button>
+                                    <button
+                                        className="edit-btn save-btn"
+                                        onClick={handleSave}
+                                        disabled={!isFormValid}
+                                        style={!isFormValid ? { opacity: 0.5, cursor: 'not-allowed' } : {}}
+                                    >
+                                        <SaveIcon size={18} /> Αποθήκευση
+                                    </button>
+                                    <button className="edit-btn cancel-btn" onClick={handleCancel}>
+                                        <X size={18} /> Ακύρωση
+                                    </button>
                                 </>
                             ) : (
                                 <button className="edit-btn" onClick={() => setIsEditing(true)}>
@@ -145,19 +141,12 @@ const OwnerProfilePage = () => {
                     </div>
 
                     <div className="profile-content">
-                        {/* --- Αριστερή Στήλη: Avatar --- */}
                         <div className="profile-left">
                             <div className="section-title">Φωτογραφία</div>
                             <div className="profile-img-box">
-                                <img
-                                    src={user.avatar || "/assets/avatars/default_user.png"}
-                                    alt="Owner Profile"
-                                    onError={(e) => { e.target.onerror = null; e.target.src = "/assets/avatars/default.png" }}
-                                />
+                                <img src={user.avatar || "/assets/avatars/default_user.png"} alt="Owner Profile" />
                                 {isEditing && (
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px', alignItems: 'center' }}>
-
-                                        {/* Κουμπί Αλλαγής */}
+                                    <>
                                         <button
                                             className="avatar-edit-overlay"
                                             style={{ margin: 0, width: '100%', justifyContent: 'center' }}
@@ -165,120 +154,133 @@ const OwnerProfilePage = () => {
                                         >
                                             <CameraIcon size={16} /> Αλλαγή
                                         </button>
-
-                                        {/* ΝΕΟ: Κουμπί Αφαίρεσης */}
+                                        <p></p>
                                         <button
                                             className="avatar-edit-overlay"
                                             style={{ margin: 0, width: '100%', justifyContent: 'center', color: '#e74c3c', borderColor: '#e74c3c' }}
-                                            onClick={handleRemoveAvatar}
+                                            onClick={() => handleChange('', ['avatar'])}
                                         >
                                             <Trash2 size={16} /> Αφαίρεση
                                         </button>
-
-                                        {/* Κρυφό Input */}
-                                        <input
-                                            type="file"
-                                            ref={fileInputRef}
-                                            style={{ display: 'none' }}
-                                            accept="image/*"
-                                            onChange={handleFileChange}
-                                        />
-                                    </div>
+                                        <input ref={fileInputRef} type="file" style={{ display: 'none' }} />
+                                    </>
                                 )}
                             </div>
                         </div>
 
-                        {/* --- Δεξιά Στήλη: Στοιχεία --- */}
                         <div className="profile-right">
 
-                            {/* --- 1. Προσωπικά Στοιχεία --- */}
                             <div>
                                 <div className="section-title">Προσωπικά Στοιχεία</div>
                                 <div className="info-panel">
                                     <div className="info-row">
                                         <div className="info-label">Όνομα</div>
                                         <div className="info-value">
-                                            {isEditing ? <input className="edit-input" value={user.name} onChange={(e) => handleChange(e.target.value, ['name'])} /> : user.name}
+                                            {isEditing
+                                                ? <>
+                                                    <input className="edit-input" value={user.name} onChange={e => handleChange(e.target.value, ['name'])} />
+                                                    {renderError('name')}
+                                                </>
+                                                : user.name}
                                         </div>
                                     </div>
+
                                     <div className="info-row">
                                         <div className="info-label">Επώνυμο</div>
                                         <div className="info-value">
-                                            {isEditing ? <input className="edit-input" value={user.surname} onChange={(e) => handleChange(e.target.value, ['surname'])} /> : user.surname}
+                                            {isEditing
+                                                ? <>
+                                                    <input className="edit-input" value={user.surname} onChange={e => handleChange(e.target.value, ['surname'])} />
+                                                    {renderError('surname')}
+                                                </>
+                                                : user.surname}
                                         </div>
                                     </div>
+
                                     <div className="info-row">
                                         <div className="info-label">ΑΦΜ</div>
                                         <div className="info-value">
-                                            {isEditing ? <input className="edit-input" value={user.afm} onChange={(e) => handleChange(e.target.value, ['afm'])} /> : user.afm}
+                                            {isEditing
+                                                ? <>
+                                                    <input className="edit-input" value={user.afm} onChange={e => handleChange(e.target.value, ['afm'])} />
+                                                    {renderError('afm')}
+                                                </>
+                                                : user.afm}
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* --- 2. Διεύθυνση Κατοικίας --- */}
                             <div>
                                 <div className="section-title">Διεύθυνση Κατοικίας</div>
                                 <div className="info-panel">
                                     <div className="info-row">
                                         <div className="info-label">Οδός & Αριθμός</div>
                                         <div className="info-value">
-                                            {isEditing ? (
-                                                <input className="edit-input" value={user.address || ""} onChange={(e) => handleChange(e.target.value, ['address'])} placeholder="π.χ. Ερμού 15" />
-                                            ) : (
-                                                user.address || "-"
-                                            )}
+                                            {isEditing
+                                                ? <>
+                                                    <input className="edit-input" value={user.address || ""} onChange={e => handleChange(e.target.value, ['address'])} />
+                                                    {renderError('address')}
+                                                </>
+                                                : user.address || "-"}
                                         </div>
                                     </div>
+
                                     <div className="info-row">
                                         <div className="info-label">Πόλη / Περιοχή</div>
                                         <div className="info-value">
-                                            {isEditing ? (
-                                                <input className="edit-input" value={user.city || ""} onChange={(e) => handleChange(e.target.value, ['city'])} placeholder="π.χ. Αθήνα" />
-                                            ) : (
-                                                user.city || "-"
-                                            )}
+                                            {isEditing
+                                                ? <>
+                                                    <input className="edit-input" value={user.city || ""} onChange={e => handleChange(e.target.value, ['city'])} />
+                                                    {renderError('city')}
+                                                </>
+                                                : user.city || "-"}
                                         </div>
                                     </div>
+
                                     <div className="info-row">
                                         <div className="info-label">Τ.Κ.</div>
                                         <div className="info-value">
-                                            {isEditing ? (
-                                                <input className="edit-input" value={user.zip || ""} onChange={(e) => handleChange(e.target.value, ['zip'])} style={{ width: '100px' }} placeholder="12345" />
-                                            ) : (
-                                                user.zip || "-"
-                                            )}
+                                            {isEditing
+                                                ? <>
+                                                    <input className="edit-input" style={{ width: '100px' }} value={user.zip || ""} onChange={e => handleChange(e.target.value, ['zip'])} />
+                                                    {renderError('zip')}
+                                                </>
+                                                : user.zip || "-"}
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* --- 3. Στοιχεία Επικοινωνίας --- */}
                             <div>
                                 <div className="section-title">Στοιχεία Επικοινωνίας</div>
                                 <div className="info-panel">
                                     <div className="info-row">
                                         <div className="info-label">Τηλέφωνο</div>
                                         <div className="info-value">
-                                            {isEditing ? (
-                                                <input className="edit-input" type="tel" value={user.phone} onChange={(e) => handleChange(e.target.value, ['phone'])} />
-                                            ) : (
-                                                user.phone
-                                            )}
+                                            {isEditing
+                                                ? <>
+                                                    <input className="edit-input" value={user.phone} onChange={e => handleChange(e.target.value, ['phone'])} />
+                                                    {renderError('phone')}
+                                                </>
+                                                : user.phone}
                                         </div>
                                     </div>
+
                                     <div className="info-row">
                                         <div className="info-label">Email</div>
                                         <div className="info-value">
-                                            {isEditing ? (
-                                                <input className="edit-input" type="email" value={user.email} onChange={(e) => handleChange(e.target.value, ['email'])} />
-                                            ) : (
-                                                user.email
-                                            )}
+                                            {isEditing
+                                                ? <>
+                                                    <input className="edit-input" value={user.email} onChange={e => handleChange(e.target.value, ['email'])} />
+                                                    {renderError('email')}
+                                                </>
+                                                : user.email}
                                         </div>
                                     </div>
                                 </div>
                             </div>
+
                         </div>
                     </div>
                 </div>
