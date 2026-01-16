@@ -124,7 +124,7 @@ const LoginPage = () => {
 
               
               <a 
-                href="https://youtu.be/E4WlUXrJgy4" 
+                href="https://www.youtube.com/watch?v=xvFZjo5PgG0" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="forgot-pass-link"
