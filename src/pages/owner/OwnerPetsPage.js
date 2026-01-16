@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom'; // 1. Προσθήκη useLocation
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Printer, Stethoscope, AlertTriangle, ArrowLeft } from 'lucide-react';
 
 import Header from '../../components/Header';
@@ -14,13 +14,13 @@ import '../../styles/SubPages.css';
 const OwnerPetsPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation(); // 2. Λήψη του location object
+  const location = useLocation();
 
   const [pets, setPets] = useState([]);
   const [selectedPet, setSelectedPet] = useState(null);
   const [loading, setLoading] = useState(true);
   
-  // 3. State για το ποια καρτέλα θα ανοίξει (info, health, history)
+  // State για το ποια καρτέλα θα ανοίξει (info, health, history)
   const [initialTab, setInitialTab] = useState('info');
 
   // --- Fetch Data ---
@@ -35,22 +35,16 @@ const OwnerPetsPage = () => {
 
         setPets(ownerPets);
 
-        // --- 4. ΛΟΓΙΚΗ ΕΠΙΛΟΓΗΣ (Deep Linking) ---
-        // Ελέγχουμε αν ήρθαμε από την Αρχική με συγκεκριμένο στόχο
+        // --- Deep Linking Logic ---
         if (location.state && location.state.targetPetId) {
-            // Βρίσκουμε το ζώο που ζητήθηκε
             const target = ownerPets.find(p => p.pet_id === location.state.targetPetId);
-            
             if (target) {
                 setSelectedPet(target);
-                
-                // Αν ζητήθηκε συγκεκριμένη καρτέλα (π.χ. 'health'), τη ρυθμίζουμε
                 if (location.state.targetTab) {
                     setInitialTab(location.state.targetTab);
                 }
             }
         } 
-        // Αν δεν ζητήθηκε συγκεκριμένο, αλλά ο χρήστης έχει μόνο 1 ζώο, το επιλέγουμε αυτόματα
         else if (ownerPets.length === 1) {
             setSelectedPet(ownerPets[0]);
         }
@@ -62,11 +56,31 @@ const OwnerPetsPage = () => {
       }
     };
     fetchPets();
-  }, [user, location.state]); // Προσθήκη location.state στα dependencies για να τρέχει όταν αλλάζει
+  }, [user, location.state]);
+
+  // --- Handlers ---
+
+  // 1. Γενικό κλικ στην κάρτα -> Ανοίγει το Info tab
+  const handleCardClick = (pet) => {
+    setInitialTab('info');
+    setSelectedPet(pet);
+  };
+
+  // 2. Κλικ στο κουμπί Βιβλιάριο -> Ανοίγει το Health tab
+  const handleHealthRecordClick = (pet) => {
+    setInitialTab('health');
+    setSelectedPet(pet);
+  };
+
+  // 3. Κλικ στο κουμπί Επίσκεψη (από τη μικρή κάρτα) -> Πηγαίνει στη σελίδα ραντεβού
+  const handleMiniVetVisitClick = (pet) => {
+    // Παράδειγμα πλοήγησης (προσαρμόστε ανάλογα με τη διαδρομή σας)
+    navigate(`/book-appointment/${pet.microchip}`);
+  };
 
   const handleBackToList = () => {
     setSelectedPet(null);
-    setInitialTab('info'); // Reset στο info όταν γυρνάμε πίσω
+    setInitialTab('info'); 
   };
 
   const handlePetUpdate = (updatedPet) => {
@@ -75,11 +89,9 @@ const OwnerPetsPage = () => {
     setSelectedPet(updatedPet);
   };
 
-  // --- Handlers Κουμπιών ---
-  const handlePrint = () => {
-    window.print();
-  };
-
+  // --- Top Bar Handlers ---
+  const handlePrint = () => window.print();
+  
   const handleBookVisit = () => {
     if (selectedPet) navigate(`/book-appointment/${selectedPet.microchip}`);
   };
@@ -166,11 +178,15 @@ const OwnerPetsPage = () => {
           {pets.length > 1 && !selectedPet && (
             <div className="pets-grid-container" style={{ display: 'flex', flexWrap: 'wrap', gap: '30px', justifyContent: 'flex-start' }}>
               {pets.map(pet => (
-                <div key={pet.pet_id} onClick={() => setSelectedPet(pet)} style={{ cursor: 'pointer' }}>
-                  <div style={{ pointerEvents: 'none' }}>
-                    <MiniPetInfoCard pet={pet} />
-                  </div>
-                </div>
+                // ΑΦΑΙΡΕΣΑΜΕ ΤΟ wrapper div με pointerEvents: none
+                // Πλέον χρησιμοποιούμε τα props του MiniPetInfoCard
+                <MiniPetInfoCard 
+                    key={pet.pet_id} 
+                    pet={pet} 
+                    onCardClick={handleCardClick}
+                    onHealthRecordClick={handleHealthRecordClick}
+                    onVetVisitClick={handleMiniVetVisitClick}
+                />
               ))}
             </div>
           )}
@@ -180,7 +196,7 @@ const OwnerPetsPage = () => {
             <OwnerPetDetailView
               pet={selectedPet}
               onUpdate={handlePetUpdate}
-              initialTab={initialTab} // 5. Περνάμε το initialTab στο DetailView
+              initialTab={initialTab} 
             />
           )}
 
