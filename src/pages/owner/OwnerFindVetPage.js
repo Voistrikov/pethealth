@@ -327,7 +327,7 @@ const styles = {
   title: {
     fontSize: '2.5rem', 
     fontWeight: '700', 
-    marginLeft: '10px', 
+    marginLeft: '20px', 
     marginBottom: '10px',
     color: '#87CEEB',
   },
