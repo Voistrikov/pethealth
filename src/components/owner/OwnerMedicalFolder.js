@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { FileText, PawPrint, Calendar, ArrowUp, ArrowDown } from 'lucide-react';
 import PetInfoCard from '../../components/owner/OwnerPetInfoCard';
 
-// Εισαγωγή του CSS (Βεβαιώσου ότι το όνομα είναι σωστό, π.χ. VetMedicalFolder.css)
+// Εισαγωγή του CSS
 import '../../styles/MedicalFolder.css'; 
 
 const translateSpecies = (species) => {
@@ -19,36 +19,49 @@ const translateGender = (gender) => {
     return gender;
 };
 
-// --- CSS Overrides για την Εκτύπωση (Ενσωματωμένα) ---
-// Αυτό εξασφαλίζει ότι η εκτύπωση θα έχει το σωστό μέγεθος χωρίς να πειράξεις το εξωτερικό CSS
+// --- ΝΕΟ: Helper για μετατροπή ελληνικής ημερομηνίας σε Date Object ---
+const parseGreekDate = (dateString) => {
+    if (!dateString) return new Date(0); // Αν είναι κενό, το βάζουμε πολύ παλιά
+
+    // Λεξικό μηνών
+    const greekMonths = {
+        'Ιανουαρίου': 0, 'Φεβρουαρίου': 1, 'Μαρτίου': 2, 'Απριλίου': 3, 'Μαΐου': 4, 'Ιουνίου': 5,
+        'Ιουλίου': 6, 'Αυγούστου': 7, 'Σεπτεμβρίου': 8, 'Οκτωβρίου': 9, 'Νοεμβρίου': 10, 'Δεκεμβρίου': 11,
+        'Ιαν': 0, 'Φεβ': 1, 'Μαρ': 2, 'Απρ': 3, 'Μαι': 4, 'Ιουν': 5,
+        'Ιουλ': 6, 'Αυγ': 7, 'Σεπ': 8, 'Οκτ': 9, 'Νοε': 10, 'Δεκ': 11
+    };
+
+    // Προσπάθεια ανάλυσης φορμάτ "27 Ιουνίου 2024"
+    const parts = dateString.split(' ');
+    if (parts.length >= 3) {
+        const day = parseInt(parts[0], 10);
+        const monthStr = parts[1];
+        const year = parseInt(parts[2], 10);
+        
+        // Αν βρούμε τον μήνα στο λεξικό
+        if (greekMonths.hasOwnProperty(monthStr)) {
+            return new Date(year, greekMonths[monthStr], day);
+        }
+    }
+
+    // Fallback: Αν είναι ήδη σε διεθνές φορμάτ (YYYY-MM-DD) ή άλλο που αναγνωρίζει η JS
+    const stdDate = new Date(dateString);
+    return isNaN(stdDate.getTime()) ? new Date(0) : stdDate;
+};
+
+// --- CSS Overrides για την Εκτύπωση ---
 const customPrintStyles = `
   @media print {
-    #printable-content {
-        font-size: 15px !important; /* Αυξάνουμε τη βάση */
-    }
-    .print-view .print-col table td {
-        font-size: 15px !important; /* Μεγαλύτερα γράμματα στο Grid */
-        padding: 4px 0 !important;
-    }
-    .print-view .medical-table th {
-        font-size: 15px !important; /* Μεγαλύτεροι τίτλοι πίνακα */
-        padding: 8px !important;
-    }
-    .print-view .medical-table td {
-        font-size: 15px !important; /* Μεγαλύτερα κελιά */
-        padding: 8px !important;
-    }
-    .print-view h3 {
-        font-size: 16px !important;
-        margin-top: 25px !important;
-    }
-    .print-only-header h1 {
-        font-size: 24px !important;
-    }
+    #printable-content { font-size: 13px !important; }
+    .print-view .print-col table td { font-size: 15px !important; padding: 4px 0 !important; }
+    .print-view .medical-table th { font-size: 15px !important; padding: 8px !important; }
+    .print-view .medical-table td { font-size: 15px !important; padding: 8px !important; }
+    .print-view h3 { font-size: 16px !important; margin-top: 25px !important; }
+    .print-only-header h1 { font-size: 24px !important; }
   }
 `;
 
-// --- Helper Component: Πίνακας ---
+// --- Helper Component: Πίνακας με δυνατότητα Ταξινόμησης ---
 const SimpleReadOnlyTable = ({ columns, data, onSort, sortConfig, showIndex = false }) => (
   <div style={{ overflowX: 'auto', marginBottom: '20px' }}>
     <table className="medical-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -62,15 +75,32 @@ const SimpleReadOnlyTable = ({ columns, data, onSort, sortConfig, showIndex = fa
           
           {columns.map((col, idx) => {
              const isActive = sortConfig && sortConfig.key === col.key;
+             const isSortable = !!onSort;
+
              return (
-              <th key={idx} onClick={() => onSort && onSort(col.key)}
+              <th 
+                key={idx} 
+                onClick={() => isSortable && onSort(col.key)}
                 style={{ 
-                    padding: '8px', textAlign: 'left', color: '#333', fontSize: '13px', /* Αλλαγή σε 13px */
-                    border: '1px solid #ccc', background: '#eee', cursor: onSort ? 'pointer' : 'default' 
-                }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    padding: '10px 15px', 
+                    textAlign: 'left', 
+                    color: isActive ? '#0277bd' : '#333',
+                    fontSize: '13px', 
+                    border: '1px solid #ccc', 
+                    background: isActive ? '#e1f5fe' : '#eee',
+                    cursor: isSortable ? 'pointer' : 'default',
+                    userSelect: 'none',
+                    transition: 'background 0.2s'
+                }}
+                title={isSortable ? "Πατήστε για ταξινόμηση" : ""}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'space-between' }}>
                   {col.label}
-                  {isActive && (sortConfig.direction === 'asc' ? <ArrowUp size={12}/> : <ArrowDown size={12}/>)}
+                  {isActive && (
+                    sortConfig.direction === 'asc' 
+                        ? <ArrowUp size={14} strokeWidth={3} /> 
+                        : <ArrowDown size={14} strokeWidth={3} />
+                  )}
                 </div>
               </th>
             );
@@ -96,8 +126,8 @@ const SimpleReadOnlyTable = ({ columns, data, onSort, sortConfig, showIndex = fa
           ))
         ) : (
           <tr>
-            <td colSpan={columns.length + (showIndex ? 1 : 0)} style={{ padding: '15px', textAlign: 'center', color: '#999', fontStyle: 'italic', border: '1px solid #ccc' }}>
-              -
+            <td colSpan={columns.length + (showIndex ? 1 : 0)} style={{ padding: '20px', textAlign: 'center', color: '#777', fontStyle: 'italic', border: '1px solid #ccc' }}>
+              Δεν υπάρχουν καταχωρήσεις.
             </td>
           </tr>
         )}
@@ -108,6 +138,8 @@ const SimpleReadOnlyTable = ({ columns, data, onSort, sortConfig, showIndex = fa
 
 const OwnerMedicalFolder = ({ selectedPet, owner, onSavePet, defaultTab = 'info' }) => {
   const [activeTab, setActiveTab] = useState(defaultTab);
+  
+  // Default: Ταξινόμηση 'desc' (Φθίνουσα) για να είναι τα πιο πρόσφατα πρώτα
   const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
 
   useEffect(() => { setActiveTab(defaultTab); }, [defaultTab]);
@@ -117,21 +149,60 @@ const OwnerMedicalFolder = ({ selectedPet, owner, onSavePet, defaultTab = 'info'
   const rawVisits = useMemo(() => {
     if (!selectedPet) return [];
     const visits = [];
-    if (history.vaccines) history.vaccines.forEach(v => visits.push({ date: v.date, reason: `Εμβολιασμός: ${v.product}`, vet: v.vet }));
-    if (history.surgeries) history.surgeries.forEach(s => visits.push({ date: s.date, reason: `Επέμβαση: ${s.type}`, vet: s.vet }));
-    if (history.exams) history.exams.forEach(e => visits.push({ date: e.date, reason: `Εξέταση: ${e.reason}`, vet: e.vet }));
+    
+    if (history.vaccines) {
+        history.vaccines.forEach(v => visits.push({ 
+            date: v.date, 
+            reason: `Εμβολιασμός: ${v.product}`, 
+            vet: v.vet,
+            type: 'vaccine'
+        }));
+    }
+    if (history.surgeries) {
+        history.surgeries.forEach(s => visits.push({ 
+            date: s.date, 
+            reason: `Επέμβαση: ${s.type}`, 
+            vet: s.vet,
+            type: 'surgery'
+        }));
+    }
+    if (history.exams) {
+        history.exams.forEach(e => visits.push({ 
+            date: e.date, 
+            reason: `Εξέταση: ${e.reason}`, 
+            vet: e.vet,
+            type: 'exam'
+        }));
+    }
     return visits;
   }, [history, selectedPet]);
 
+  // --- Λογική Ταξινόμησης (Διορθωμένη για Ελληνικά) ---
   const sortedVisits = useMemo(() => {
     let sortableItems = [...rawVisits];
     if (sortConfig !== null) {
       sortableItems.sort((a, b) => {
         let valA = a[sortConfig.key];
         let valB = b[sortConfig.key];
-        if (sortConfig.key === 'date') return sortConfig.direction === 'asc' ? new Date(valA) - new Date(valB) : new Date(valB) - new Date(valA);
-        if (!valA) valA = ''; if (!valB) valB = '';
-        return sortConfig.direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+
+        // 1. Ταξινόμηση Ημερομηνίας με χρήση του parseGreekDate
+        if (sortConfig.key === 'date') {
+             const dateA = parseGreekDate(valA);
+             const dateB = parseGreekDate(valB);
+             
+             // Descending: Πιο πρόσφατο (μεγαλύτερο) πρώτο -> B - A
+             return sortConfig.direction === 'asc' 
+                ? dateA - dateB 
+                : dateB - dateA;
+        }
+
+        // 2. Ταξινόμηση Κειμένου
+        if (!valA) valA = '';
+        if (!valB) valB = '';
+        
+        return sortConfig.direction === 'asc' 
+            ? valA.localeCompare(valB) 
+            : valB.localeCompare(valA);
       });
     }
     return sortableItems;
@@ -141,7 +212,15 @@ const OwnerMedicalFolder = ({ selectedPet, owner, onSavePet, defaultTab = 'info'
 
   const requestSort = (key) => {
     let direction = 'asc';
-    if (sortConfig.key === key && sortConfig.direction === 'asc') direction = 'desc';
+    // Αν είναι ήδη ενεργό το κλειδί και είναι asc, το γυρνάμε σε desc
+    if (sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
+    }
+    // Αν αλλάξουμε στήλη, ξεκινάμε με desc για ημερομηνίες (πιο λογικό) ή asc για κείμενο
+    else if (sortConfig.key !== key && key === 'date') {
+        direction = 'desc';
+    }
+    
     setSortConfig({ key, direction });
   };
 
@@ -160,7 +239,6 @@ const OwnerMedicalFolder = ({ selectedPet, owner, onSavePet, defaultTab = 'info'
 
   return (
     <div id="printable-content">
-      {/* Ενσωμάτωση των στυλ εκτύπωσης */}
       <style>{customPrintStyles}</style>
       
       {/* 1. SCREEN VIEW */}
@@ -196,9 +274,19 @@ const OwnerMedicalFolder = ({ selectedPet, owner, onSavePet, defaultTab = 'info'
 
           {activeTab === 'history' && (
             <div className="animate-fade-in">
-              <h3 style={{marginTop: 0, marginBottom: '20px', color: '#333'}}>Αναλυτικό Ιστορικό Επισκέψεων</h3>
+              <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'20px'}}>
+                  <h3 style={{margin:0, color: '#333'}}>Αναλυτικό Ιστορικό Επισκέψεων</h3>
+                  <span style={{fontSize:'0.85rem', color:'#666', fontStyle:'italic'}}>
+                      *Πατήστε στις επικεφαλίδες του πίνακα για ταξινόμηση
+                  </span>
+              </div>
+              
               <SimpleReadOnlyTable 
-                  columns={[{ label: 'Ημερομηνία', key: 'date' }, { label: 'Λόγος Επίσκεψης', key: 'reason' }, { label: 'Κτηνίατρος', key: 'vet' }]}
+                  columns={[
+                      { label: 'Ημερομηνία', key: 'date' }, 
+                      { label: 'Λόγος Επίσκεψης', key: 'reason' }, 
+                      { label: 'Κτηνίατρος', key: 'vet' }
+                  ]}
                   data={sortedVisits}
                   onSort={requestSort}
                   sortConfig={sortConfig}
@@ -210,14 +298,12 @@ const OwnerMedicalFolder = ({ selectedPet, owner, onSavePet, defaultTab = 'info'
 
       {/* 2. PRINT VIEW */}
       <div className="print-view">
-         
          <div className="print-only-header">
-            <h1>ΚΤΗΝΙΑΤΡΙΚΟΣ ΦΑΚΕΛΟΣ</h1>
+            <h1>ΙΑΤΡΙΚΟΣ ΦΑΚΕΛΟΣ</h1>
             <h3>Ασθενής: {selectedPet.name} | Ιδιοκτήτης: {owner ? `${owner.name} ${owner.surname}` : '-'}</h3>
          </div>
 
          <div className="print-info-grid">
-            
             <div className="print-col">
                 <h3 style={{margin: '0 0 10px 0', borderBottom: '1px solid #ccc', textTransform:'uppercase', fontSize:'13px', fontWeight:'bold'}}>ΣΤΟΙΧΕΙΑ ΚΑΤΟΙΚΙΔΙΟΥ</h3>
                 <table style={{width: '100%', fontSize: '13px'}}>
@@ -254,36 +340,21 @@ const OwnerMedicalFolder = ({ selectedPet, owner, onSavePet, defaultTab = 'info'
          <h3 style={{borderBottom: '2px solid #333', paddingBottom: '5px', marginTop: '20px', textTransform:'uppercase'}}>ΕΜΒΟΛΙΑΣΜΟΙ</h3>
          <SimpleReadOnlyTable 
             showIndex={true} 
-            columns={[
-                { label: 'Ημερομηνία', key: 'date' }, 
-                { label: 'Σκεύασμα', key: 'product' }, 
-                { label: 'Λόγος', key: 'reason' }, 
-                { label: 'Κτηνίατρος', key: 'vet' }, 
-                { label: 'Επόμενος', key: 'next' }
-            ]}
+            columns={[{ label: 'Ημερομηνία', key: 'date' }, { label: 'Σκεύασμα', key: 'product' }, { label: 'Λόγος', key: 'reason' }, { label: 'Κτηνίατρος', key: 'vet' }, { label: 'Επόμενος', key: 'next' }]}
             data={history.vaccines || []}
          />
 
          <h3 style={{borderBottom: '2px solid #333', paddingBottom: '5px', marginTop: '20px', textTransform:'uppercase'}}>ΕΠΕΜΒΑΣΕΙΣ</h3>
          <SimpleReadOnlyTable 
             showIndex={true}
-            columns={[
-                { label: 'Ημερομηνία', key: 'date' }, 
-                { label: 'Επέμβαση', key: 'type' }, 
-                { label: 'Κτηνίατρος', key: 'vet' }
-            ]}
+            columns={[{ label: 'Ημερομηνία', key: 'date' }, { label: 'Επέμβαση', key: 'type' }, { label: 'Κτηνίατρος', key: 'vet' }]}
             data={history.surgeries || []}
          />
 
          <h3 style={{borderBottom: '2px solid #333', paddingBottom: '5px', marginTop: '20px', textTransform:'uppercase'}}>ΔΙΑΓΝΩΣΤΙΚΕΣ ΕΞΕΤΑΣΕΙΣ</h3>
          <SimpleReadOnlyTable 
             showIndex={true}
-            columns={[
-                { label: 'Ημερομηνία', key: 'date' }, 
-                { label: 'Εξέταση', key: 'reason' }, 
-                { label: 'Κτηνίατρος', key: 'vet' }, 
-                { label: 'Επόμενη', key: 'next' }
-            ]}
+            columns={[{ label: 'Ημερομηνία', key: 'date' }, { label: 'Εξέταση', key: 'reason' }, { label: 'Κτηνίατρος', key: 'vet' }, { label: 'Επόμενη', key: 'next' }]}
             data={history.exams || []}
          />
       </div>
