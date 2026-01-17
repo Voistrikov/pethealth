@@ -10,7 +10,7 @@ const VetCard = ({ vet }) => {
   const [btnHovered, setBtnHovered] = useState(null);
 
   const handleViewProfile = () => {
-    navigate(`/owner/my-appointments/find-vet/vet-profile/${vet.id}`);
+    navigate(`/owner/my-appointments/find-vet/${vet.id}`);
   };
 
   const handleBookAppointment = () => {

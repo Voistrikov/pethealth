@@ -138,7 +138,11 @@
             "weight_kg": "Μεσαίο (10-25 κιλά)",
             "neutered": true,
             "image": "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=300&q=80",
-            "medical_history": { "vaccines": [], "exams": [], "surgeries": [] }
+            "medical_history": {
+              "vaccines": [],
+              "exams": [],
+              "surgeries": []
+            }
           },
           {
             "pet_id": "p_luna_claire",
@@ -152,7 +156,11 @@
             "weight_kg": "Μικρό (< 10 κιλά)",
             "neutered": true,
             "image": "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=300&q=80",
-            "medical_history": { "vaccines": [], "exams": [], "surgeries": [] }
+            "medical_history": {
+              "vaccines": [],
+              "exams": [],
+              "surgeries": []
+            }
           },
           {
             "pet_id": "p_charlie_claire",
@@ -166,7 +174,11 @@
             "weight_kg": "Μικρό (< 10 κιλά)",
             "neutered": false,
             "image": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80",
-            "medical_history": { "vaccines": [], "exams": [], "surgeries": [] }
+            "medical_history": {
+              "vaccines": [],
+              "exams": [],
+              "surgeries": []
+            }
           }
         ]
       }
@@ -260,10 +272,10 @@
           {
             "pet_id": "p_kaltsas",
             "name": "Κάλτσας",
-            "species": "dog",
+            "species": "Σκύλος",
             "breed": "Ημίαιμο",
             "color": "Μαύρο",
-            "gender": "male",
+            "gender": "Αρσενικό",
             "birth_date": "2024-05-20",
             "microchip": "553628900032567",
             "weight_kg": "Μεσαίο (10 - 25 κιλά)",
@@ -286,7 +298,7 @@
                   "product": "VERSICAN Plus L4R",
                   "reason": "Αντιλυσσικό",
                   "vet": "Α. Γεωργόπουλος",
-                  "next": "25 Αυγούστου 2024"
+                  "next": "25 Ιουλίου 2025"
                 },
                 {
                   "id": 5,
@@ -299,7 +311,7 @@
                 {
                   "date": "15 Ιανουαρίου 2026",
                   "vet": "Δρ. Ελπινίκη Πορτοκάλογλου",
-                  "next": "15 Ιανουαρίου 2027",
+                  "next": "17 Ιανουαρίου 2026",
                   "product": "VERSIGUARD Rabies"
                 }
               ],
@@ -402,7 +414,9 @@
         "phones": [],
         "education": {
           "title": "Κτηνίατρος - Χειρουργός",
-          "degrees": ["Master στη Χειρουργική Ζώων Συντροφιάς"]
+          "degrees": [
+            "Master στη Χειρουργική Ζώων Συντροφιάς"
+          ]
         },
         "operating_hours": {
           "monday": [],
@@ -437,18 +451,55 @@
         },
         "education": {
           "title": "Κτηνίατρος",
-          "degrees": ["Πτυχίο Κτηνιατρικής, Πανεπιστήμιο Θεσσαλίας"]
+          "degrees": [
+            "Πτυχίο Κτηνιατρικής, Πανεπιστήμιο Θεσσαλίας"
+          ]
         },
         "operating_hours": {
-          "monday": [{"start": "10:00", "end": "20:00"}],
-          "tuesday": [{"start": "10:00", "end": "20:00"}],
-          "wednesday": [{"start": "10:00", "end": "20:00"}],
-          "thursday": [{"start": "10:00", "end": "20:00"}],
-          "friday": [{"start": "10:00", "end": "20:00"}],
-          "saturday": [{"start": "10:00", "end": "14:00"}],
+          "monday": [
+            {
+              "start": "10:00",
+              "end": "20:00"
+            }
+          ],
+          "tuesday": [
+            {
+              "start": "10:00",
+              "end": "20:00"
+            }
+          ],
+          "wednesday": [
+            {
+              "start": "10:00",
+              "end": "20:00"
+            }
+          ],
+          "thursday": [
+            {
+              "start": "10:00",
+              "end": "20:00"
+            }
+          ],
+          "friday": [
+            {
+              "start": "10:00",
+              "end": "20:00"
+            }
+          ],
+          "saturday": [
+            {
+              "start": "10:00",
+              "end": "14:00"
+            }
+          ],
           "sunday": []
         },
-        "phones": [{"type": "Ιατρείο", "number": "210 960 0000"}],
+        "phones": [
+          {
+            "type": "Ιατρείο",
+            "number": "210 960 0000"
+          }
+        ],
         "description": "Εξειδικευμένη φροντίδα για μικρά ζώα στην καρδιά της Γλυφάδας.",
         "calendar_settings": {
           "slot_duration": "00:30:00",
@@ -478,18 +529,50 @@
         },
         "education": {
           "title": "Κτηνίατρος - Χειρουργός",
-          "degrees": ["Master στη Χειρουργική Ζώων Συντροφιάς"]
+          "degrees": [
+            "Master στη Χειρουργική Ζώων Συντροφιάς"
+          ]
         },
         "operating_hours": {
-          "monday": [{"start": "09:00", "end": "17:00"}],
-          "tuesday": [{"start": "09:00", "end": "17:00"}],
-          "wednesday": [{"start": "09:00", "end": "17:00"}],
-          "thursday": [{"start": "09:00", "end": "17:00"}],
-          "friday": [{"start": "09:00", "end": "17:00"}],
+          "monday": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ],
+          "tuesday": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ],
+          "wednesday": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ],
+          "thursday": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ],
+          "friday": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ],
           "saturday": [],
           "sunday": []
         },
-        "phones": [{"type": "Ιατρείο", "number": "210 801 1111"}],
+        "phones": [
+          {
+            "type": "Ιατρείο",
+            "number": "210 801 1111"
+          }
+        ],
         "description": "Πλήρως εξοπλισμένη κλινική για κάθε ανάγκη του κατοικιδίου σας.",
         "calendar_settings": {
           "slot_duration": "00:45:00",
@@ -519,18 +602,55 @@
         },
         "education": {
           "title": "Κτηνίατρος",
-          "degrees": ["Αριστοτέλειο Πανεπιστήμιο Θεσσαλονίκης"]
+          "degrees": [
+            "Αριστοτέλειο Πανεπιστήμιο Θεσσαλονίκης"
+          ]
         },
         "operating_hours": {
-          "monday": [{"start": "09:00", "end": "21:00"}],
-          "tuesday": [{"start": "09:00", "end": "21:00"}],
-          "wednesday": [{"start": "09:00", "end": "21:00"}],
-          "thursday": [{"start": "09:00", "end": "21:00"}],
-          "friday": [{"start": "09:00", "end": "21:00"}],
-          "saturday": [{"start": "09:00", "end": "15:00"}],
+          "monday": [
+            {
+              "start": "09:00",
+              "end": "21:00"
+            }
+          ],
+          "tuesday": [
+            {
+              "start": "09:00",
+              "end": "21:00"
+            }
+          ],
+          "wednesday": [
+            {
+              "start": "09:00",
+              "end": "21:00"
+            }
+          ],
+          "thursday": [
+            {
+              "start": "09:00",
+              "end": "21:00"
+            }
+          ],
+          "friday": [
+            {
+              "start": "09:00",
+              "end": "21:00"
+            }
+          ],
+          "saturday": [
+            {
+              "start": "09:00",
+              "end": "15:00"
+            }
+          ],
           "sunday": []
         },
-        "phones": [{"type": "Κινητό", "number": "694 444 5555"}],
+        "phones": [
+          {
+            "type": "Κινητό",
+            "number": "694 444 5555"
+          }
+        ],
         "description": "Φιλική εξυπηρέτηση και αγάπη για τα ζώα στο κέντρο του Περιστερίου.",
         "calendar_settings": {
           "slot_duration": "00:20:00",
@@ -560,18 +680,55 @@
         },
         "education": {
           "title": "Κτηνίατρος - Οδοντίατρος Ζώων",
-          "degrees": ["Ειδίκευση στην οδοντιατρική μικρών ζώων"]
+          "degrees": [
+            "Ειδίκευση στην οδοντιατρική μικρών ζώων"
+          ]
         },
         "operating_hours": {
-          "monday": [{"start": "10:00", "end": "18:00"}],
-          "tuesday": [{"start": "10:00", "end": "18:00"}],
-          "wednesday": [{"start": "10:00", "end": "18:00"}],
-          "thursday": [{"start": "10:00", "end": "18:00"}],
-          "friday": [{"start": "10:00", "end": "18:00"}],
-          "saturday": [{"start": "10:00", "end": "13:00"}],
+          "monday": [
+            {
+              "start": "10:00",
+              "end": "18:00"
+            }
+          ],
+          "tuesday": [
+            {
+              "start": "10:00",
+              "end": "18:00"
+            }
+          ],
+          "wednesday": [
+            {
+              "start": "10:00",
+              "end": "18:00"
+            }
+          ],
+          "thursday": [
+            {
+              "start": "10:00",
+              "end": "18:00"
+            }
+          ],
+          "friday": [
+            {
+              "start": "10:00",
+              "end": "18:00"
+            }
+          ],
+          "saturday": [
+            {
+              "start": "10:00",
+              "end": "13:00"
+            }
+          ],
           "sunday": []
         },
-        "phones": [{"type": "Ιατρείο", "number": "2310 450 000"}],
+        "phones": [
+          {
+            "type": "Ιατρείο",
+            "number": "2310 450 000"
+          }
+        ],
         "description": "Σύγχρονο κτηνιατρείο στην Καλαμαριά με έμφαση στην πρόληψη.",
         "calendar_settings": {
           "slot_duration": "00:30:00",
@@ -601,18 +758,55 @@
         },
         "education": {
           "title": "Κτηνίατρος",
-          "degrees": ["Πτυχίο Κτηνιατρικής, ΑΠΘ"]
+          "degrees": [
+            "Πτυχίο Κτηνιατρικής, ΑΠΘ"
+          ]
         },
         "operating_hours": {
-          "monday": [{"start": "09:00", "end": "20:30"}],
-          "tuesday": [{"start": "09:00", "end": "20:30"}],
-          "wednesday": [{"start": "09:00", "end": "20:30"}],
-          "thursday": [{"start": "09:00", "end": "20:30"}],
-          "friday": [{"start": "09:00", "end": "20:30"}],
-          "saturday": [{"start": "09:00", "end": "14:00"}],
+          "monday": [
+            {
+              "start": "09:00",
+              "end": "20:30"
+            }
+          ],
+          "tuesday": [
+            {
+              "start": "09:00",
+              "end": "20:30"
+            }
+          ],
+          "wednesday": [
+            {
+              "start": "09:00",
+              "end": "20:30"
+            }
+          ],
+          "thursday": [
+            {
+              "start": "09:00",
+              "end": "20:30"
+            }
+          ],
+          "friday": [
+            {
+              "start": "09:00",
+              "end": "20:30"
+            }
+          ],
+          "saturday": [
+            {
+              "start": "09:00",
+              "end": "14:00"
+            }
+          ],
           "sunday": []
         },
-        "phones": [{"type": "Ιατρείο", "number": "210 650 0000"}],
+        "phones": [
+          {
+            "type": "Ιατρείο",
+            "number": "210 650 0000"
+          }
+        ],
         "description": "Ολοκληρωμένες κτηνιατρικές υπηρεσίες στον Χολαργό.",
         "calendar_settings": {
           "slot_duration": "00:15:00",
@@ -707,8 +901,8 @@
       "microchip": "941000055566677",
       "status": "missing",
       "location": "Μοναστηράκι, Αθήνα",
-      "lat": 37.9760,
-      "lng": 23.7250,
+      "lat": 37.976,
+      "lng": 23.725,
       "ownerPhone": "6945222222",
       "image": "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=300&q=80",
       "size": "Μικρό (< 10 κιλά)",
@@ -726,8 +920,8 @@
       "microchip": "941000088899900",
       "status": "missing",
       "location": "Πλάκα, Αθήνα",
-      "lat": 37.9730,
-      "lng": 23.7300,
+      "lat": 37.973,
+      "lng": 23.73,
       "ownerPhone": "6945222222",
       "image": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80",
       "size": "Μικρό (< 10 κιλά)",
@@ -766,8 +960,8 @@
       "microchip": "941000055566677",
       "status": "missing",
       "location": "Μοναστηράκι, Αθήνα",
-      "lat": 37.9760,
-      "lng": 23.7250,
+      "lat": 37.976,
+      "lng": 23.725,
       "ownerPhone": "6945222222",
       "image": "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=300&q=80",
       "size": "Μικρό (< 10 κιλά)",
@@ -785,8 +979,8 @@
       "microchip": "941000088899900",
       "status": "missing",
       "location": "Πλάκα, Αθήνα",
-      "lat": 37.9730,
-      "lng": 23.7300,
+      "lat": 37.973,
+      "lng": 23.73,
       "ownerPhone": "6945222222",
       "image": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80",
       "size": "Μικρό (< 10 κιλά)",
@@ -796,5 +990,6 @@
       "hair": "Μακρύ",
       "date": "2026-01-16"
     }
-  ]
+  ],
+  "appointments": []
 }

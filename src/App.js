@@ -27,6 +27,7 @@ import VetFaqPage from './pages/vet/VetFaqPage';
 import OwnerProfilePage from './pages/owner/OwnerProfilePage';
 import OwnerPetsPage from './pages/owner/OwnerPetsPage';
 import OwnerAppointmentsPage from './pages/owner/OwnerAppointmentsPage';
+import OwnerBookingPage from './pages/owner/OwnerBookingPage';
 import OwnerFindVetPage from './pages/owner/OwnerFindVetPage';
 import OwnerVetProfile from './pages/owner/OwnerVetProfile';
 import OwnerVisitHistoryPage from './pages/owner/OwnerVisitHistoryPage';
@@ -39,9 +40,9 @@ import './App.css';
 
 function App() {
   return (
-      <Router>
-        <AuthProvider>
-          <VetPatientProvider>
+    <Router>
+      <AuthProvider>
+        <VetPatientProvider>
           <ScrollToTop />
           <div className="App">
             <main style={{ minHeight: '80vh' }}>
@@ -67,8 +68,10 @@ function App() {
                 <Route path="/owner/my-profile" element={<OwnerProfilePage />} />
                 <Route path="/owner/my-pets" element={<OwnerPetsPage />} />
                 <Route path="/owner/my-appointments" element={<OwnerAppointmentsPage />} />
+                <Route path="/owner/my-appointments/book-appointment" element={<OwnerBookingPage />} />
+                <Route path="/owner/my-appointments/book-appointment/:microchip" element={<OwnerBookingPage />} />
                 <Route path="/owner/my-appointments/find-vet" element={<OwnerFindVetPage />} />
-                <Route path="/owner/my-appointments/find-vet/vet-profile/:id" element={<OwnerVetProfile />} />
+                <Route path="/owner/my-appointments/find-vet/:id" element={<OwnerVetProfile />} />
                 <Route path="/owner/my-appointments/visit-history" element={<OwnerVisitHistoryPage />} />
                 <Route path="/owner/my-forms" element={<OwnerFormsPage />} />
                 <Route path="/owner/my-reviews" element={<OwnerReviewsPage />} />
@@ -76,9 +79,9 @@ function App() {
               </Routes>
             </main>
           </div>
-          </VetPatientProvider>
-        </AuthProvider>
-      </Router>
+        </VetPatientProvider>
+      </AuthProvider>
+    </Router>
   );
 }
 
