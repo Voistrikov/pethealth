@@ -100,7 +100,7 @@ const VetPatientPage = () => {
         ]}
       />
 
-      <div className="page-container">
+      <div className="page-container" style={{backgroundColor: '#f8f9fa'}}>
         {/* Τώρα το VetNavbar θα "θυμάται" ότι βρέθηκε ασθενής ακόμα κι αν αλλάξουμε σελίδα */}
         <VetNavbar isPatientFound={!!selectedPet} />
 

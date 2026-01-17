@@ -24,7 +24,7 @@ const OwnerFaqPage = () => {
   };
 
   return (
-    <div className="landing-container dashboard-bg">
+    <div className="landing-container dashboard-bg" style={{backgroundColor: '#f8f9fa'}}>
       <Header />
       <Breadcrumb paths={[{ name: "Ιδιοκτήτης", url: "/owner" }, { name: "Συχνές Ερωτήσεις", url: null }]} />
       

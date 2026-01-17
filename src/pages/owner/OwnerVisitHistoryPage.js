@@ -231,9 +231,9 @@ const OwnerVisitHistoryPage = () => {
 };
 
 const styles = {
-    pageContainer: { minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f8f9fa' },
-    content: { maxWidth: '1200px', margin: '0 auto', width: '100%', padding: '30px 20px', flex: 1, marginLeft: '250px', marginTop: '-10px', boxSizing: 'border-box' },
-    title: { fontSize: '2.5rem', fontWeight: '700', marginLeft: '20px', marginBottom: '10px', color: '#87CEEB', },
+    pageContainer: { backgroundColor: '#f8f9fa', minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f8f9fa' },
+    content: { maxWidth: '1200px', margin: '0 auto', width: '100%', padding: '30px 20px', flex: 1, marginLeft: '260px', marginTop: '-10px', boxSizing: 'border-box' },
+    title: { fontSize: '2.5rem', fontWeight: '700', marginLeft: '10px', marginBottom: '10px', color: '#87CEEB', },
     
     filtersContainer: { display: 'flex', gap: '15px', marginBottom: '25px', backgroundColor: '#fff', padding: '20px', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', alignItems: 'flex-end', flexWrap: 'wrap' },
     filterGroup: { display: 'flex', flexDirection: 'column', gap: '5px' },

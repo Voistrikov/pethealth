@@ -210,7 +210,7 @@ const styles = {
     pageTitle: { fontSize: '2.5rem', fontWeight: '700', marginLeft: '10px', marginBottom: '10px', color: '#87CEEB' },
     
     // Stats Card
-    statsCard: { backgroundColor: 'white', padding: '10px 20px', borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 2px 5px rgba(0,0,0,0.03)', textAlign:'right', marginTop: '30px', },
+    statsCard: { backgroundColor: 'white', padding: '10px 20px', borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 2px 5px rgba(0,0,0,0.03)', textAlign:'right', marginTop: '35px', },
     statsBigNumber: { fontSize: '1.8rem', fontWeight: '800', color: '#333', display: 'flex', alignItems: 'center', justifyContent:'flex-end' },
     statsLabel: { fontSize: '0.9rem', color: '#64748b' },
 

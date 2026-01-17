@@ -235,7 +235,7 @@ const VetProfilePage = () => {
       <Header />
       <Breadcrumb paths={[{ name: "Κτηνίατρος", url: "/vet" }, { name: "το Προφίλ μου", url: null }]} />
 
-      <div className="page-container">
+      <div className="page-container" style={{backgroundColor: '#f8f9fa'}}>
         <VetNavbar />
 
         <div className="main-area">

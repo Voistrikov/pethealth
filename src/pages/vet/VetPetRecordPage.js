@@ -85,7 +85,7 @@ const VetPetRecordPage = () => {
         <VetNavbar isPatientFound={true} />
       </div>
 
-      <div className="page-container">
+      <div className="page-container" style={{backgroundColor: '#f8f9fa'}}>
         <div className="main-area">
           <h1 className="page-title">Κτηνιατρικός Φάκελος</h1>
 

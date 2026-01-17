@@ -28,7 +28,7 @@ const VetFaqPage = () => {
       <Header />
       <Breadcrumb paths={[{ name: "Κτηνίατρος", url: "/vet" }, { name: "Συχνές Ερωτήσεις", url: null }]} />
       
-      <div className="dashboard-layout">
+      <div className="dashboard-layout" style={{backgroundColor: '#f8f9fa'}}>
         <div className="sidebar-area"><VetNavbar /></div>
         
         <main className="dashboard-main" style={{ padding: '30px 40px', marginTop: '-10px', marginLeft: '250px', maxWidth: '1000px' }}>

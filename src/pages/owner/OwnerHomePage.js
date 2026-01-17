@@ -78,7 +78,7 @@ const OwnerHomePage = () => {
 
   // --- Styles ---
   const styles = `
-        .dashboard-bg { background-color: #f4f6f9; min-height: 100vh; }
+        .dashboard-bg { background-color: #f8f9fa; min-height: 100vh; }
         .dashboard-layout { display: flex; justify-content: center; padding-left: 250px; }
         .dashboard-main { width: 100%; max-width: 1600px; padding: 20px; margin-top: 40px; }
 

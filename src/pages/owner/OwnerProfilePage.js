@@ -111,7 +111,7 @@ const OwnerProfilePage = () => {
             <Header />
             <Breadcrumb paths={[{ name: "Ιδιοκτήτης", url: "/owner" }, { name: "το Προφίλ μου", url: null }]} />
 
-            <div className="page-container">
+            <div className="page-container" style={{backgroundColor: '#f8f9fa'}}>
                 <OwnerNavbar />
 
                 <div className="main-area">
