@@ -48,7 +48,7 @@ const toGreekDate = (dateStr) => {
     });
 };
 
-// --- Helper: Έλεγχος Έτους (+/- 50 χρόνια) ---
+// --- Helper: Έλεγχος Έτους (+/- 50 χρόνια) - Γενικός έλεγχος ---
 const isDateReasonable = (isoDate) => {
     if (!isoDate) return true; 
     const inputYear = new Date(isoDate).getFullYear();
@@ -118,36 +118,26 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
     let rowToSave = { ...rowState };
     let validationErrors = {};
 
-    // 1. Καθορισμός ΥΠΟΧΡΕΩΤΙΚΩΝ πεδίων ανάλογα με τον τύπο του πίνακα
-    
-    // Πάντα υποχρεωτικά
+    // 1. Καθορισμός ΥΠΟΧΡΕΩΤΙΚΩΝ πεδίων
     const mandatoryKeys = ['date', 'vet'];
 
-    // Αν είναι πίνακας Εμβολίων (έχει στήλη product), το product είναι υποχρεωτικό
+    // Ειδικοί κανόνες ανάλογα με τις στήλες
     const isVaccineTable = columns.some(col => col.key === 'product');
     if (isVaccineTable) {
         mandatoryKeys.push('product');
-        // Στα εμβόλια το 'reason' ΔΕΝ είναι υποχρεωτικό, άρα δεν το βάζουμε
     }
-
-    // Αν είναι πίνακας Επεμβάσεων (έχει στήλη type)
     if (columns.some(col => col.key === 'type')) {
         mandatoryKeys.push('type');
     }
-
-    // Αν ΔΕΝ είναι εμβόλια, αλλά έχει 'reason' (άρα είναι Εξετάσεις), τότε το reason είναι υποχρεωτικό
     if (!isVaccineTable && columns.some(col => col.key === 'reason')) {
         mandatoryKeys.push('reason');
     }
 
     // 2. Έλεγχος Υποχρεωτικών Πεδίων
     mandatoryKeys.forEach(key => {
-        // Ελέγχουμε αν η στήλη υπάρχει στον πίνακα
         const columnExists = columns.some(col => col.key === key);
-        
         if (columnExists) {
             const val = rowToSave[key];
-            // Έλεγχος: Αν είναι κενό Ή αν είναι απλά μια παύλα "-"
             if (!val || val.trim() === '' || val.trim() === '-') {
                 validationErrors[key] = "Υποχρεωτικό πεδίο";
             }
@@ -158,18 +148,33 @@ export const MedicalTable = ({ columns, data, onUpdateList, defaultValues = {} }
     const currentIso = toISODate(rowToSave['date']);
     const nextIso = toISODate(rowToSave['next']);
 
-    if (currentIso && !validationErrors['date'] && !isDateReasonable(currentIso)) {
-        validationErrors['date'] = "Ελέγξτε τη χρονολογία";
-    }
-    if (nextIso && !validationErrors['next'] && !isDateReasonable(nextIso)) {
-        validationErrors['next'] = "Ελέγξτε τη χρονολογία";
+    // Υπολογισμός ορίων ημερομηνίας (Σήμερα και 50 χρόνια πριν)
+    const today = new Date();
+    const todayISO = today.toISOString().split('T')[0]; // YYYY-MM-DD
+    
+    const fiftyYearsAgo = new Date();
+    fiftyYearsAgo.setFullYear(today.getFullYear() - 50);
+    const fiftyYearsAgoISO = fiftyYearsAgo.toISOString().split('T')[0];
+
+    // Έλεγχος για την κύρια ημερομηνία επίσκεψης ('date')
+    if (currentIso && !validationErrors['date']) {
+        if (currentIso > todayISO) {
+            validationErrors['date'] = "Μελλοντική ημερομηνία";
+        } else if (currentIso < fiftyYearsAgoISO) {
+            validationErrors['date'] = "Πολύ παλιά (>50 έτη)";
+        }
     }
 
-    if (currentIso && nextIso && !validationErrors['date'] && !validationErrors['next']) {
-        const d1 = new Date(currentIso);
-        const d2 = new Date(nextIso);
-        if (d2 < d1) {
-            validationErrors['next'] = "Πρέπει να είναι μελλοντική";
+    // Έλεγχος για την επόμενη ημερομηνία ('next') - Αν υπάρχει
+    // (Εδώ επιτρέπουμε μελλοντικές, αλλά ελέγχουμε τη λογική σειρά)
+    if (nextIso && !validationErrors['next']) {
+        if (!isDateReasonable(nextIso)) {
+             validationErrors['next'] = "Ελέγξτε τη χρονολογία";
+        }
+        if (currentIso) {
+            if (nextIso <= currentIso) {
+                validationErrors['next'] = "Πρέπει να είναι μεταγενέστερη";
+            }
         }
     }
 

@@ -78,6 +78,12 @@ const OwnerVetProfile = () => {
         return <div style={{ padding: '20px', textAlign: 'center', marginTop: '100px' }}>Φόρτωση προφίλ...</div>;
     }
 
+    // --- Actions ---
+    const handleBookClick = () => {
+        // Πλοήγηση στη σελίδα κρατήσεων με το vetId στο state
+        navigate('/owner/my-appointments/book-appointment', { state: { vetId: vet.id } });
+    };
+
     // Ανάκτηση δεδομένων με ασφάλεια
     const details = vet.vet_details || {};
     const address = details.address_info || {};
@@ -111,7 +117,7 @@ const OwnerVetProfile = () => {
                 <div style={styles.sectionCard}>
                     <div style={styles.headerRow}>
                         <h2 style={styles.sectionTitle}>Προσωπικά Στοιχεία</h2>
-                        <button 
+                        <button
                             style={{
                                 ...styles.bookBtnSmall,
                                 ...(isSmallBookHovered ? styles.bookBtnSmallHover : {})
@@ -170,18 +176,18 @@ const OwnerVetProfile = () => {
 
                 {/* --- Section 2: Στοιχεία Ιατρείου & Χάρτης (Equal Height) --- */}
                 <div style={styles.clinicSection}>
-                    
+
                     {/* Αριστερά: Πληροφορίες */}
                     <div style={styles.sectionCardEqualHeight}>
                         <h2 style={styles.sectionTitle}>Στοιχεία Ιατρείου</h2>
-                        
+
                         <div style={styles.clinicDetails}>
                             <h3 style={styles.clinicName}>{details.clinic_name || "Ιδιωτικό Ιατρείο"}</h3>
                             <p style={styles.addressText}>
                                 <svg style={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                                 {fullAddress}
                             </p>
-                            
+
                             <div style={styles.contactInfo}>
                                 <p><strong>Τηλέφωνο:</strong> {vet.phone || "Μη διαθέσιμο"}</p>
                                 <p><strong>Email:</strong> {vet.email}</p>
@@ -199,9 +205,9 @@ const OwnerVetProfile = () => {
                                                         {translateDay(day)} {isToday && <span style={styles.todayBadge}>(Σήμερα)</span>}
                                                     </td>
                                                     <td style={isToday ? styles.timeCellToday : styles.timeCell}>
-                                                        {slots && slots.length > 0 
-                                                            ? slots.map(s => `${s.start} - ${s.end}`).join(', ') 
-                                                            : <span style={{color: '#999'}}>Κλειστά</span>
+                                                        {slots && slots.length > 0
+                                                            ? slots.map(s => `${s.start} - ${s.end}`).join(', ')
+                                                            : <span style={{ color: '#999' }}>Κλειστά</span>
                                                         }
                                                     </td>
                                                 </tr>
@@ -215,7 +221,7 @@ const OwnerVetProfile = () => {
 
                     {/* Δεξιά: Χάρτης (Stretches to match height) */}
                     <div style={styles.mapCardEqualHeight}>
-                         <MapContainer center={position} zoom={14} style={{ height: "100%", width: "100%", borderRadius: "12px", minHeight: "100%" }}>
+                        <MapContainer center={position} zoom={14} style={{ height: "100%", width: "100%", borderRadius: "12px", minHeight: "100%" }}>
                             <TileLayer
                                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                                 attribution='&copy; OpenStreetMap'
@@ -246,29 +252,41 @@ const OwnerVetProfile = () => {
 
                 {/* --- Actions --- */}
                 <div style={styles.actionButtons}>
-                    <button 
+                    <button
                         style={{
                             ...styles.backBtn,
                             ...(isBackHovered ? styles.backBtnHover : {})
                         }}
                         onMouseEnter={() => setIsBackHovered(true)}
                         onMouseLeave={() => setIsBackHovered(false)}
-                        onClick={() => navigate(-1)} 
+                        onClick={() => navigate(-1)}
                     >
                         Πίσω
                     </button>
-                    <button 
+                    <button
                         style={{
                             ...styles.bookBtn,
                             ...(isBookHovered ? styles.bookBtnHover : {})
                         }}
                         onMouseEnter={() => setIsBookHovered(true)}
                         onMouseLeave={() => setIsBookHovered(false)}
-                        onClick={() => console.log('Booking...')}
+                        onClick={handleBookClick} // Χρήση του νέου handler
                     >
                         Κλείσε Ραντεβού
                     </button>
                 </div>
+
+                <button
+                    style={{
+                        ...styles.bookBtnSmall,
+                        ...(isSmallBookHovered ? styles.bookBtnSmallHover : {})
+                    }}
+                    onMouseEnter={() => setIsSmallBookHovered(true)}
+                    onMouseLeave={() => setIsSmallBookHovered(false)}
+                    onClick={handleBookClick} // Χρήση του νέου handler
+                >
+                    Κλείσε Ραντεβού
+                </button>
 
             </div>
             <Footer />
@@ -309,7 +327,7 @@ const styles = {
         boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
         border: '1px solid #f0f2f5',
     },
-    
+
     // Grid/Flex για το Clinic Section (Equal Height)
     clinicSection: {
         display: 'flex',
@@ -369,7 +387,7 @@ const styles = {
         margin: 0,
         borderBottom: 'none',
     },
-    
+
     // Hoverable Small Button
     bookBtnSmall: {
         padding: '10px 20px',
@@ -450,7 +468,7 @@ const styles = {
     bookBtn: {
         padding: '14px 40px', backgroundColor: '#0ea5e9', border: 'none',
         borderRadius: '10px', color: 'white', fontWeight: '600', cursor: 'pointer',
-        fontSize: '1.1rem', transition: 'all 0.2s',
+        fontSize: '1.1rem', transition: 'all 0.2s', boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
     },
     bookBtnHover: {
         backgroundColor: '#0284c7', transform: 'translateY(-2px)',

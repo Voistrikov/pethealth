@@ -17,11 +17,14 @@
   display: flex;
   gap: 15px;
   margin-bottom: 20px;
+  width: 100%;
+  align-items: center; /* Προσθήκη για σωστή κάθετη στοίχιση */
 }
 
 .action-btn {
   display: flex;
   align-items: center;
+  justify-content: center; /* Κεντράρει το κείμενο μέσα στο κουμπί */
   gap: 10px;
   padding: 12px 25px;
   border-radius: 25px;
@@ -30,11 +33,28 @@
   font-weight: bold;
   cursor: pointer;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  
+  /* ΣΗΜΑΝΤΙΚΟ: Αυτό τα κάνει ισομεγέθη */
+  /* flex: 1; */
+  /* width: 100%;  */
 }
 
 .btn-print {
   background-color: var(--btn-orange);
-  margin-top: -10px;
+  /* ΠΡΟΣΟΧΗ: Αφαιρέστε ή μηδενίστε το margin-top που υπήρχε πριν */
+  margin-top: 0; 
+}
+
+.btn-print:hover {
+  background-color: #f0a665
+}
+
+.btn-appointment {
+  background-color: #4faf77;
+}
+
+.btn-appointment:hover {
+  background-color: #7edfa6;
 }
 
 /* --- Collapsible Accordion --- */

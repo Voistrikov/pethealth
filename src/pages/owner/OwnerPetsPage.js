@@ -93,7 +93,7 @@ const OwnerPetsPage = () => {
   const handlePrint = () => window.print();
   
   const handleBookVisit = () => {
-    if (selectedPet) navigate(`/book-appointment/${selectedPet.microchip}`);
+    if (selectedPet) navigate(`/owner/my-appointments/book-appointment/${selectedPet.microchip}`);
   };
 
   const handleReportMissing = () => {
