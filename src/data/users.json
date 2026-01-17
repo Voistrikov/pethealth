@@ -406,6 +406,11 @@
       "vet_details": {
         "clinic_name": "Athens Vet Center",
         "license_number": "GR-112233",
+        "address_info": {
+          "street": "Λεωφ. Αλεξάνδρας 35",
+          "city": "Αθήνα",
+          "zip": "11367"
+        },
         "calendar_settings": {
           "slot_duration": "00:45:00",
           "start_time": "10:00",
