@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { Star } from 'lucide-react'; // Import Star
 
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
@@ -39,6 +40,16 @@ const getCoordinates = (city) => {
   }
 };
 
+// --- Helper: Υπολογισμός Μέσου Όρου Αξιολόγησης ---
+const getVetRating = (vetId) => {
+    // Ψάχνουμε στα reviews του JSON
+    const vetReviews = usersData.reviews ? usersData.reviews.filter(r => r.vetId === vetId) : [];
+    if (!vetReviews || vetReviews.length === 0) return 0;
+    
+    const sum = vetReviews.reduce((acc, r) => acc + r.stars, 0);
+    return sum / vetReviews.length;
+};
+
 const OwnerFindVetPage = () => {
   const [vets, setVets] = useState([]);
   
@@ -47,11 +58,9 @@ const OwnerFindVetPage = () => {
   const [specialtyFilter, setSpecialtyFilter] = useState('');
   const [dayFilter, setDayFilter] = useState('');
   const [timeFilter, setTimeFilter] = useState('');
+  const [ratingFilter, setRatingFilter] = useState('0'); // Νέο φίλτρο βαθμολογίας
   
-  // --- Hover State για το κουμπί Clear ---
   const [clearBtnHover, setClearBtnHover] = useState(false);
-
-  // --- Pagination State ---
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 4; 
 
@@ -60,10 +69,9 @@ const OwnerFindVetPage = () => {
     setVets(vetUsers);
   }, []);
 
-  // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [locationFilter, specialtyFilter, dayFilter, timeFilter]);
+  }, [locationFilter, specialtyFilter, dayFilter, timeFilter, ratingFilter]);
 
   // --- Λογική Φιλτραρίσματος ---
   const filteredVets = vets.filter(vet => {
@@ -71,21 +79,17 @@ const OwnerFindVetPage = () => {
     const address = details.address_info || {};
     const ops = details.operating_hours || {};
 
-    // 1. Φίλτρο Πόλης
     const city = address.city?.toLowerCase() || '';
     const matchesLocation = locationFilter === '' || city.includes(locationFilter.toLowerCase());
 
-    // 2. Φίλτρο Ειδικότητας
     const specialties = details.specialties || [];
     const title = details.education?.title || '';
     const matchesSpecialty = specialtyFilter === '' || 
       specialties.some(s => s.toLowerCase().includes(specialtyFilter.toLowerCase())) ||
       title.toLowerCase().includes(specialtyFilter.toLowerCase());
 
-    // 3. Φίλτρο Ημέρας 
     const matchesDay = dayFilter === '' || (ops[dayFilter] && ops[dayFilter].length > 0);
 
-    // 4. Φίλτρο Ώρας
     let matchesTime = true;
     if (timeFilter !== '') {
         if (dayFilter !== '') {
@@ -99,10 +103,14 @@ const OwnerFindVetPage = () => {
         }
     }
 
-    return matchesLocation && matchesSpecialty && matchesDay && matchesTime;
+    // Φίλτρο Βαθμολογίας
+    const avgRating = getVetRating(vet.id);
+    const minRating = parseInt(ratingFilter);
+    const matchesRating = minRating === 0 || avgRating >= minRating;
+
+    return matchesLocation && matchesSpecialty && matchesDay && matchesTime && matchesRating;
   });
 
-  // --- Pagination Logic ---
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentVets = filteredVets.slice(indexOfFirstItem, indexOfLastItem);
@@ -114,12 +122,12 @@ const OwnerFindVetPage = () => {
     }
   };
 
-  // --- Handler καθαρισμού ---
   const handleClearFilters = () => {
       setLocationFilter('');
       setSpecialtyFilter('');
       setDayFilter('');
       setTimeFilter('');
+      setRatingFilter('0');
   };
 
   return (
@@ -143,14 +151,9 @@ const OwnerFindVetPage = () => {
           {/* --- Περιοχή Φίλτρων --- */}
           <div style={styles.filtersContainer}>
             
-            {/* 1. Πόλη / Περιοχή */}
             <div style={styles.filterGroup}>
                 <label style={styles.label}>Πόλη / Περιοχή</label>
-                <select 
-                  value={locationFilter} 
-                  onChange={(e) => setLocationFilter(e.target.value)}
-                  style={styles.select}
-                >
+                <select value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} style={styles.select}>
                   <option value="">Όλες οι περιοχές</option>
                   <option value="Αθήνα">Αθήνα</option>
                   <option value="Θεσσαλονίκη">Θεσσαλονίκη</option>
@@ -164,14 +167,9 @@ const OwnerFindVetPage = () => {
                 </select>
             </div>
 
-            {/* 2. Ειδικότητα */}
             <div style={styles.filterGroup}>
                 <label style={styles.label}>Ειδικότητα</label>
-                <select 
-                  value={specialtyFilter} 
-                  onChange={(e) => setSpecialtyFilter(e.target.value)}
-                  style={styles.select}
-                >
+                <select value={specialtyFilter} onChange={(e) => setSpecialtyFilter(e.target.value)} style={styles.select}>
                   <option value="">Όλες οι ειδικότητες</option>
                   <option value="Κτηνίατρος">Κτηνίατρος (Γενικό)</option>
                   <option value="Χειρουργική">Χειρουργική</option>
@@ -180,14 +178,9 @@ const OwnerFindVetPage = () => {
                 </select>
             </div>
 
-            {/* 3. Ημερομηνία (Μέρα) */}
             <div style={styles.filterGroup}>
                 <label style={styles.label}>Ημερομηνία</label>
-                <select 
-                  value={dayFilter} 
-                  onChange={(e) => setDayFilter(e.target.value)}
-                  style={styles.select}
-                >
+                <select value={dayFilter} onChange={(e) => setDayFilter(e.target.value)} style={styles.select}>
                   <option value="">Οποιαδήποτε μέρα</option>
                   <option value="monday">Δευτέρα</option>
                   <option value="tuesday">Τρίτη</option>
@@ -199,34 +192,31 @@ const OwnerFindVetPage = () => {
                 </select>
             </div>
 
-            {/* 4. Ώρα */}
+            {/* --- ΝΕΟ ΦΙΛΤΡΟ: Βαθμολογία --- */}
             <div style={styles.filterGroup}>
-                <label style={styles.label}>Ώρα</label>
-                <input 
-                  type="time" 
-                  value={timeFilter}
-                  onChange={(e) => setTimeFilter(e.target.value)}
-                  style={styles.input}
-                />
+                <label style={styles.label}>Αξιολόγηση</label>
+                <select value={ratingFilter} onChange={(e) => setRatingFilter(e.target.value)} style={styles.select}>
+                  <option value="0">Όλες</option>
+                  <option value="5">5 Αστέρια</option>
+                  <option value="4">4+ Αστέρια</option>
+                  <option value="3">3+ Αστέρια</option>
+                </select>
             </div>
 
-            {/* Κουμπί Καθαρισμού */}
+            <div style={styles.filterGroup}>
+                <label style={styles.label}>Ώρα</label>
+                <input type="time" value={timeFilter} onChange={(e) => setTimeFilter(e.target.value)} style={styles.input}/>
+            </div>
+
             <div style={styles.filterGroup}>
                 <label style={styles.label}>&nbsp;</label>
                 <button 
                     onClick={handleClearFilters}
                     onMouseEnter={() => setClearBtnHover(true)}
                     onMouseLeave={() => setClearBtnHover(false)}
-                    style={{
-                        ...styles.clearBtn,
-                        ...(clearBtnHover ? styles.clearBtnHover : {})
-                    }}
+                    style={{...styles.clearBtn, ...(clearBtnHover ? styles.clearBtnHover : {})}}
                 >
-                    {/* SVG Icon: Refresh/Clear */}
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                        <path d="M3 3v5h5"></path>
-                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
                     Καθαρισμός
                 </button>
             </div>
@@ -236,47 +226,28 @@ const OwnerFindVetPage = () => {
           <div style={styles.cardsContainer}>
             {currentVets.length > 0 ? (
               currentVets.map(vet => (
-                <VetCard key={vet.id} vet={vet} />
+                // Περνάμε το rating στην κάρτα
+                <VetCard key={vet.id} vet={vet} rating={getVetRating(vet.id)} />
               ))
             ) : (
               <p style={styles.noResults}>Δεν βρέθηκαν κτηνίατροι με αυτά τα κριτήρια.</p>
             )}
           </div>
 
-          {/* Pagination Controls */}
           {filteredVets.length > itemsPerPage && (
             <div style={styles.paginationContainer}>
-              <button 
-                onClick={() => handlePageChange(currentPage - 1)} 
-                disabled={currentPage === 1}
-                style={{...styles.pageBtn, ...(currentPage === 1 ? styles.pageBtnDisabled : {})}}
-              >
-                &lt; Προηγούμενο
-              </button>
-              
-              <span style={styles.pageInfo}>
-                Σελίδα {currentPage} από {totalPages}
-              </span>
-
-              <button 
-                onClick={() => handlePageChange(currentPage + 1)} 
-                disabled={currentPage === totalPages}
-                style={{...styles.pageBtn, ...(currentPage === totalPages ? styles.pageBtnDisabled : {})}}
-              >
-                Επόμενο &gt;
-              </button>
+              <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} style={{...styles.pageBtn, ...(currentPage === 1 ? styles.pageBtnDisabled : {})}}>&lt; Προηγούμενο</button>
+              <span style={styles.pageInfo}>Σελίδα {currentPage} από {totalPages}</span>
+              <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} style={{...styles.pageBtn, ...(currentPage === totalPages ? styles.pageBtnDisabled : {})}}>Επόμενο &gt;</button>
             </div>
           )}
         </div>
 
-        {/* Στήλη Χάρτη (Sticky) */}
+        {/* Στήλη Χάρτη */}
         <div style={styles.mapColumn}>
           <div style={styles.mapWindow}>
             <MapContainer center={[37.9838, 23.7275]} zoom={11} style={{ height: "100%", width: "100%" }}>
-              <TileLayer
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                attribution='&copy; OpenStreetMap'
-              />
+              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; OpenStreetMap'/>
               {currentVets.map(vet => {
                 const city = vet.vet_details?.address_info?.city || 'Αθήνα';
                 const position = getCoordinates(city);
@@ -285,7 +256,8 @@ const OwnerFindVetPage = () => {
                   <Marker key={vet.id} position={[position[0] + offset, position[1] + offset]}>
                     <Popup>
                       <strong>{vet.name} {vet.surname}</strong><br/>
-                      {city}
+                      {city}<br/>
+                      <span style={{color:'#f59e0b', fontWeight:'bold'}}>★ {getVetRating(vet.id).toFixed(1)}</span>
                     </Popup>
                   </Marker>
                 );
@@ -295,179 +267,36 @@ const OwnerFindVetPage = () => {
         </div>
 
       </div>
-
       <Footer />
     </div>
   );
 };
 
 const styles = {
-  pageContainer: {
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: '#f8f9fa',
-  },
-  mainContent: {
-    display: 'flex',
-    flexDirection: 'row',
-    maxWidth: '1200px',
-    margin: '0 auto',
-    width: '100%',
-    padding: '20px',
-    gap: '30px',
-    alignItems: 'flex-start', 
-    marginLeft: '250px',
-  },
+  pageContainer: { minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f8f9fa' },
+  mainContent: { display: 'flex', flexDirection: 'row', maxWidth: '1200px', margin: '0 auto', width: '100%', padding: '20px', gap: '30px', alignItems: 'flex-start', marginLeft: '260px' },
+  listColumn: { flex: 1 },
+  title: { fontSize: '2.5rem', fontWeight: '700', marginLeft: '10px', marginBottom: '10px', color: '#87CEEB' },
   
-  // List Column
-  listColumn: {
-    flex: 1,
-  },
-  title: {
-    fontSize: '2.5rem', 
-    fontWeight: '700', 
-    marginLeft: '20px', 
-    marginBottom: '10px',
-    color: '#87CEEB',
-  },
-  // --- Updated Filters Styles ---
-  filtersContainer: {
-    display: 'flex',
-    gap: '15px',
-    marginBottom: '30px',
-    flexWrap: 'wrap',
-    alignItems: 'flex-end', // Στοίχιση στο κάτω μέρος
-    backgroundColor: '#fff',
-    padding: '20px',
-    borderRadius: '12px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-    border: '1px solid #e0e0e0',
-  },
-  filterGroup: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-    flex: 1,
-    minWidth: '150px',
-  },
-  label: {
-    fontSize: '0.85rem',
-    fontWeight: '700',
-    color: '#555',
-    textTransform: 'uppercase',
-    letterSpacing: '0.5px',
-  },
-  input: {
-    padding: '10px 14px',
-    borderRadius: '8px',
-    border: '1px solid #cbd5e1',
-    fontSize: '0.95rem',
-    outline: 'none',
-    width: '100%',
-    boxSizing: 'border-box',
-    transition: 'border-color 0.2s',
-    height: '44px',
-  },
-  select: {
-    padding: '10px 14px',
-    borderRadius: '8px',
-    border: '1px solid #cbd5e1',
-    backgroundColor: 'white',
-    fontSize: '0.95rem',
-    outline: 'none',
-    cursor: 'pointer',
-    width: '100%',
-    boxSizing: 'border-box',
-    transition: 'border-color 0.2s',
-    height: '44px',
-  },
-  // --- Νέο Μοντέρνο Κουμπί Clear ---
-  clearBtn: {
-    padding: '0 20px',
-    backgroundColor: 'transparent',
-    color: '#FFB085',
-    border: '2px solid #FFB085', // Πράσινο περίγραμμα
-    borderRadius: '30px',
-    cursor: 'pointer',
-    fontWeight: '600',
-    fontSize: '0.95rem',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '8px',
-    height: '44px', // Ίδιο ύψος με τα inputs
-    marginTop: '-15px',
-    transition: 'all 0.2s ease',
-    whiteSpace: 'nowrap',
-  },
-  clearBtnHover: {
-    backgroundColor: '#FFB085',
-    color: '#ffffff',
-    boxShadow: '0 4px 10px rgba(61, 139, 112, 0.2)',
-    transform: 'translateY(-1px)',
-  },
+  filtersContainer: { display: 'flex', gap: '15px', marginBottom: '30px', flexWrap: 'wrap', alignItems: 'flex-end', backgroundColor: '#fff', padding: '20px', borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', border: '1px solid #e0e0e0' },
+  filterGroup: { display: 'flex', flexDirection: 'column', gap: '6px', flex: 1, minWidth: '130px' },
+  label: { fontSize: '0.8rem', fontWeight: '700', color: '#555', textTransform: 'uppercase', letterSpacing: '0.5px' },
+  input: { padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none', width: '100%', boxSizing: 'border-box', height: '44px' },
+  select: { padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: 'white', fontSize: '0.95rem', outline: 'none', cursor: 'pointer', width: '100%', boxSizing: 'border-box', height: '44px' },
   
-  cardsContainer: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', 
-    gap: '20px',
-    marginBottom: '30px', 
-  },
-  noResults: {
-    color: '#7f8c8d',
-    fontSize: '1.2rem',
-    marginTop: '20px',
-  },
+  clearBtn: { padding: '0 20px', backgroundColor: 'transparent', color: '#FFB085', border: '2px solid #FFB085', borderRadius: '30px', cursor: 'pointer', fontWeight: '600', fontSize: '0.95rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', height: '44px', marginTop: '-15px', transition: 'all 0.2s ease', whiteSpace: 'nowrap' },
+  clearBtnHover: { backgroundColor: '#FFB085', color: '#ffffff', boxShadow: '0 4px 10px rgba(61, 139, 112, 0.2)', transform: 'translateY(-1px)' },
+  
+  cardsContainer: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px', marginBottom: '30px' },
+  noResults: { color: '#7f8c8d', fontSize: '1.2rem', marginTop: '20px' },
 
-  // Pagination Styles
-  paginationContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: '20px',
-    marginTop: '20px',
-    padding: '20px 0',
-  },
-  pageBtn: {
-    padding: '10px 20px',
-    backgroundColor: '#ffffff',
-    border: '1px solid #ddd',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    color: '#333',
-    fontWeight: '600',
-    transition: 'all 0.2s',
-  },
-  pageBtnDisabled: {
-    backgroundColor: '#f5f5f5',
-    color: '#aaa',
-    cursor: 'not-allowed',
-    borderColor: '#eee',
-  },
-  pageInfo: {
-    color: '#555',
-    fontWeight: '500',
-  },
+  paginationContainer: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px', marginTop: '20px', padding: '20px 0' },
+  pageBtn: { padding: '10px 20px', backgroundColor: '#ffffff', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', color: '#333', fontWeight: '600', transition: 'all 0.2s' },
+  pageBtnDisabled: { backgroundColor: '#f5f5f5', color: '#aaa', cursor: 'not-allowed', borderColor: '#eee' },
+  pageInfo: { color: '#555', fontWeight: '500' },
 
-  // Sticky Map Column
-  mapColumn: {
-    width: '400px', 
-    display: 'flex',
-    flexDirection: 'column',
-    position: 'sticky', 
-    top: '130px', 
-    right: '30px',
-    zIndex: 0,
-  },
-  mapWindow: {
-    height: '600px',       
-    width: '100%',
-    borderRadius: '15px',  
-    overflow: 'hidden',
-    boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-    border: '4px solid white', 
-  },
+  mapColumn: { width: '400px', display: 'flex', flexDirection: 'column', position: 'sticky', top: '130px', right: '30px', zIndex: 0 },
+  mapWindow: { height: '600px', width: '100%', borderRadius: '15px', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.15)', border: '4px solid white' },
 };
 
 export default OwnerFindVetPage;

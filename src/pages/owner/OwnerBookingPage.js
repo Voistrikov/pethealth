@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom'; // Προσθήκη useLocation
-import { User, Calendar, Clock, CheckCircle, ChevronLeft, ChevronRight, MapPin, Search } from 'lucide-react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { User, Calendar, Clock, CheckCircle, ChevronLeft, ChevronRight, MapPin, Search, PawPrint } from 'lucide-react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import OwnerNavbar from '../../components/owner/OwnerNavbar';
@@ -10,11 +10,12 @@ import '../../styles/SubPages.css';
 const OwnerBookingPage = () => {
   const { microchip } = useParams();
   const navigate = useNavigate();
-  const location = useLocation(); // Hook για ανάγνωση state
+  const location = useLocation();
   const { user } = useAuth();
 
   // --- State Steps ---
   const [step, setStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(true); // 1. Νέο Loading State
   
   // --- Data States ---
   const [vets, setVets] = useState([]);           
@@ -30,46 +31,69 @@ const OwnerBookingPage = () => {
   // 1. Φόρτωση Δεδομένων & Διαχείριση Προεπιλογών
   useEffect(() => {
     const fetchData = async () => {
+        setIsLoading(true); // Ξεκινάει η φόρτωση
         try {
-            // A. Φόρτωση Κτηνιάτρων
-            const usersRes = await fetch('http://localhost:5000/users');
-            const usersData = await usersRes.json();
-            const doctors = usersData.users.filter(u => u.role === 'vet');
+            // A. Φόρτωση Κτηνιάτρων (Βελτιωμένο fetch με ?role=vet)
+            const usersRes = await fetch('http://localhost:5000/users?role=vet');
+            if (!usersRes.ok) throw new Error("Failed to fetch vets");
+
+            const data = await usersRes.json();
+            
+            // Έλεγχος δομής JSON (Array ή Object)
+            let doctors = [];
+            if (Array.isArray(data)) {
+                doctors = data;
+            } else if (data.users) {
+                 doctors = data.users.filter(u => u.role === 'vet');
+            }
+            
+            console.log("✅ Booking Page: Vets Loaded:", doctors.length);
             setVets(doctors);
 
-            // --- ΝΕΑ ΛΟΓΙΚΗ: Έλεγχος για προεπιλεγμένο γιατρό από Navigation State ---
+            // --- B. Προεπιλογή Γιατρού από Navigation State ---
             if (location.state && location.state.vetId) {
-                const preSelectedVet = doctors.find(d => d.id === location.state.vetId);
+                const targetId = String(location.state.vetId);
+                const preSelectedVet = doctors.find(d => String(d.id) === targetId);
+                
                 if (preSelectedVet) {
+                    console.log("🎯 Pre-selecting vet:", preSelectedVet.surname);
                     setSelectedVet(preSelectedVet);
                     setStep(2); // Πήγαινε απευθείας στο Βήμα 2
                 }
             }
 
-            // B. Εύρεση Γιατρών από το Βιβλιάριο (Medical History)
+            // --- C. Εύρεση Γιατρών από το Ιστορικό (Recent Vets) ---
             if (user && user.owner_details && user.owner_details.pets) {
                 const historyVetNames = new Set();
 
                 user.owner_details.pets.forEach(pet => {
-                    if (pet.medical_history?.vaccines) pet.medical_history.vaccines.forEach(v => { if (v.vet) historyVetNames.add(v.vet); });
-                    if (pet.medical_history?.exams) pet.medical_history.exams.forEach(e => { if (e.vet) historyVetNames.add(e.vet); });
-                    if (pet.medical_history?.surgeries) pet.medical_history.surgeries.forEach(s => { if (s.vet) historyVetNames.add(s.vet); });
+                    const h = pet.medical_history || {};
+                    if (h.vaccines) h.vaccines.forEach(v => { if (v.vet) historyVetNames.add(v.vet); });
+                    if (h.exams) h.exams.forEach(e => { if (e.vet) historyVetNames.add(e.vet); });
+                    if (h.surgeries) h.surgeries.forEach(s => { if (s.vet) historyVetNames.add(s.vet); });
                 });
 
+                // Ταίριασμα ονόματος από ιστορικό με τη λίστα doctors
                 const foundVets = doctors.filter(doc => {
-                    return Array.from(historyVetNames).some(historyName => 
-                        historyName.includes(doc.surname)
-                    );
+                    const docName = doc.name ? doc.name.toLowerCase().trim() : "";
+                    const docSurname = doc.surname ? doc.surname.toLowerCase().trim() : "";
+
+                    return Array.from(historyVetNames).some(historyName => {
+                        const hNameLower = historyName.toLowerCase();
+                        return hNameLower.includes(docName) && hNameLower.includes(docSurname);
+                    });
                 });
                 setRecentVets(foundVets);
             }
 
         } catch (err) {
             console.error("Error loading data:", err);
+        } finally {
+            setIsLoading(false); // Τελειώνει η φόρτωση
         }
     };
 
-    fetchData();
+    if (user) fetchData();
 
     // Προεπιλογή κατοικιδίου (αν υπάρχει microchip στο URL)
     if (user && user.owner_details && microchip) {
@@ -78,7 +102,7 @@ const OwnerBookingPage = () => {
     } else if (user && user.owner_details && user.owner_details.pets.length > 0) {
       setSelectedPet(user.owner_details.pets[0]);
     }
-  }, [user, microchip, location.state]); // Προσθήκη location.state στα dependencies
+  }, [user, microchip, location.state]); 
 
   // --- Handlers ---
   const handleNext = () => {
@@ -91,7 +115,7 @@ const OwnerBookingPage = () => {
 
   const handleBack = () => {
     if (step > 1) setStep(step - 1);
-    else navigate('/owner/appointments');
+    else navigate('/owner/my-appointments');
   };
 
   const handleBooking = async () => {
@@ -123,7 +147,7 @@ const OwnerBookingPage = () => {
 
       if (res.ok) {
         alert("Το ραντεβού κλείστηκε επιτυχώς!");
-        navigate('/owner/appointments');
+        navigate('/owner/my-appointments');
       } else {
         alert("Σφάλμα κατά την αποθήκευση.");
       }
@@ -164,7 +188,12 @@ const OwnerBookingPage = () => {
                     onClick={() => setSelectedVet(vet)}
                 >
                     <div style={styles.vetAvatar}>
-                        <img src={vet.avatar || "https://via.placeholder.com/60"} alt="vet" style={{width:'100%', height:'100%', objectFit:'cover'}}/>
+                        <img 
+                            src={vet.avatar || "/assets/default-user.png"} 
+                            alt="vet" 
+                            style={{width:'100%', height:'100%', objectFit:'cover'}}
+                            onError={(e)=>{e.target.onerror=null; e.target.src="/assets/default-user.png"}}
+                        />
                     </div>
                     <div style={{flex: 1}}>
                         <div style={{fontWeight:'bold', color:'#333'}}>Δρ. {vet.name} {vet.surname}</div>
@@ -180,6 +209,10 @@ const OwnerBookingPage = () => {
                     <button onClick={() => navigate('/owner/my-appointments/find-vet')} style={styles.nextBtn}>
                         Αναζήτηση Κτηνιάτρου
                     </button>
+                    {/* Fallback για εμφάνιση όλων αν το ιστορικό είναι άδειο */}
+                    <button onClick={() => setShowAllVets(true)} style={{...styles.nextBtn, backgroundColor:'#888', marginLeft:'10px'}}>
+                        Προβολή Όλων
+                    </button>
                 </div>
             )}
           </div>
@@ -192,7 +225,6 @@ const OwnerBookingPage = () => {
     <div style={styles.stepContainer}>
       <h3 style={styles.stepTitle}>Επιλογή Κατοικιδίου</h3>
       
-      {/* Αν έχουμε επιλέξει γιατρό, δείχνουμε ποιον επιλέξαμε (breadcrumbs style info) */}
       {selectedVet && (
           <div style={{marginBottom:'20px', padding:'10px', backgroundColor:'#e0f2fe', borderRadius:'8px', color:'#0369a1', display:'flex', alignItems:'center', gap:'10px'}}>
               <CheckCircle size={18} />
@@ -232,7 +264,6 @@ const OwnerBookingPage = () => {
     </div>
   );
 
-  // Βήμα 3 & 4 (ίδια με πριν)
   const renderStep3 = () => (
     <div style={styles.stepContainer}>
       <h3 style={styles.stepTitle}>Στοιχεία Ραντεβού</h3>
@@ -303,7 +334,7 @@ const OwnerBookingPage = () => {
                             color: step >= s.num ? 'white' : '#999'
                         }}>
                             {s.num === 1 && <User size={20}/>}
-                            {s.num === 2 && <span style={{fontSize:'20px'}}>🐕</span>}
+                            {s.num === 2 && <PawPrint size={20}/>}
                             {s.num === 3 && <Calendar size={20}/>}
                             {s.num === 4 && <CheckCircle size={20}/>}
                         </div>
@@ -317,10 +348,19 @@ const OwnerBookingPage = () => {
             </div>
 
             <div style={styles.contentArea}>
-                {step === 1 && renderStep1()}
-                {step === 2 && renderStep2()}
-                {step === 3 && renderStep3()}
-                {step === 4 && renderStep4()}
+                {/* 2. Εμφάνιση Loading ή Περιεχομένου */}
+                {isLoading ? (
+                    <div style={{textAlign:'center', padding:'50px', color:'#666', fontSize:'1.2rem'}}>
+                        Φόρτωση δεδομένων...
+                    </div>
+                ) : (
+                    <>
+                        {step === 1 && renderStep1()}
+                        {step === 2 && renderStep2()}
+                        {step === 3 && renderStep3()}
+                        {step === 4 && renderStep4()}
+                    </>
+                )}
             </div>
 
             <div style={styles.footerButtons}>
