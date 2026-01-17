@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-// ΠΡΟΣΘΕΣΑ ΤΟ 'Check' ΣΤΑ IMPORTS
-import { Search, MapPin, Phone, Plus, AlertTriangle, CheckCircle, Check, ArrowLeft, Upload, Calendar, User, Map as MapIcon, FileText } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Search, MapPin, Phone, Plus, AlertTriangle, CheckCircle, Check, ArrowLeft, Upload, Calendar, User, Map as MapIcon, FileText, HelpCircle } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -43,7 +42,6 @@ const LocationPicker = ({ onLocationSelect, initialPos }) => {
 
 const MissingPetsPage = () => {
   const location = useLocation();
-  // ΑΦΑΙΡΕΣΑ ΤΟ navigate ΓΙΑ ΝΑ ΜΗ ΒΓΑΖΕΙ WARNING
   const { user } = useAuth(); 
 
   // --- STATE ---
@@ -236,51 +234,168 @@ const MissingPetsPage = () => {
 
       <main className="main-content missing-pets-content">
         
-        {/* === 1. REPORT WIZARD (ΓΕΝΙΚΟΣ) === */}
+        {/* === 1. REPORT WIZARD (ΝΕΑ ΑΓΓΕΛΙΑ - ΒΕΛΤΙΩΜΕΝΟ) === */}
         {isReporting && (
              <div className="wizard-container" style={{maxWidth:'800px', margin:'0 auto', background:'white', padding:'40px', borderRadius:'15px'}}>
+             
+             {/* Progress Bar με Εικονίδια και Κείμενο */}
              <div className="wizard-progress" style={{display:'flex', justifyContent:'space-between', marginBottom:'30px', position:'relative'}}>
-                 {[1, 2, 3, 4].map(num => ( <div key={num} style={{zIndex:2, display:'flex', flexDirection:'column', alignItems:'center'}}><div style={{width:'35px', height:'35px', borderRadius:'50%', background: step>=num?'#2196F3':'#e0e0e0', color:step>=num?'white':'#777', display:'flex', alignItems:'center', justifyContent:'center', fontWeight:'bold'}}>{num}</div></div> ))}
+                 {[
+                     {num:1, icon:<HelpCircle size={18}/>, label:'Επιλογή'}, 
+                     {num:2, icon:<FileText size={18}/>, label:'Πληροφορίες'}, 
+                     {num:3, icon:<MapIcon size={18}/>, label:'Τοποθεσία'}, 
+                     {num:4, icon:<Check size={18}/>, label:'Υποβολή'}
+                 ].map(s => ( 
+                     <div key={s.num} style={{zIndex:2, display:'flex', flexDirection:'column', alignItems:'center'}}>
+                         <div style={{width:'35px', height:'35px', borderRadius:'50%', background: step>=s.num?'#2196F3':'#e0e0e0', color:step>=s.num?'white':'#777', display:'flex', alignItems:'center', justifyContent:'center', fontWeight:'bold'}}>{s.icon}</div>
+                         <span style={{fontSize:'0.75rem', marginTop:'5px', color:step>=s.num?'#2196F3':'#999', textAlign:'center', maxWidth:'80px', lineHeight:'1.2'}}>{s.label}</span>
+                     </div> 
+                 ))}
                  <div style={{position:'absolute', top:'17px', left:0, right:0, height:'2px', background:'#e0e0e0', zIndex:1}}><div style={{width:`${((step-1)/3)*100}%`, height:'100%', background:'#2196F3', transition:'all 0.3s'}}></div></div>
              </div>
-             <h2 style={{textAlign:'center', marginBottom:'20px'}}>Βήμα {step} από 4</h2>
+
+             {/* Τίτλος Βήματος */}
+             <h2 style={{textAlign:'center', marginBottom:'20px', color:'#1976D2'}}>
+                {step === 1 && "Βήμα 1: Τι συνέβη;"}
+                {step === 2 && "Βήμα 2: Στοιχεία Ζώου"}
+                {step === 3 && "Βήμα 3: Τοποθεσία & Επικοινωνία"}
+                {step === 4 && "Βήμα 4: Έλεγχος & Καταχώρηση"}
+             </h2>
              
-             {/* ΧΡΩΜΑΤΑ: Χάθηκαν (Κόκκινο), Βρέθηκαν (Πορτοκαλί) */}
-             {step === 1 && (<div style={{display:'flex', gap:'20px'}}><div onClick={()=>setFormData({...formData, status:'missing'})} style={{flex:1, padding:'40px', background:formData.status==='missing'?'#ffebee':'#fff', border:formData.status==='missing'?'2px solid #d32f2f':'2px solid #ddd', borderRadius:'10px', textAlign:'center', cursor:'pointer'}}><AlertTriangle size={40} color="#d32f2f"/><h3 style={{color:'#d32f2f'}}>Έχασα Ζώο</h3></div><div onClick={()=>setFormData({...formData, status:'found'})} style={{flex:1, padding:'40px', background:formData.status==='found'?'#FFF3E0':'#fff', border:formData.status==='found'?'2px solid #FF9800':'2px solid #ddd', borderRadius:'10px', textAlign:'center', cursor:'pointer'}}><CheckCircle size={40} color="#FF9800"/><h3 style={{color:'#FF9800'}}>Βρήκα Ζώο</h3></div></div>)}
+             {/* Περιεχόμενο Βημάτων */}
+             {step === 1 && (
+                <div style={{animation:'fadeIn 0.5s'}}>
+                    <p style={{textAlign:'center', color:'#666', marginBottom:'20px'}}>Επιλέξτε την κατηγορία της αναφοράς σας.</p>
+                    <div style={{display:'flex', gap:'20px'}}>
+                        <div onClick={()=>setFormData({...formData, status:'missing'})} style={{flex:1, padding:'40px', background:formData.status==='missing'?'#ffebee':'#fff', border:formData.status==='missing'?'2px solid #d32f2f':'2px solid #ddd', borderRadius:'10px', textAlign:'center', cursor:'pointer', transition:'all 0.2s', transform: formData.status==='missing'?'scale(1.02)':'scale(1)'}}>
+                            <AlertTriangle size={48} color="#d32f2f" style={{marginBottom:'10px'}}/>
+                            <h3 style={{color:'#d32f2f'}}>Έχασα Ζώο</h3>
+                            <p style={{fontSize:'0.9rem', color:'#666'}}>Δηλώστε την απώλεια του κατοικιδίου σας.</p>
+                        </div>
+                        <div onClick={()=>setFormData({...formData, status:'found'})} style={{flex:1, padding:'40px', background:formData.status==='found'?'#FFF3E0':'#fff', border:formData.status==='found'?'2px solid #FF9800':'2px solid #ddd', borderRadius:'10px', textAlign:'center', cursor:'pointer', transition:'all 0.2s', transform: formData.status==='found'?'scale(1.02)':'scale(1)'}}>
+                            <CheckCircle size={48} color="#FF9800" style={{marginBottom:'10px'}}/>
+                            <h3 style={{color:'#FF9800'}}>Βρήκα Ζώο</h3>
+                            <p style={{fontSize:'0.9rem', color:'#666'}}>Δηλώστε ένα αδέσποτο που εντοπίσατε.</p>
+                        </div>
+                    </div>
+                </div>
+             )}
              
-             {step === 2 && (<div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'20px'}}><div style={{gridColumn:'1/-1'}}><label style={{fontWeight:'bold'}}>Όνομα</label><input className="green-border-input" style={{width:'100%'}} value={formData.name} onChange={e=>setFormData({...formData, name:e.target.value})}/></div><div><label style={{fontWeight:'bold'}}>Είδος</label><select className="green-border-input" style={{width:'100%'}} value={formData.species} onChange={e=>setFormData({...formData, species:e.target.value})}><option value="dog">Σκύλος</option><option value="cat">Γάτα</option><option value="other">Άλλο</option></select></div><div><label style={{fontWeight:'bold'}}>Ράτσα</label><input className="green-border-input" style={{width:'100%'}} value={formData.breed} onChange={e=>setFormData({...formData, breed:e.target.value})}/></div><div><label style={{fontWeight:'bold'}}>Ηλικία</label><input className="green-border-input" style={{width:'100%'}} placeholder="π.χ. 2 ετών" value={formData.age} onChange={e=>setFormData({...formData, age:e.target.value})}/></div><div><label style={{fontWeight:'bold'}}>Φύλο</label><select className="green-border-input" style={{width:'100%'}} value={formData.gender} onChange={e=>setFormData({...formData, gender:e.target.value})}><option value="">Επιλογή</option><option>Αρσενικό</option><option>Θηλυκό</option></select></div><div><label style={{fontWeight:'bold'}}>Χρώμα</label><input className="green-border-input" style={{width:'100%'}} placeholder="π.χ. Μαύρο" value={formData.color} onChange={e=>setFormData({...formData, color:e.target.value})}/></div><div><label style={{fontWeight:'bold'}}>Μέγεθος</label><select className="green-border-input" style={{width:'100%'}} value={formData.size} onChange={e=>setFormData({...formData, size:e.target.value})}><option value="">Επιλογή</option><option>Μικρό (&lt;10kg)</option><option>Μεσαίο (10-25kg)</option><option>Μεγάλο (&gt;25kg)</option></select></div><div><label style={{fontWeight:'bold'}}>Τρίχωμα</label><input className="green-border-input" style={{width:'100%'}} placeholder="π.χ. Κοντό" value={formData.hair} onChange={e=>setFormData({...formData, hair:e.target.value})}/></div><div><label style={{fontWeight:'bold'}}>Ημερομηνία</label><input className="green-border-input" style={{width:'100%'}} type="date" value={formData.date} onChange={e=>setFormData({...formData, date:e.target.value})}/></div><div style={{gridColumn:'1/-1', border:'2px dashed #ccc', padding:'20px', textAlign:'center', borderRadius:'8px'}}><label style={{cursor:'pointer', display:'block'}}><Upload size={30} style={{marginBottom:'10px'}}/><div>Ανεβάστε Φωτογραφία</div><input type="file" onChange={handleImageUpload} style={{display:'none'}}/></label>{formData.image && <p style={{color:'green', marginTop:'5px'}}>Η εικόνα φορτώθηκε!</p>}</div></div>)}
-             {step === 3 && (<div><div style={{height:'300px', marginBottom:'20px', border:'1px solid #ddd', borderRadius:'8px', overflow:'hidden'}}><MapContainer center={[37.98, 23.72]} zoom={10} style={{height:'100%'}}><TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/><LocationPicker onLocationSelect={(lat, lng, loc) => setFormData({...formData, lat, lng, location: loc})} initialPos={{lat: formData.lat, lng: formData.lng}} /></MapContainer></div><input className="green-border-input" style={{width:'100%'}} placeholder="Διεύθυνση (επιλέξτε στο χάρτη)" value={formData.location} onChange={e=>setFormData({...formData, location:e.target.value})}/><div style={{display:'flex', gap:'20px', marginTop:'15px'}}><input className="green-border-input" style={{flex:1}} placeholder="Microchip" value={formData.microchip} onChange={e=>setFormData({...formData, microchip:e.target.value})}/></div></div>)}
-             {step === 4 && (<div style={{background:'#f9f9f9', padding:'20px', borderRadius:'8px'}}><h3>Επιβεβαίωση Στοιχείων</h3><p><strong>Όνομα:</strong> {formData.name}</p><p><strong>Κατάσταση:</strong> {formData.status==='missing'?'Χάθηκε':'Βρέθηκε'}</p><p><strong>Περιοχή:</strong> {formData.location}</p>{formData.image && <img src={formData.image} alt="preview" style={{width:'150px', borderRadius:'8px', marginTop:'10px'}}/>}</div>)}
-             <div style={{display:'flex', justifyContent:'space-between', marginTop:'30px'}}>{step > 1 && <button onClick={()=>setStep(step-1)} style={{padding:'10px 20px', borderRadius:'5px', border:'none', cursor:'pointer'}}>Πίσω</button>}{step === 1 && <button onClick={()=>setIsReporting(false)} style={{padding:'10px 20px', borderRadius:'5px', border:'none', cursor:'pointer'}}>Ακύρωση</button>}{step < 4 ? <button onClick={()=>setStep(step+1)} disabled={step===1 && !formData.status} style={{padding:'10px 20px', borderRadius:'5px', border:'none', background: step===1 && !formData.status ? '#ccc':'#2196F3', color:'white', cursor:'pointer'}}>Επόμενο</button> : <button onClick={handleSubmit} style={{padding:'10px 20px', borderRadius:'5px', border:'none', background:'#4CAF50', color:'white', cursor:'pointer'}}>Ολοκλήρωση</button>}</div>
+             {step === 2 && (
+                <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'20px', animation:'fadeIn 0.5s'}}>
+                    <div style={{gridColumn:'1/-1'}}><label style={{fontWeight:'bold'}}>Όνομα (αν γνωρίζετε)</label><input className="green-border-input" style={{width:'100%'}} value={formData.name} onChange={e=>setFormData({...formData, name:e.target.value})}/></div>
+                    <div><label style={{fontWeight:'bold'}}>Είδος *</label><select className="green-border-input" style={{width:'100%'}} value={formData.species} onChange={e=>setFormData({...formData, species:e.target.value})}><option value="dog">Σκύλος</option><option value="cat">Γάτα</option><option value="other">Άλλο</option></select></div>
+                    <div><label style={{fontWeight:'bold'}}>Ράτσα</label><input className="green-border-input" style={{width:'100%'}} value={formData.breed} onChange={e=>setFormData({...formData, breed:e.target.value})}/></div>
+                    <div><label style={{fontWeight:'bold'}}>Ηλικία</label><input className="green-border-input" style={{width:'100%'}} placeholder="π.χ. 2 ετών" value={formData.age} onChange={e=>setFormData({...formData, age:e.target.value})}/></div>
+                    <div><label style={{fontWeight:'bold'}}>Φύλο</label><select className="green-border-input" style={{width:'100%'}} value={formData.gender} onChange={e=>setFormData({...formData, gender:e.target.value})}><option value="">Επιλογή</option><option>Αρσενικό</option><option>Θηλυκό</option></select></div>
+                    <div><label style={{fontWeight:'bold'}}>Χρώμα</label><input className="green-border-input" style={{width:'100%'}} placeholder="π.χ. Μαύρο" value={formData.color} onChange={e=>setFormData({...formData, color:e.target.value})}/></div>
+                    <div><label style={{fontWeight:'bold'}}>Μέγεθος</label><select className="green-border-input" style={{width:'100%'}} value={formData.size} onChange={e=>setFormData({...formData, size:e.target.value})}><option value="">Επιλογή</option><option>Μικρό (&lt;10kg)</option><option>Μεσαίο (10-25kg)</option><option>Μεγάλο (&gt;25kg)</option></select></div>
+                    <div><label style={{fontWeight:'bold'}}>Τρίχωμα</label><input className="green-border-input" style={{width:'100%'}} placeholder="π.χ. Κοντό" value={formData.hair} onChange={e=>setFormData({...formData, hair:e.target.value})}/></div>
+                    <div><label style={{fontWeight:'bold'}}>Ημερομηνία</label><input className="green-border-input" style={{width:'100%'}} type="date" value={formData.date} onChange={e=>setFormData({...formData, date:e.target.value})}/></div>
+                    <div style={{gridColumn:'1/-1', border:'2px dashed #ccc', padding:'20px', textAlign:'center', borderRadius:'8px', background:'#fafafa'}}>
+                        <label style={{cursor:'pointer', display:'block'}}>
+                            <Upload size={30} style={{marginBottom:'10px', color:'#2196F3'}}/>
+                            <div style={{fontWeight:'bold', color:'#555'}}>Ανεβάστε Φωτογραφία</div>
+                            <input type="file" onChange={handleImageUpload} style={{display:'none'}}/>
+                        </label>
+                        {formData.image && <p style={{color:'green', marginTop:'5px', fontWeight:'bold'}}><CheckCircle size={16} style={{verticalAlign:'middle'}}/> Η εικόνα φορτώθηκε!</p>}
+                    </div>
+                </div>
+             )}
+
+             {step === 3 && (
+                <div style={{animation:'fadeIn 0.5s'}}>
+                    <div style={{marginBottom:'15px', color:'#666'}}>Κάντε κλικ στο χάρτη για να ορίσετε το σημείο:</div>
+                    <div style={{height:'300px', marginBottom:'20px', border:'1px solid #ddd', borderRadius:'8px', overflow:'hidden'}}>
+                        <MapContainer center={[37.98, 23.72]} zoom={10} style={{height:'100%'}}>
+                            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
+                            <LocationPicker onLocationSelect={(lat, lng, loc) => setFormData({...formData, lat, lng, location: loc})} initialPos={{lat: formData.lat, lng: formData.lng}} />
+                        </MapContainer>
+                    </div>
+                    <label style={{fontWeight:'bold'}}>Διεύθυνση / Περιοχή</label>
+                    <input className="green-border-input" style={{width:'100%'}} placeholder="Διεύθυνση (επιλέξτε στο χάρτη)" value={formData.location} onChange={e=>setFormData({...formData, location:e.target.value})}/>
+                    <div style={{display:'flex', gap:'20px', marginTop:'15px'}}>
+                        <div style={{flex:1}}>
+                            <label style={{fontWeight:'bold'}}>Microchip (Αν υπάρχει)</label>
+                            <input className="green-border-input" style={{width:'100%'}} placeholder="Αριθμός Microchip" value={formData.microchip} onChange={e=>setFormData({...formData, microchip:e.target.value})}/>
+                        </div>
+                        <div style={{flex:1}}>
+                            <label style={{fontWeight:'bold'}}>Τηλέφωνο Επικοινωνίας</label>
+                            <input className="green-border-input" style={{width:'100%'}} placeholder="Το τηλέφωνό σας" value={formData.ownerPhone} onChange={e=>setFormData({...formData, ownerPhone:e.target.value})}/>
+                        </div>
+                    </div>
+                </div>
+             )}
+
+             {step === 4 && (
+                <div style={{background:'#f5f9ff', padding:'25px', borderRadius:'10px', animation:'fadeIn 0.5s', border:'1px solid #e3f2fd'}}>
+                    <h3 style={{marginTop:0, color:'#1976D2', borderBottom:'1px solid #bbdefb', paddingBottom:'10px'}}>Επιβεβαίωση Στοιχείων</h3>
+                    <div style={{display:'grid', gridTemplateColumns:'1fr 2fr', gap:'15px', marginTop:'15px'}}>
+                        <div style={{fontWeight:'bold', color:'#555'}}>Τύπος Αναφοράς:</div>
+                        <div style={{fontWeight:'bold', color: formData.status==='missing'?'#d32f2f':'#FF9800'}}>{formData.status==='missing'?'ΑΠΩΛΕΙΑ':'ΕΥΡΕΣΗ'}</div>
+                        
+                        <div style={{fontWeight:'bold', color:'#555'}}>Όνομα:</div>
+                        <div>{formData.name || "-"}</div>
+                        
+                        <div style={{fontWeight:'bold', color:'#555'}}>Περιοχή:</div>
+                        <div>{formData.location}</div>
+                        
+                        <div style={{fontWeight:'bold', color:'#555'}}>Τηλέφωνο:</div>
+                        <div>{formData.ownerPhone || "-"}</div>
+                    </div>
+                    {formData.image && (
+                        <div style={{marginTop:'20px', textAlign:'center'}}>
+                            <img src={formData.image} alt="preview" style={{maxWidth:'200px', borderRadius:'8px', boxShadow:'0 2px 5px rgba(0,0,0,0.1)'}}/>
+                        </div>
+                    )}
+                </div>
+             )}
+
+             {/* Κουμπιά Πλοήγησης */}
+             <div style={{display:'flex', justifyContent:'space-between', marginTop:'30px'}}>
+                 {step > 1 && <button onClick={()=>setStep(step-1)} style={{padding:'10px 20px', borderRadius:'5px', border:'none', cursor:'pointer', background:'#f5f5f5', color:'#333'}}>Πίσω</button>}
+                 {step === 1 && <button onClick={()=>setIsReporting(false)} style={{padding:'10px 20px', borderRadius:'5px', border:'none', cursor:'pointer', background:'#ffebee', color:'#d32f2f'}}>Ακύρωση</button>}
+                 
+                 {step < 4 ? 
+                    <button onClick={()=>setStep(step+1)} disabled={step===1 && !formData.status} style={{padding:'10px 20px', borderRadius:'5px', border:'none', background: step===1 && !formData.status ? '#ccc':'#2196F3', color:'white', cursor:'pointer'}}>Επόμενο</button> 
+                    : 
+                    <button onClick={handleSubmit} style={{padding:'10px 20px', borderRadius:'5px', border:'none', background:'#4CAF50', color:'white', cursor:'pointer', fontWeight:'bold', boxShadow:'0 2px 5px rgba(0,0,0,0.2)'}}>Ολοκλήρωση Καταχώρησης</button>
+                 }
+             </div>
              </div>
         )}
 
-        {/* === 2. FOUND WIZARD (ΠΟΡΤΟΚΑΛΙ ΘΕΜΑ) === */}
+        {/* === 2. FOUND WIZARD (ΕΙΔΙΚΟ ΓΙΑ ΔΗΛΩΣΗ ΕΥΡΕΣΗΣ) === */}
         {selectedPet && isFoundWizardOpen && (
             <div className="wizard-container" style={{maxWidth:'800px', margin:'0 auto', background:'white', padding:'40px', borderRadius:'15px'}}>
                 
-                {/* Progress Bar (ORANGE) */}
+                {/* Progress Bar (ORANGE) με ΣΩΣΤΕΣ ΟΝΟΜΑΣΙΕΣ */}
                 <div className="wizard-progress" style={{display:'flex', justifyContent:'space-between', marginBottom:'30px', position:'relative'}}>
                     {[
-                        {num:1, icon:<User size={18}/>, label:'Προσωπικά'}, 
-                        {num:2, icon:<FileText size={18}/>, label:'Στοιχεία Ζώου'}, 
-                        {num:3, icon:<MapIcon size={18}/>, label:'Τοποθεσία'}, 
-                        {num:4, icon:<Check size={18}/>, label:'Υποβολή'}
+                        {num:1, icon:<User size={18}/>, label:'Προσωπικά'}, // Τίτλος 1
+                        {num:2, icon:<FileText size={18}/>, label:'Στοιχεία Ζώου'}, // Τίτλος 2
+                        {num:3, icon:<MapIcon size={18}/>, label:'Χάρτης'}, // Τίτλος 3
+                        {num:4, icon:<Check size={18}/>, label:'Επισκόπηση'} // Τίτλος 4
                     ].map(s => ( 
                         <div key={s.num} style={{zIndex:2, display:'flex', flexDirection:'column', alignItems:'center'}}>
                             <div style={{width:'35px', height:'35px', borderRadius:'50%', background: foundStep>=s.num?'#FF9800':'#e0e0e0', color:foundStep>=s.num?'white':'#777', display:'flex', alignItems:'center', justifyContent:'center', fontWeight:'bold'}}>{s.icon}</div>
-                            <span style={{fontSize:'0.75rem', marginTop:'5px', color:foundStep>=s.num?'#FF9800':'#999'}}>{s.label}</span>
+                            <span style={{fontSize:'0.75rem', marginTop:'5px', color:foundStep>=s.num?'#FF9800':'#999', textAlign:'center', maxWidth:'80px', lineHeight:'1.2'}}>{s.label}</span>
                         </div> 
                     ))}
                     <div style={{position:'absolute', top:'17px', left:0, right:0, height:'2px', background:'#e0e0e0', zIndex:1}}><div style={{width:`${((foundStep-1)/3)*100}%`, height:'100%', background:'#FF9800', transition:'all 0.3s'}}></div></div>
                 </div>
 
-                <h2 style={{textAlign:'center', marginBottom:'20px', color:'#F57C00'}}>Αναφορά Εύρεσης</h2>
+                <h2 style={{textAlign:'center', marginBottom:'20px', color:'#F57C00'}}>
+                    {foundStep === 1 && "Βήμα 1: Προσωπικά Πληροφορίες"}
+                    {foundStep === 2 && "Βήμα 2: Πληροφορίες Ζώου"}
+                    {foundStep === 3 && "Βήμα 3: Χάρτης & Τοποθεσία"}
+                    {foundStep === 4 && "Βήμα 4: Επισκόπηση & Υποβολή"}
+                </h2>
 
-                {/* Step 1 */}
+                {/* Step 1: Προσωπικά Στοιχεία */}
                 {foundStep === 1 && (
                     <div style={{animation:'fadeIn 0.5s'}}>
-                        <h3 style={{borderBottom:'2px solid #FFF3E0', paddingBottom:'10px'}}>1. Στοιχεία Ευρέτη</h3>
+                        <h3 style={{borderBottom:'2px solid #FFF3E0', paddingBottom:'10px'}}>Στοιχεία Ευρέτη</h3>
                         <p style={{fontSize:'0.9rem', color:'#666', marginBottom:'20px'}}>Τα στοιχεία σας συμπληρώνονται αυτόματα αν είστε συνδεδεμένος. Παρακαλώ συμπληρώστε τα κενά πεδία.</p>
                         <div style={{display:'grid', gap:'15px', gridTemplateColumns: '1fr 1fr'}}>
                             <div><label style={{fontWeight:'bold'}}>Όνομα *</label><input className="green-border-input" style={{width:'100%'}} value={foundReportData.reporterFirstName} onChange={e=>setFoundReportData({...foundReportData, reporterFirstName:e.target.value})}/></div>
@@ -292,10 +407,11 @@ const MissingPetsPage = () => {
                     </div>
                 )}
 
-                {/* Step 2 */}
+                {/* Step 2: Πληροφορίες Ζώου */}
                 {foundStep === 2 && (
                     <div style={{animation:'fadeIn 0.5s'}}>
-                        <h3 style={{borderBottom:'2px solid #FFF3E0', paddingBottom:'10px'}}>2. Επιβεβαίωση Ζώου</h3>
+                        <h3 style={{borderBottom:'2px solid #FFF3E0', paddingBottom:'10px'}}>Επιβεβαίωση Ζώου</h3>
+                        <p style={{fontSize:'0.9rem', color:'#666', marginBottom:'15px'}}>Βεβαιωθείτε ότι τα στοιχεία του ζώου που βρήκατε ταιριάζουν με την παρακάτω περιγραφή:</p>
                         <div style={{background:'#f9f9f9', padding:'20px', borderRadius:'10px', display:'flex', gap:'20px', flexWrap:'wrap', boxShadow:'0 2px 5px rgba(0,0,0,0.05)'}}>
                             <img src={selectedPet.image || 'placeholder.jpg'} alt={selectedPet.name} style={{width:'150px', height:'150px', objectFit:'cover', borderRadius:'10px'}} onError={e=>e.target.style.display='none'}/>
                             <div style={{flex:1, minWidth:'200px', display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(140px, 1fr))', gap:'10px', fontSize:'0.95rem'}}>
@@ -318,10 +434,10 @@ const MissingPetsPage = () => {
                     </div>
                 )}
 
-                {/* Step 3 */}
+                {/* Step 3: Χάρτης */}
                 {foundStep === 3 && (
                     <div style={{animation:'fadeIn 0.5s'}}>
-                        <h3 style={{borderBottom:'2px solid #FFF3E0', paddingBottom:'10px'}}>3. Τοποθεσία Εύρεσης</h3>
+                        <h3 style={{borderBottom:'2px solid #FFF3E0', paddingBottom:'10px'}}>Τοποθεσία Εύρεσης</h3>
                         <p style={{fontSize:'0.9rem', color:'#666', marginBottom:'10px'}}>Κάντε κλικ στο χάρτη στο σημείο που βρέθηκε το ζώο.</p>
                         <div style={{height:'300px', marginBottom:'20px', border:'1px solid #ddd', borderRadius:'8px', overflow:'hidden'}}>
                             <MapContainer center={[selectedPet.lat || 37.98, selectedPet.lng || 23.72]} zoom={12} style={{height:'100%'}}>
@@ -336,10 +452,10 @@ const MissingPetsPage = () => {
                     </div>
                 )}
 
-                {/* Step 4 */}
+                {/* Step 4: Επισκόπηση */}
                 {foundStep === 4 && (
                     <div style={{animation:'fadeIn 0.5s'}}>
-                        <h3 style={{borderBottom:'2px solid #FFF3E0', paddingBottom:'10px'}}>4. Επισκόπηση & Υποβολή</h3>
+                        <h3 style={{borderBottom:'2px solid #FFF3E0', paddingBottom:'10px'}}>Επισκόπηση & Υποβολή</h3>
                         <div style={{background:'#FFF3E0', padding:'20px', borderRadius:'10px', marginTop:'20px'}}>
                             <p><strong>Δηλώνετε ότι βρέθηκε το ζώο:</strong> {selectedPet.name}</p>
                             <p><strong>Από τον/την:</strong> {foundReportData.reporterFirstName} {foundReportData.reporterLastName}</p>
@@ -383,16 +499,16 @@ const MissingPetsPage = () => {
             <>
                 {!selectedPet && (
                     <>
+                        {/* Action Bar */}
                         <div className="action-bar-container" style={{display:'flex', justifyContent:'space-between', padding:'15px', background:'white', borderRadius:'12px', marginBottom:'20px'}}>
                             <div style={{display:'flex', gap:'10px'}}>
                                 <button onClick={() => { setViewMode('missing'); setCurrentPage(1); }} style={{padding:'10px 20px', borderRadius:'30px', border:'none', background: viewMode==='missing'?'#d32f2f':'#eee', color: viewMode==='missing'?'white':'#555', cursor:'pointer', fontWeight:'bold', display:'flex', gap:'5px', alignItems:'center'}}><AlertTriangle size={18}/> Χάθηκαν</button>
-                                
-                                {/* ΠΟΡΤΟΚΑΛΙ ΚΟΥΜΠΙ FOUND */}
                                 <button onClick={() => { setViewMode('found'); setCurrentPage(1); }} style={{padding:'10px 20px', borderRadius:'30px', border:'none', background: viewMode==='found'?'#FF9800':'#eee', color: viewMode==='found'?'white':'#555', cursor:'pointer', fontWeight:'bold', display:'flex', gap:'5px', alignItems:'center'}}><CheckCircle size={18}/> Ευρέθηκαν (Αναζητούν Ιδιοκτήτη)</button>
                             </div>
                             <button onClick={() => setIsReporting(true)} style={{padding:'10px 20px', background:'#2196F3', color:'white', border:'none', borderRadius:'8px', cursor:'pointer', display:'flex', alignItems:'center', gap:'5px', fontWeight:'bold'}}><Plus size={18}/> Νέα Αναφορά</button>
                         </div>
 
+                        {/* Search & Grid */}
                         <div className="search-section-wrapper">
                             <div className="search-box microchip-box">
                                 <h3>Αναζήτηση Microchip</h3>
@@ -406,13 +522,7 @@ const MissingPetsPage = () => {
                                     <input className="green-border-input" placeholder="Όνομα" onChange={e=>setFilters({...filters, name: e.target.value})} />
                                     <input className="green-border-input" placeholder="Περιοχή" onChange={e=>setFilters({...filters, location: e.target.value})} />
                                     <select className="green-border-input" onChange={e=>setFilters({...filters, species: e.target.value})}><option value="">Όλα τα είδη</option><option value="dog">Σκύλος</option><option value="cat">Γάτα</option><option value="other">Άλλο</option></select>
-                                    
-                                    <select className="green-border-input" onChange={e=>setFilters({...filters, gender: e.target.value})}>
-                                        <option value="">Φύλο</option>
-                                        <option value="Αρσενικό">Αρσενικό</option>
-                                        <option value="Θηλυκό">Θηλυκό</option>
-                                    </select>
-                                    
+                                    <select className="green-border-input" onChange={e=>setFilters({...filters, gender: e.target.value})}><option value="">Φύλο</option><option value="Αρσενικό">Αρσενικό</option><option value="Θηλυκό">Θηλυκό</option></select>
                                     <input className="green-border-input" placeholder="Ηλικία (π.χ. 2)" onChange={e=>setFilters({...filters, age: e.target.value})} />
                                 </div>
                                 <button className="search-btn blue-btn" style={{marginTop:'15px', width:'100%', justifyContent:'center', fontSize:'1rem', padding:'10px'}} onClick={handleFilterSearch}><Search size={18} style={{marginRight:'8px'}}/> Αναζήτηση</button>
@@ -426,8 +536,6 @@ const MissingPetsPage = () => {
                                         <div key={pet.id} className="pet-card-item" onClick={() => setSelectedPet(pet)} style={{cursor:'pointer', borderTop: pet.status==='found'?'4px solid #FF9800':'4px solid #d32f2f'}}>
                                             <div className="pet-img-wrapper" style={{position:'relative'}}>
                                                 {pet.image ? <img src={pet.image} alt={pet.name} onError={e=>e.target.style.display='none'}/> : <div className={`placeholder-img ${pet.species}`}><div className="silhouette"></div></div>}
-                                                
-                                                {/* ΠΟΡΤΟΚΑΛΙ ΤΑΜΠΕΛΑΚΙ */}
                                                 <div style={{position:'absolute', top:'10px', right:'10px', background: pet.status === 'found' ? '#FF9800' : '#d32f2f', color:'white', padding:'4px 8px', borderRadius:'4px', fontWeight:'bold', fontSize:'0.7rem'}}>
                                                     {pet.status === 'found' ? 'ΒΡΕΘΗΚΕ' : 'ΧΑΘΗΚΕ'}
                                                 </div>
@@ -464,6 +572,7 @@ const MissingPetsPage = () => {
                     </>
                 )}
 
+                {/* Detail View */}
                 {selectedPet && (
                      <div className="pet-detail-view" style={{maxWidth:'1000px', margin:'0 auto', padding:'20px'}}>
                      <button onClick={() => setSelectedPet(null)} style={{background:'none', border:'none', cursor:'pointer', display:'flex', alignItems:'center', gap:'5px', marginBottom:'20px', color:'#666', fontSize:'1rem'}}>
@@ -473,11 +582,7 @@ const MissingPetsPage = () => {
                      <div style={{display:'flex', gap:'30px', flexWrap:'wrap'}}>
                          <div style={{flex:'1', minWidth:'300px', background:'#fff', padding:'20px', borderRadius:'12px', boxShadow:'0 4px 15px rgba(0,0,0,0.1)'}}>
                              <div style={{position:'relative'}}>
-                                 <img src={selectedPet.image || 'placeholder.jpg'} alt={selectedPet.name} 
-                                     style={{width:'100%', height:'350px', objectFit:'cover', borderRadius:'8px', marginBottom:'15px'}} 
-                                     onError={e=>e.target.style.display='none'}
-                                 />
-                                  {/* ΠΟΡΤΟΚΑΛΙ ΤΑΜΠΕΛΑΚΙ */}
+                                 <img src={selectedPet.image || 'placeholder.jpg'} alt={selectedPet.name} style={{width:'100%', height:'350px', objectFit:'cover', borderRadius:'8px', marginBottom:'15px'}} onError={e=>e.target.style.display='none'}/>
                                   <div style={{position:'absolute', top:'10px', right:'10px', background: selectedPet.status === 'found' ? '#FF9800' : '#d32f2f', color:'white', padding:'5px 12px', borderRadius:'20px', fontWeight:'bold', boxShadow:'0 2px 5px rgba(0,0,0,0.2)'}}>
                                          {selectedPet.status === 'found' ? 'ΒΡΕΘΗΚΕ (ΑΝΑΖΗΤΕΙΤΑΙ ΙΔΙΟΚΤΗΤΗΣ)' : 'ΧΑΘΗΚΕ'}
                                      </div>
