@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronUp, ChevronDown, MapPin, Calendar } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import '../styles/HomePages.css'; 
+import '../styles/HomePages.css';
 
 // Import images
 import hero_image from '../assets/hero_image.png';
@@ -12,20 +12,34 @@ import ownerIcon from '../assets/owner.png';
 import missingIcon from '../assets/missing.png';
 
 const HomePage = () => {
+  const navigate = useNavigate();
+
   // State για τα πολλαπλά ανοιχτά FAQs
   const [openFaqs, setOpenFaqs] = useState([]);
 
+  // State για τα αγνοούμενα κατοικίδια από τη βάση
+  const [lostPets, setLostPets] = useState([]);
+
   const toggleFaq = (index) => {
     if (openFaqs.includes(index)) {
-      // Κλείσιμο
       setOpenFaqs(openFaqs.filter((i) => i !== index));
     } else {
-      // Άνοιγμα
       setOpenFaqs([...openFaqs, index]);
     }
   };
 
-  // --- DATA ARRAYS (Πρέπει να είναι έξω από την toggleFaq) ---
+  // --- FETCH REAL DATA ---
+  useEffect(() => {
+    fetch('http://localhost:5000/pets')
+      .then(res => res.json())
+      .then(data => {
+        // Φιλτράρουμε μόνο τα 'missing' και παίρνουμε τα 3 τελευταία (ή πρώτα)
+        // ΑΛΛΑΓΗ ΕΔΩ: .slice(0, 3)
+        const missing = data.filter(pet => pet.status === 'missing').slice(0, 3);
+        setLostPets(missing);
+      })
+      .catch(err => console.error("Error fetching pets:", err));
+  }, []);
 
   const featuresData = [
     {
@@ -58,36 +72,10 @@ const HomePage = () => {
     { question: "Ποια στοιχεία δηλώνω αν βρω κάποιο αγνοούμενο κατοικίδιο;", answer: "Θα χρειαστεί να δηλώσετε..." },
   ];
 
-  const lostPets = [
-    {
-      id: 1,
-      name: "Πριγκίπισσα",
-      location: "Κυψέλη",
-      date: "10/11/2025",
-      image: "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=300&q=80"
-    },
-    {
-      id: 2,
-      name: "Μπουλντόζας",
-      location: "Σκρα",
-      date: "9/11/2025",
-      image: "https://images.unsplash.com/photo-1611003228941-98852ba62227?auto=format&fit=crop&w=300&q=80"
-    },
-    {
-      id: 3,
-      name: "Βίκτωρ",
-      location: "Ηράκλειο",
-      date: "7/11/2025",
-      image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=300&q=80"
-    },
-    {
-      id: 4,
-      name: "Ζάζου",
-      location: "Αργυρούπολη",
-      date: "3/11/2025",
-      image: null
-    }
-  ];
+  // Handler για μετάβαση στη σελίδα Missing Pets
+  const handleReportClick = (pet) => {
+    navigate('/missing-pets');
+  };
 
   return (
     <div className="landing-container">
@@ -143,10 +131,7 @@ const HomePage = () => {
 
           <div className="faq-list">
             {faqs.map((faq, index) => {
-              // ΔΙΟΡΘΩΣΗ: Ανοίγουμε άγκιστρα {} για να γράψουμε κώδικα (const isOpen)
               const isOpen = openFaqs.includes(index);
-              
-              // Επιστρέφουμε το JSX με return (...)
               return (
                 <div key={index} className="faq-item">
                   <button onClick={() => toggleFaq(index)} className="faq-question">
@@ -173,7 +158,7 @@ const HomePage = () => {
           </div>
         </div>
 
-        {/* --- LOST PETS SECTION --- */}
+        {/* --- LOST PETS SECTION (REAL DATA - LIMIT 3) --- */}
         <div className="lost-pets-section">
           <div className="lost-pets-header">
             <div className="title-row">
@@ -184,39 +169,45 @@ const HomePage = () => {
           </div>
 
           <div className="pets-grid">
-            {lostPets.map((pet) => (
-              <div key={pet.id} className="pet-card">
-                <div className="pet-image-container">
-                  {pet.image ? (
-                    <img src={pet.image} alt={pet.name} className="pet-image" />
-                  ) : (
-                    <div className="pet-image-placeholder">
-                      <img src={missingIcon} alt="Missing" />
+            {lostPets.length > 0 ? (
+              lostPets.map((pet) => (
+                <div key={pet.id} className="pet-card">
+                  <div className="pet-image-container">
+                    {pet.image ? (
+                      <img src={pet.image} alt={pet.name} className="pet-image" onError={(e) => e.target.style.display = 'none'} />
+                    ) : (
+                      <div className="pet-image-placeholder">
+                        <img src={missingIcon} alt="Missing" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pet-info">
+                    <h3>{pet.name}</h3>
+
+                    <div className="info-row">
+                      <MapPin size={16} className="icon" />
+                      <span>{pet.location}</span>
                     </div>
-                  )}
-                </div>
 
-                <div className="pet-info">
-                  <h3>{pet.name}</h3>
+                    <div className="info-row">
+                      <Calendar size={16} className="icon" />
+                      <span>{pet.date}</span>
+                    </div>
 
-                  <div className="info-row">
-                    <MapPin size={16} className="icon" />
-                    <span>{pet.location}</span>
+                    <button className="report-btn" onClick={() => handleReportClick(pet)}>
+                      Αναφορά Εύρεσης
+                    </button>
                   </div>
-
-                  <div className="info-row">
-                    <Calendar size={16} className="icon" />
-                    <span>{pet.date}</span>
-                  </div>
-
-                  <button className="report-btn">Αναφορά Εύρεσης</button>
                 </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p style={{ textAlign: 'center', width: '100%', color: '#666' }}>Δεν υπάρχουν αγνοούμενα κατοικίδια αυτή τη στιγμή.</p>
+            )}
           </div>
 
           <div className="cta-container">
-            <button className="cta-btn">Περισσότερες Αγγελίες</button>
+            <button className="cta-btn" onClick={() => navigate('/missing-pets')}>Περισσότερες Αγγελίες</button>
           </div>
         </div>
       </main>
