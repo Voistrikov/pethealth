@@ -19,7 +19,7 @@ const OwnerPetsPage = () => {
   const [pets, setPets] = useState([]);
   const [selectedPet, setSelectedPet] = useState(null);
   const [loading, setLoading] = useState(true);
-  
+
   // State για το ποια καρτέλα θα ανοίξει (info, health, history)
   const [initialTab, setInitialTab] = useState('info');
 
@@ -37,16 +37,16 @@ const OwnerPetsPage = () => {
 
         // --- Deep Linking Logic ---
         if (location.state && location.state.targetPetId) {
-            const target = ownerPets.find(p => p.pet_id === location.state.targetPetId);
-            if (target) {
-                setSelectedPet(target);
-                if (location.state.targetTab) {
-                    setInitialTab(location.state.targetTab);
-                }
+          const target = ownerPets.find(p => p.pet_id === location.state.targetPetId);
+          if (target) {
+            setSelectedPet(target);
+            if (location.state.targetTab) {
+              setInitialTab(location.state.targetTab);
             }
-        } 
+          }
+        }
         else if (ownerPets.length === 1) {
-            setSelectedPet(ownerPets[0]);
+          setSelectedPet(ownerPets[0]);
         }
 
       } catch (err) {
@@ -80,7 +80,7 @@ const OwnerPetsPage = () => {
 
   const handleBackToList = () => {
     setSelectedPet(null);
-    setInitialTab('info'); 
+    setInitialTab('info');
   };
 
   const handlePetUpdate = (updatedPet) => {
@@ -91,7 +91,7 @@ const OwnerPetsPage = () => {
 
   // --- Top Bar Handlers ---
   const handlePrint = () => window.print();
-  
+
   const handleBookVisit = () => {
     if (selectedPet) navigate(`/owner/my-appointments/book-appointment/${selectedPet.microchip}`);
   };
@@ -106,7 +106,7 @@ const OwnerPetsPage = () => {
     navigate('/missing-pets', {
       state: {
         isReportMode: true,
-        petData: { ...selectedPet, species: speciesCode, ownerPhone: user?.phone }
+        petData: { ...selectedPet, species: speciesCode, ownerPhone: user?.phone, status: 'missing' }
       }
     });
   };
@@ -129,32 +129,32 @@ const OwnerPetsPage = () => {
         <div className="sidebar-area"><OwnerNavbar /></div>
 
         <main className="dashboard-main" style={{ padding: '30px 40px', marginTop: '20px', marginLeft: '250px', maxWidth: '1200px' }}>
-          
+
           {/* --- Header Row --- */}
           <div className="no-print" style={{
-            display: 'flex', 
-            justifyContent: 'space-between', 
-            alignItems: 'center', 
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
             marginBottom: '20px',
             borderBottom: selectedPet ? '1px solid #eee' : 'none',
             paddingBottom: selectedPet ? '20px' : '0'
           }}>
-            
-            <div style={{display: 'flex', alignItems: 'center', gap: '15px'}}>
-               {pets.length > 1 && selectedPet && (
-                  <button onClick={handleBackToList} style={{background:'none', border:'none', cursor:'pointer', color:'#666', display:'flex', alignItems:'center'}}>
-                      <ArrowLeft size={24}/>
-                  </button>
-               )}
-               
-               <h1 className="dashboard-title" style={{ 
-                 margin: 0, 
-                 fontSize: '2.5rem', 
-                 color: '#87CEEB', 
-                 fontFamily: 'Segoe UI'
-               }}>
-                 {selectedPet ? selectedPet.name : 'τα Κατοικίδια μου'}
-               </h1>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+              {pets.length > 1 && selectedPet && (
+                <button onClick={handleBackToList} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#666', display: 'flex', alignItems: 'center' }}>
+                  <ArrowLeft size={24} />
+                </button>
+              )}
+
+              <h1 className="dashboard-title" style={{
+                margin: 0,
+                fontSize: '2.5rem',
+                color: '#87CEEB',
+                fontFamily: 'Segoe UI'
+              }}>
+                {selectedPet ? selectedPet.name : 'τα Κατοικίδια μου'}
+              </h1>
             </div>
 
             {selectedPet && (
@@ -173,19 +173,19 @@ const OwnerPetsPage = () => {
           </div>
 
           {/* --- Περιεχόμενο --- */}
-          
+
           {/* Λίστα (αν δεν έχει επιλεγεί κανένα) */}
           {pets.length > 1 && !selectedPet && (
             <div className="pets-grid-container" style={{ display: 'flex', flexWrap: 'wrap', gap: '30px', justifyContent: 'flex-start' }}>
               {pets.map(pet => (
                 // ΑΦΑΙΡΕΣΑΜΕ ΤΟ wrapper div με pointerEvents: none
                 // Πλέον χρησιμοποιούμε τα props του MiniPetInfoCard
-                <MiniPetInfoCard 
-                    key={pet.pet_id} 
-                    pet={pet} 
-                    onCardClick={handleCardClick}
-                    onHealthRecordClick={handleHealthRecordClick}
-                    onVetVisitClick={handleMiniVetVisitClick}
+                <MiniPetInfoCard
+                  key={pet.pet_id}
+                  pet={pet}
+                  onCardClick={handleCardClick}
+                  onHealthRecordClick={handleHealthRecordClick}
+                  onVetVisitClick={handleMiniVetVisitClick}
                 />
               ))}
             </div>
@@ -196,7 +196,7 @@ const OwnerPetsPage = () => {
             <OwnerPetDetailView
               pet={selectedPet}
               onUpdate={handlePetUpdate}
-              initialTab={initialTab} 
+              initialTab={initialTab}
             />
           )}
 
