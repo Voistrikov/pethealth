@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Bell, AlertTriangle } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react'; // Αφαιρέθηκαν τα Bell, AlertTriangle
 
 // Components
 import Header from '../../components/Header';
@@ -22,30 +22,23 @@ const OwnerHomePage = () => {
 
   // State
   const [ownerData, setOwnerData] = useState(null);
-  const [sightings, setSightings] = useState([]); 
+  // Αφαιρέθηκε το state για τα sightings
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showArrows, setShowArrows] = useState(false);
 
-  // --- Fetch Data ---
+  // --- Fetch Data (Μόνο τα στοιχεία του χρήστη πλέον) ---
   useEffect(() => {
     if (!user) { setIsLoading(false); return; }
 
     const fetchData = async () => {
       try {
         const userRes = await fetch(`http://localhost:5000/users/${user.id}`);
+        if (!userRes.ok) throw new Error('Αποτυχία φόρτωσης δεδομένων χρήστη');
         const userData = await userRes.json();
         setOwnerData(userData);
 
-        const sightingsRes = await fetch('http://localhost:5000/sightings');
-        const allSightings = await sightingsRes.json();
-
-        // Κρατάμε τα sightings που ανήκουν σε αυτόν τον owner
-        const myPets = userData.owner_details?.pets || [];
-        const myPetIds = myPets.map(p => p.pet_id || p.id);
-        const mySightings = allSightings.filter(s => myPetIds.includes(s.petId));
-        
-        setSightings(mySightings);
+        // Αφαιρέθηκε η κλήση στο /sightings και το φιλτράρισμα
 
       } catch (err) {
         console.error("Error:", err);
@@ -80,18 +73,14 @@ const OwnerHomePage = () => {
   const handleCardClick = (pet) => navigate('/owner/my-pets', { state: { targetPetId: pet.pet_id, targetTab: 'info' } });
   const handleHealthRecordClick = (pet) => navigate('/owner/my-pets', { state: { targetPetId: pet.pet_id, targetTab: 'health' } });
   const handleVetVisitClick = (pet) => navigate('/owner/my-appointments', { state: { targetPetId: pet.pet_id, targetTab: 'history' } });
-  
-  // Handler για το κόκκινο καμπανάκι
-  const handleSightingClick = (e, sighting) => {
-      e.stopPropagation(); // Να μην ανοίξει το προφίλ του ζώου, μόνο το notification
-      navigate('/owner/forms', { state: { sightingData: sighting } });
-  };
+
+  // Αφαιρέθηκε ο handler handleSightingClick
 
   // --- Styles ---
   const styles = `
         .dashboard-bg { background-color: #f4f6f9; min-height: 100vh; }
         .dashboard-layout { display: flex; justify-content: center; padding-left: 250px; }
-        .dashboard-main { width: 100%; max-width: 1600px; padding: 20px; }
+        .dashboard-main { width: 100%; max-width: 1600px; padding: 20px; margin-top: 40px; }
 
         .owner-dashboard-hero {
             display: flex; justify-content: space-between; align-items: center;
@@ -114,36 +103,7 @@ const OwnerHomePage = () => {
         .slider-btn { background: white; border: 1px solid #eee; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #555; transition: all 0.2s; flex-shrink: 0; }
         .slider-btn:hover { background: #FFB085; color: white; border-color: #FFB085; }
 
-        /* NOTIFICATION BADGE STYLE */
-        .pet-notification-badge {
-            position: absolute;
-            top: -10px;
-            right: -10px;
-            width: 50px;
-            height: 50px;
-            background: #d32f2f; /* Έντονο κόκκινο */
-            border: 3px solid white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            z-index: 10;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(211, 47, 47, 0.4);
-            animation: pulse 2s infinite;
-        }
-        
-        .pet-notification-badge:hover {
-            transform: scale(1.1);
-            background: #b71c1c;
-        }
-
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.7); }
-            70% { box-shadow: 0 0 0 10px rgba(211, 47, 47, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); }
-        }
+        /* Αφαιρέθηκαν τα styles για το pet-notification-badge και το pulse animation */
 
         @media (max-width: 1300px) {
             .owner-dashboard-hero { flex-direction: column-reverse; text-align: center; }
@@ -164,7 +124,7 @@ const OwnerHomePage = () => {
 
       <div className="dashboard-layout">
         <main className="dashboard-main">
-          
+
           <div className="owner-dashboard-hero">
             {isLoading ? (
               <div className="loading-container">Φόρτωση δεδομένων...</div>
@@ -174,41 +134,24 @@ const OwnerHomePage = () => {
               <>
                 <div className="hero-content-area">
                   <h1 className="dashboard-title">Καλώς ήρθατε, {ownerData.name}!</h1>
-                  <p style={{color:'#666', fontSize:'1.1rem'}}>Δείτε τα κατοικίδιά σας και τις ειδοποιήσεις σας.</p>
+                  <p style={{ color: '#666', fontSize: '1.1rem' }}>Διαχείριση λογαριασμού και κατοικιδίων.</p>
 
                   {myPets.length > 0 ? (
                     <div className="carousel-wrapper">
                       {showArrows && <button className="slider-btn left" onClick={slideLeft}><ChevronLeft size={24} /></button>}
-                      
+
                       <div className="carousel-container" ref={sliderRef}>
-                        {myPets.map((pet, index) => {
-                            // Ελέγχουμε αν υπάρχει sighting για αυτό το κατοικίδιο
-                            const sighting = sightings.find(s => s.petId === pet.pet_id || s.petId === pet.id);
-
-                            return (
-                              <div key={pet.microchip || index} style={{ flex: '0 0 auto', position: 'relative' }}>
-                                
-                                {/* --- ΕΔΩ ΕΙΝΑΙ Η ΕΙΔΟΠΟΙΗΣΗ ΠΑΝΩ ΑΠΟ ΤΗΝ ΚΑΡΤΑ --- */}
-                                {sighting && (
-                                    <div 
-                                        className="pet-notification-badge" 
-                                        onClick={(e) => handleSightingClick(e, sighting)}
-                                        title="Το κατοικίδιο βρέθηκε! Πατήστε εδώ."
-                                    >
-                                        <Bell size={24} fill="white" />
-                                        <span style={{position:'absolute', top:'-5px', right:'-5px', background:'orange', width:'15px', height:'15px', borderRadius:'50%', border:'2px solid white'}}></span>
-                                    </div>
-                                )}
-
-                                <MiniPetInfoCard
-                                  pet={pet}
-                                  onCardClick={handleCardClick}
-                                  onHealthRecordClick={handleHealthRecordClick}
-                                  onVetVisitClick={handleVetVisitClick}
-                                />
-                              </div>
-                            );
-                        })}
+                        {myPets.map((pet, index) => (
+                          <div key={pet.microchip || index} style={{ flex: '0 0 auto' }}>
+                            {/* Αφαιρέθηκε το κόκκινο καμπανάκι (notification badge) */}
+                            <MiniPetInfoCard
+                              pet={pet}
+                              onCardClick={handleCardClick}
+                              onHealthRecordClick={handleHealthRecordClick}
+                              onVetVisitClick={handleVetVisitClick}
+                            />
+                          </div>
+                        ))}
                       </div>
 
                       {showArrows && <button className="slider-btn right" onClick={slideRight}><ChevronRight size={24} /></button>}
