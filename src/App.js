@@ -71,7 +71,7 @@ function App() {
                 <Route path="/owner/my-profile" element={<OwnerProfilePage />} />
                 <Route path="/owner/my-pets" element={<OwnerPetsPage />} />
                 <Route path="/owner/my-appointments" element={<OwnerAppointmentsPage />} />
-                <Route path="/owner/my-appointments/${app.id}" element={<OwnerAppointmentDetailsPage />} />
+                <Route path="/owner/my-appointments/:id" element={<OwnerAppointmentDetailsPage />} />
                 <Route path="/owner/my-appointments/book-appointment" element={<OwnerBookingPage />} />
                 <Route path="/owner/my-appointments/book-appointment/:microchip" element={<OwnerBookingPage />} />
                 <Route path="/owner/my-appointments/find-vet" element={<OwnerFindVetPage />} />

@@ -8,13 +8,53 @@ import { Plus, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 moment.locale('el');
 const localizer = momentLocalizer(moment);
 
-const VetCalendar = ({ appointments, is12Hour, view, date, min, max, handleSelectSlot, handleSelectEvent, handleManualNewAppointment, onNavigate, onView, setIs12Hour, isWithinOperatingHours }) => {
+const VetCalendar = ({ 
+  appointments, 
+  is12Hour, 
+  view, 
+  date, 
+  min, 
+  max, 
+  handleSelectSlot, 
+  handleSelectEvent, 
+  handleManualNewAppointment, 
+  onNavigate, 
+  onView, 
+  setIs12Hour, 
+  isWithinOperatingHours // Αυτή η συνάρτηση έρχεται από το hook
+}) => {
 
+  // --- LOGIC: Γκριζάρισμα Κελιών ---
   const slotPropGetter = useCallback((dateValue) => {
-    // ... (ίδιο με πριν)
-    const checkEnd = new Date(dateValue.getTime() + 30 * 60000);
-    if (moment(dateValue).isBefore(moment())) return { style: { backgroundColor: '#f3f4f6', opacity: 0.5, cursor: 'not-allowed' } };
-    if (!isWithinOperatingHours(dateValue, checkEnd)) return { style: { backgroundColor: '#f9fafb', opacity: 0.5, cursor: 'not-allowed', backgroundImage: 'repeating-linear-gradient(45deg, #e5e7eb 25%, transparent 25%, transparent 75%, #e5e7eb 75%, #e5e7eb)', backgroundSize: '10px 10px' } };
+    // 1. Γκριζάρισμα Παρελθόντος
+    if (moment(dateValue).isBefore(moment())) {
+        return { 
+            style: { 
+                backgroundColor: '#f3f4f6', // Light gray
+                opacity: 0.6, 
+                cursor: 'not-allowed' 
+            } 
+        };
+    }
+
+    // 2. Γκριζάρισμα Εκτός Ωραρίου
+    // Υπολογίζουμε το τέλος του slot (π.χ. +30 λεπτά) για να δούμε αν χωράει
+    const checkEnd = new Date(dateValue.getTime() + 30 * 60000); // 30 mins
+    
+    if (!isWithinOperatingHours(dateValue, checkEnd)) {
+      return { 
+        style: { 
+          backgroundColor: '#fafafa', // Very light gray background
+          opacity: 0.5, 
+          cursor: 'not-allowed', 
+          // Προσθήκη μοτίβου (ρίγες) για να φαίνεται ξεκάθαρα ότι είναι κλειστό
+          backgroundImage: 'repeating-linear-gradient(45deg, #e5e7eb 25%, transparent 25%, transparent 75%, #e5e7eb 75%, #e5e7eb)', 
+          backgroundSize: '10px 10px' 
+        } 
+      };
+    }
+    
+    // Ανοιχτό/Διαθέσιμο -> Λευκό (default)
     return {};
   }, [isWithinOperatingHours]);
 
@@ -22,20 +62,21 @@ const VetCalendar = ({ appointments, is12Hour, view, date, min, max, handleSelec
     let backgroundColor = '#DBEAFE'; let color = '#1E40AF'; let border = '1px solid #93C5FD';
 
     if (event.status === 'cancelled') {
-        backgroundColor = '#f3f4f6'; color = '#9ca3af'; border = '1px solid #e5e7eb';
+        backgroundColor = '#f1f5f9'; color = '#94a3b8'; border = '1px solid #cbd5e1';
     } else if (event.status === 'pending') {
-        backgroundColor = '#fffbeb'; color = '#b45309'; border = '1px dashed #fcd34d';
-    } else if (event.type === 'exam' || event.visitType === 'exam') {
-        backgroundColor = '#FEF3C7'; color = '#92400E'; border = '1px solid #FCD34D';
-    } else if (event.type === 'surgery' || event.visitType === 'surgery') {
-        backgroundColor = '#DCFCE7'; color = '#166534'; border = '1px solid #86EFAC';
+        backgroundColor = '#fee2e2'; color = '#dc2626'; border = '1px dashed #f87171';
+    } else {
+        const type = event.type || event.visitType;
+        if (type === 'surgery') { backgroundColor = '#DCFCE7'; color = '#166534'; border = '1px solid #86EFAC'; } 
+        else if (type === 'exam') { backgroundColor = '#ffedd5'; color = '#c2410c'; border = '1px solid #fdba74'; }
     }
 
     return { 
         style: { 
             backgroundColor, color, border, borderRadius: '4px', fontWeight: '600', fontSize: '0.75rem', zIndex: 30,
             boxShadow: '0 1px 2px rgba(0,0,0,0.05)', padding: '1px 4px',
-            textDecoration: event.status === 'cancelled' ? 'line-through' : 'none'
+            textDecoration: event.status === 'cancelled' ? 'line-through' : 'none',
+            opacity: event.status === 'cancelled' ? 0.7 : 1
         } 
     };
   };
@@ -43,16 +84,15 @@ const VetCalendar = ({ appointments, is12Hour, view, date, min, max, handleSelec
   const formats = useMemo(() => ({
     timeGutterFormat: (d, c, l) => l.format(d, is12Hour ? 'h:mm A' : 'HH:mm', c),
     eventTimeRangeFormat: () => null, 
-    agendaTimeRangeFormat: ({ start, end }, c, l) => l.format(start, is12Hour ? 'h:mm A' : 'HH:mm', c) + ' - ' + l.format(end, is12Hour ? 'h:mm A' : 'HH:mm', c),
     dayHeaderFormat: (d, c, l) => l.format(d, 'dddd DD/MM', c),
   }), [is12Hour]);
 
   const CustomEvent = ({ event }) => {
-    const timeRange = `${moment(event.start).format(is12Hour?'h:mm a':'HH:mm')}-${moment(event.end).format(is12Hour?'h:mm a':'HH:mm')}`;
+    const timeRange = `${moment(event.start).format(is12Hour?'h:mm a':'HH:mm')}`;
     return (
-      <div style={{ display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', height: '100%', width: '100%', lineHeight: '1.2' }} title={event.title}>
+      <div style={{ display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', height: '100%', width: '100%', lineHeight: '1.2' }} title={`${timeRange} - ${event.title}`}>
         <span style={{ marginRight: '4px', fontWeight: '800', fontSize: '0.75rem' }}>{timeRange}</span>
-        <span>{event.title}</span>
+        <span>- {event.title}</span>
       </div>
     );
   };
@@ -61,6 +101,7 @@ const VetCalendar = ({ appointments, is12Hour, view, date, min, max, handleSelec
     <div style={styles.toolbarContainer}>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
         <button onClick={() => toolbar.onNavigate('TODAY')} style={styles.toolbarBtn}>Σήμερα</button>
+        {/* Κουμπί Προσθήκης Ραντεβού (μπορεί να απενεργοποιηθεί αν θέλετε μόνο click-to-book) */}
         <button onClick={handleManualNewAppointment} style={styles.addBtn}><Plus size={16} /> <span className="hide-mobile">Ραντεβού</span></button>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -81,10 +122,29 @@ const VetCalendar = ({ appointments, is12Hour, view, date, min, max, handleSelec
 
   return (
     <Calendar
-      localizer={localizer} events={appointments} selectable={true} onSelectSlot={handleSelectSlot} onSelectEvent={handleSelectEvent}
-      slotPropGetter={slotPropGetter} eventPropGetter={eventStyleGetter} formats={formats}
-      startAccessor="start" endAccessor="end" style={{ height: '700px' }} view={view} onView={onView} date={date} onNavigate={onNavigate}
-      components={{ toolbar: CustomToolbar, event: CustomEvent }} min={min} max={max} step={30} timeslots={2}
+      localizer={localizer}
+      events={appointments} 
+      selectable={true}
+      onSelectSlot={handleSelectSlot}
+      onSelectEvent={handleSelectEvent}
+      
+      // Εφαρμογή του styling για τα slots
+      slotPropGetter={slotPropGetter}
+      
+      eventPropGetter={eventStyleGetter}
+      formats={formats}
+      startAccessor="start"
+      endAccessor="end"
+      style={{ height: '700px' }}
+      view={view}
+      onView={onView}
+      date={date}
+      onNavigate={onNavigate}
+      components={{ toolbar: CustomToolbar, event: CustomEvent }}
+      min={min}
+      max={max}
+      step={30}
+      timeslots={2}
     />
   );
 };

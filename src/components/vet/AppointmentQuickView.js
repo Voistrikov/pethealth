@@ -1,24 +1,36 @@
 import React from 'react';
 import moment from 'moment';
 import 'moment/locale/el';
-import { X, Calendar, Clock, User, Info } from 'lucide-react';
+import { X, Calendar, Clock, User, Phone, PawPrint, Trash2, Check, RefreshCw } from 'lucide-react';
 
-const AppointmentQuickView = ({ appointment, onClose, onCancel, onReschedule, onDetails }) => {
+const AppointmentQuickView = ({ 
+    appointment, onClose, 
+    onCancel, onDelete, onReschedule, onConfirm, // Handlers
+    onDetails 
+}) => {
   if (!appointment) return null;
 
-  const dateStr = moment(appointment.start).format('ddd, MMM DD');
-  const timeStr = `${moment(appointment.start).format('h:mm a')} - ${moment(appointment.end).format('h:mm a')}`;
-
-  // Mapping visit types to Greek
-  const typeMap = {
-      'vaccine': 'Εμβολιασμός',
-      'exam': 'Διαγνωστική Εξέταση',
-      'surgery': 'Επέμβαση'
-  };
+  const dateStr = moment(appointment.start).format('dddd, DD MMMM');
+  const timeStr = `${moment(appointment.start).format('HH:mm')} - ${moment(appointment.end).format('HH:mm')}`;
   
+  const status = appointment.status || 'confirmed';
+  
+  // Mapping
+  const typeMap = { 'vaccine': 'Εμβολιασμός', 'exam': 'Διαγνωστική Εξέταση', 'surgery': 'Χειρουργική Επέμβαση' };
   const visitLabel = typeMap[appointment.type || appointment.visitType] || 'Επίσκεψη';
-  const ownerName = appointment.ownerSurname || '-'; // Fallback από το screenshot
-  const petName = appointment.petName || '-'; 
+
+  // Details
+  const ownerName = appointment.details?.ownerName || appointment.ownerName || '-';
+  const ownerSurname = appointment.details?.ownerSurname || appointment.ownerSurname || '-';
+  const petName = appointment.petName || '-';
+  const petMicrochip = appointment.details?.petMicrochip || appointment.petMicrochip || '-';
+  const phone = appointment.details?.ownerPhone || appointment.ownerPhone || '-';
+  const comments = appointment.details?.comments || appointment.comments;
+
+  // Badge Logic
+  let badge = { bg: '#dbeafe', color: '#1e40af', label: 'Επιβεβαιωμένο' };
+  if (status === 'cancelled') badge = { bg: '#f1f5f9', color: '#64748b', label: 'Ακυρωμένο' };
+  else if (status === 'pending') badge = { bg: '#fee2e2', color: '#dc2626', label: 'Εκκρεμεί' };
 
   return (
     <div style={styles.overlay} onClick={onClose}>
@@ -26,37 +38,52 @@ const AppointmentQuickView = ({ appointment, onClose, onCancel, onReschedule, on
         
         {/* Header */}
         <div style={styles.header}>
-            <span style={styles.dateTime}>{dateStr} &nbsp; {timeStr}</span>
-            <button onClick={onClose} style={styles.closeBtn}><X size={16}/></button>
+            <span style={styles.dateTime}><Calendar size={14} style={{marginRight:'5px'}}/> {dateStr}</span>
+            <button onClick={onClose} style={styles.closeBtn}><X size={18}/></button>
         </div>
 
         {/* Content */}
         <div style={styles.content}>
-            <h3 style={styles.status}>Επιβεβαιωμένο</h3>
-            <div style={styles.typeRow}>
-                <strong>{visitLabel}</strong>
-            </div>
-            
-            <div style={styles.infoRow}>
-                <div>{ownerName}</div>
-                <div>{petName}</div>
+            <div style={{marginBottom:'15px'}}>
+                <span style={{...styles.badge, backgroundColor: badge.bg, color: badge.color}}>{badge.label}</span>
             </div>
 
-            <div style={styles.moreLinkContainer}>
-                <button onClick={() => onDetails(appointment)} style={styles.moreLink}>
-                    Περισσότερα
-                </button>
+            <h3 style={styles.serviceTitle}>{visitLabel}</h3>
+            <div style={styles.timeRow}><Clock size={16}/> {timeStr}</div>
+            <div style={styles.divider}></div>
+
+            <div style={styles.infoRow}>
+                <User size={16} style={styles.icon}/> 
+                <div><strong>{ownerSurname} {ownerName}</strong>{phone !== '-' && <div style={styles.subText}><Phone size={12}/> {phone}</div>}</div>
+            </div>
+
+            <div style={styles.infoRow}>
+                <PawPrint size={16} style={styles.icon}/>
+                <div><strong>{petName}</strong><div style={styles.subText}>Chip: {petMicrochip}</div></div>
+            </div>
+
+            {comments && <div style={styles.commentsBox}><strong>Σχόλια:</strong> {comments}</div>}
+
+            <div style={styles.detailsLinkContainer}>
+                <button onClick={() => onDetails(appointment)} style={styles.linkBtn}>Προβολή Λεπτομερειών</button>
             </div>
         </div>
 
-        {/* Actions */}
+        {/* Actions Logic */}
         <div style={styles.actions}>
-            <button onClick={() => onReschedule(appointment)} style={styles.rescheduleBtn}>
-                Επαναπρογραμματισμός
-            </button>
-            <button onClick={() => onCancel(appointment.id)} style={styles.cancelBtn}>
-                Ακύρωση Ραντεβού
-            </button>
+            {status === 'cancelled' ? (
+                <button onClick={() => onDelete(appointment.id)} style={styles.deleteBtn}><Trash2 size={16}/> Οριστική Διαγραφή</button>
+            ) : (
+                <>
+                    {status === 'pending' && (
+                        <button onClick={() => onConfirm(appointment.id)} style={styles.confirmBtn}><Check size={16}/> Επιβεβαίωση</button>
+                    )}
+                    <div style={{display:'flex', gap:'10px', width:'100%'}}>
+                        <button onClick={() => onReschedule(appointment)} style={styles.rescheduleBtn}><RefreshCw size={16}/> Αλλαγή</button>
+                        <button onClick={() => onCancel(appointment.id)} style={styles.cancelBtn}><X size={16}/> Ακύρωση</button>
+                    </div>
+                </>
+            )}
         </div>
       </div>
     </div>
@@ -64,50 +91,27 @@ const AppointmentQuickView = ({ appointment, onClose, onCancel, onReschedule, on
 };
 
 const styles = {
-  overlay: {
-    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.2)', zIndex: 100,
-    display: 'flex', justifyContent: 'center', alignItems: 'center'
-  },
-  card: {
-    backgroundColor: '#f0f9f9', // Απαλό mint χρώμα όπως στο screenshot
-    borderRadius: '12px',
-    width: '320px',
-    boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
-    overflow: 'hidden',
-    border: '1px solid #d1e7e7',
-    fontFamily: "'Segoe UI', sans-serif"
-  },
-  header: {
-    padding: '12px 16px',
-    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-    borderBottom: '1px solid #e0f2f2',
-    color: '#555',
-    fontSize: '0.9rem'
-  },
-  dateTime: { fontWeight: '500' },
-  closeBtn: { background: 'none', border: 'none', cursor: 'pointer', color: '#888' },
-  
-  content: { padding: '16px 20px', color: '#374151' },
-  status: { margin: '0 0 8px 0', color: '#374151', fontSize: '1.1rem', fontWeight: '700' },
-  typeRow: { marginBottom: '8px', color: '#4b5563', fontSize: '1rem' },
-  infoRow: { marginBottom: '15px', color: '#4b5563' },
-  
-  moreLinkContainer: { display: 'flex', justifyContent: 'flex-end' },
-  moreLink: { background: 'none', border: 'none', color: '#6b7280', cursor: 'pointer', fontSize: '0.9rem', textDecoration: 'underline' },
-
-  actions: { padding: '0 16px 16px 16px', display: 'flex', flexDirection: 'column', gap: '8px' },
-  
-  rescheduleBtn: {
-      backgroundColor: '#2d8a66', // Σκούρο πράσινο
-      color: 'white', border: 'none', borderRadius: '20px', padding: '10px',
-      fontWeight: '600', cursor: 'pointer', width: '100%', fontSize: '0.95rem'
-  },
-  cancelBtn: {
-      backgroundColor: '#c57e72', // Κεραμιδί/Κόκκινο
-      color: 'white', border: 'none', borderRadius: '20px', padding: '10px',
-      fontWeight: '600', cursor: 'pointer', width: '100%', fontSize: '0.95rem'
-  }
+  overlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.3)', zIndex: 100, display: 'flex', justifyContent: 'center', alignItems: 'center', backdropFilter: 'blur(2px)' },
+  card: { backgroundColor: '#fff', borderRadius: '16px', width: '360px', maxWidth: '90%', boxShadow: '0 20px 40px rgba(0,0,0,0.2)', overflow: 'hidden', border: '1px solid #e5e7eb', fontFamily: "'Segoe UI', sans-serif" },
+  header: { padding: '15px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b' },
+  dateTime: { fontWeight: '600', fontSize: '0.9rem', display:'flex', alignItems:'center' },
+  closeBtn: { background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8' },
+  content: { padding: '20px' },
+  badge: { padding: '4px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase' },
+  serviceTitle: { margin: '0 0 5px 0', color: '#1e293b', fontSize: '1.2rem', fontWeight: '700' },
+  timeRow: { display:'flex', alignItems:'center', gap:'6px', color:'#64748b', fontSize:'0.95rem', marginBottom:'15px' },
+  divider: { height:'1px', backgroundColor:'#e2e8f0', margin:'15px 0' },
+  infoRow: { display: 'flex', gap: '12px', marginBottom: '15px', color: '#334155' },
+  icon: { color: '#94a3b8', marginTop: '2px' },
+  subText: { fontSize: '0.85rem', color: '#64748b', display:'flex', alignItems:'center', gap:'4px' },
+  commentsBox: { backgroundColor: '#fff7ed', padding: '10px', borderRadius: '8px', fontSize: '0.9rem', color: '#9a3412', marginBottom: '15px', border:'1px dashed #fdba74' },
+  detailsLinkContainer: { textAlign: 'center', marginTop: '10px' },
+  linkBtn: { background: 'none', border: 'none', color: '#3b82f6', cursor: 'pointer', fontSize: '0.9rem', fontWeight: '600', textDecoration: 'underline' },
+  actions: { padding: '20px', backgroundColor: '#f8fafc', borderTop: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '10px' },
+  confirmBtn: { backgroundColor: '#10b981', color: 'white', border: 'none', borderRadius: '8px', padding: '10px', fontWeight: '600', cursor: 'pointer', width: '100%', display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' },
+  rescheduleBtn: { backgroundColor: '#3b82f6', color: 'white', border: 'none', borderRadius: '8px', padding: '10px', fontWeight: '600', cursor: 'pointer', flex: 1, display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' },
+  cancelBtn: { backgroundColor: '#fff', color: '#ef4444', border: '1px solid #ef4444', borderRadius: '8px', padding: '10px', fontWeight: '600', cursor: 'pointer', flex: 1, display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' },
+  deleteBtn: { backgroundColor: '#fee2e2', color: '#991b1b', border: '1px solid #fecaca', borderRadius: '8px', padding: '12px', fontWeight: '600', cursor: 'pointer', width: '100%', display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }
 };
 
 export default AppointmentQuickView;
