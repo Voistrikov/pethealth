@@ -12,13 +12,25 @@ const AddPetWizard = ({ onCancel, onComplete }) => {
         microchip: '',
         color: '',
         birth_date: '',
-        weight_kg: 'Μικρό (< 10 κιλά)'
+        weight_kg: 'Μικρό (< 10 κιλά)',
+        image: ''
     });
     const [errors, setErrors] = useState({});
 
     const updates = (field, value) => {
         setFormData(prev => ({ ...prev, [field]: value }));
         if (errors[field]) setErrors(prev => ({ ...prev, [field]: null }));
+    };
+
+    const handleImageUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                updates('image', reader.result);
+            };
+            reader.readAsDataURL(file);
+        }
     };
 
     const validateStep = (step) => {
@@ -163,19 +175,41 @@ const AddPetWizard = ({ onCancel, onComplete }) => {
                                 <option value="Μεγάλο (> 25 κιλά)">Μεγάλο (&gt; 25 κιλά)</option>
                             </select>
                         </div>
+
+                        <div className="form-group">
+                            <label>Φωτογραφία</label>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleImageUpload}
+                                style={{ marginTop: '5px' }}
+                            />
+                            {formData.image && (
+                                <div style={{ marginTop: '10px' }}>
+                                    <img src={formData.image} alt="Preview" style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '4px' }} />
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
 
                 {currentStep === 3 && (
-                    <div className="review-step" style={{ background: '#f8f9fa', padding: '15px', borderRadius: '6px' }}>
-                        <p><strong>Όνομα:</strong> {formData.name}</p>
-                        <p><strong>Είδος:</strong> {formData.species === 'dog' ? 'Σκύλος' : 'Γάτα'}</p>
-                        <p><strong>Ράτσα:</strong> {formData.breed}</p>
-                        <p><strong>Φύλο:</strong> {formData.gender === 'male' ? 'Αρσενικό' : 'Θηλυκό'}</p>
-                        <p><strong>Microchip:</strong> {formData.microchip}</p>
-                        <p><strong>Χρώμα:</strong> {formData.color}</p>
-                        <p><strong>Ημ/νία Γέννησης:</strong> {formData.birth_date}</p>
-                        <p><strong>Βάρος:</strong> {formData.weight_kg}</p>
+                    <div className="review-step" style={{ background: '#f8f9fa', padding: '15px', borderRadius: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div>
+                            <p><strong>Όνομα:</strong> {formData.name}</p>
+                            <p><strong>Είδος:</strong> {formData.species === 'dog' ? 'Σκύλος' : 'Γάτα'}</p>
+                            <p><strong>Ράτσα:</strong> {formData.breed}</p>
+                            <p><strong>Φύλο:</strong> {formData.gender === 'male' ? 'Αρσενικό' : 'Θηλυκό'}</p>
+                            <p><strong>Microchip:</strong> {formData.microchip}</p>
+                            <p><strong>Χρώμα:</strong> {formData.color}</p>
+                            <p><strong>Ημ/νία Γέννησης:</strong> {formData.birth_date}</p>
+                            <p><strong>Βάρος:</strong> {formData.weight_kg}</p>
+                        </div>
+                        {formData.image && (
+                            <div style={{ marginLeft: '20px' }}>
+                                <img src={formData.image} alt="Pet" style={{ width: '150px', height: '150px', objectFit: 'cover', borderRadius: '8px', border: '2px solid #ddd' }} />
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
