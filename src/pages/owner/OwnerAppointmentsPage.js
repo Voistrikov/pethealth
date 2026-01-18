@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import 'moment/locale/el';
-import { Calendar as CalendarIcon, Clock, MapPin, Syringe, AlertCircle, CheckCircle, Trash2, RefreshCw, Plus, Stethoscope, X, Info } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock, MapPin, Syringe, AlertCircle, CheckCircle, Trash2, RefreshCw, Plus, Stethoscope, X, Info, Activity } from 'lucide-react';
 
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
@@ -88,56 +88,75 @@ const OwnerAppointmentsPage = () => {
                 const sortedApps = myApps.sort((a, b) => a.start - b.start);
                 setAppointments(sortedApps);
 
-                // Reminders Logic (Vaccines)
+                // --- Reminders Logic (Vaccines, Exams, Surgeries) ---
                 if (user?.owner_details?.pets) {
                     const remindersList = [];
                     const now = moment();
                     const oneMonthFromNow = moment().add(1, 'month');
 
                     user.owner_details.pets.forEach(pet => {
-                        if (pet.medical_history?.vaccines) {
+                        if (!pet.medical_history) return;
+
+                        // Helper to process each category
+                        const processCategory = (category, typeKey, labelKey) => {
+                            const items = pet.medical_history[category];
+                            if (!items || !Array.isArray(items)) return;
+
+                            // Collect all performed dates for this category to check fulfillment
                             const performedDates = [];
-                            pet.medical_history.vaccines.forEach(vac => {
-                                const d = moment(vac.date, ['DD/MM/YYYY', 'YYYY-MM-DD'], 'el');
+                            items.forEach(item => {
+                                const d = moment(item.date, ['DD MMMM YYYY', 'DD/MM/YYYY'], 'el');
                                 if (d.isValid()) performedDates.push(d);
                             });
 
-                            const hasFutureBooking = sortedApps.some(app =>
-                                app.petNameRaw === pet.name &&
-                                app.typeRaw === 'vaccine' &&
-                                app.status !== 'cancelled' &&
-                                moment(app.start).isAfter(now)
-                            );
-
-                            if (hasFutureBooking) return;
-
-                            pet.medical_history.vaccines.forEach(vac => {
-                                if (vac.next && vac.next !== '-') {
-                                    const nextDate = moment(vac.next, ['DD MMMM YYYY', 'DD/MM/YYYY'], 'el');
+                            items.forEach(item => {
+                                if (item.next && item.next !== '-') {
+                                    const nextDate = moment(item.next, ['DD MMMM YYYY', 'DD/MM/YYYY'], 'el');
                                     if (nextDate.isValid()) {
-                                        // "Να είναι από πριν ένα μήνα μέχρι έναν μήνα μετά"
+                                        // 1. Check if Fulfilled (smart check +/- 1 month)
+                                        // A reminder is fulfilled if THERE IS A RECORD in history around the 'next' date
                                         const rangeStart = nextDate.clone().subtract(1, 'month');
                                         const rangeEnd = nextDate.clone().add(1, 'month');
 
                                         const isFulfilled = performedDates.some(pDate => pDate.isBetween(rangeStart, rangeEnd, 'day', '[]'));
-                                        if (!isFulfilled) {
-                                            const isOverdue = nextDate.isBefore(now, 'day');
-                                            if (isOverdue || nextDate.isSameOrBefore(oneMonthFromNow)) {
-                                                remindersList.push({
-                                                    petName: pet.name, microchip: pet.microchip, product: vac.product,
-                                                    dateStr: vac.next, dateObj: nextDate, isOverdue: isOverdue
-                                                });
-                                            }
+
+                                        // 2. Check if Booked (Future appointment exists)
+                                        const hasFutureBooking = sortedApps.some(app =>
+                                            (app.petNameRaw === pet.name || app.petName === pet.name) &&
+                                            app.typeRaw === typeKey &&
+                                            app.status !== 'cancelled' &&
+                                            moment(app.start).isAfter(now)
+                                        );
+
+                                        if (!isFulfilled && !hasFutureBooking) {
+                                            // Determine Status/Color
+                                            let status = 'future'; // Green
+                                            if (nextDate.isBefore(now, 'day')) status = 'overdue'; // Red
+                                            else if (nextDate.isSameOrBefore(oneMonthFromNow, 'day')) status = 'upcoming'; // Yellow
+
+                                            remindersList.push({
+                                                petName: pet.name,
+                                                microchip: pet.microchip,
+                                                product: item[labelKey] || item.product || item.reason || item.type || 'Επίσκεψη', // Fallback
+                                                dateStr: item.next,
+                                                dateObj: nextDate,
+                                                type: typeKey, // 'vaccine', 'exam', 'surgery'
+                                                status: status
+                                            });
                                         }
                                     }
                                 }
                             });
-                        }
+                        };
+
+                        processCategory('vaccines', 'vaccine', 'product');
+                        processCategory('exams', 'exam', 'reason');
+                        processCategory('surgeries', 'surgery', 'type');
                     });
+
                     remindersList.sort((a, b) => a.dateObj - b.dateObj);
                     setVaccineReminders(remindersList);
                 }
-
             } catch (err) { console.error(err); }
         };
         fetchData();
@@ -431,32 +450,48 @@ const OwnerAppointmentsPage = () => {
                             <div style={styles.listContainer}>
                                 {vaccineReminders.length > 0 ? (
                                     vaccineReminders.map((rem, idx) => (
-                                        <div key={idx} style={styles.reminderCard}>
+                                        <div key={idx} style={{
+                                            ...styles.reminderCard,
+                                            backgroundColor: rem.status === 'overdue' ? '#fff5f5' : (rem.status === 'upcoming' ? '#fffbeb' : '#f0fdf4'), // Red/Yellow/Green BG
+                                            borderColor: rem.status === 'overdue' ? '#fed7d7' : (rem.status === 'upcoming' ? '#fde68a' : '#bbf7d0')
+                                        }}>
                                             <div style={styles.reminderContent}>
                                                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                                                     <div style={{ display: 'flex', gap: '10px' }}>
-                                                        <div style={styles.iconBox}>
-                                                            <Syringe size={20} color="#DC2626" />
+                                                        <div style={{
+                                                            ...styles.iconBox,
+                                                            backgroundColor: rem.status === 'overdue' ? '#fecaca' : (rem.status === 'upcoming' ? '#fef3c7' : '#bbf7d0')
+                                                        }}>
+                                                            {rem.type === 'vaccine' && <Syringe size={20} color={rem.status === 'overdue' ? '#DC2626' : (rem.status === 'upcoming' ? '#d97706' : '#16a34a')} />}
+                                                            {rem.type === 'exam' && <Stethoscope size={20} color={rem.status === 'overdue' ? '#DC2626' : (rem.status === 'upcoming' ? '#d97706' : '#16a34a')} />}
+                                                            {rem.type === 'surgery' && <Activity size={20} color={rem.status === 'overdue' ? '#DC2626' : (rem.status === 'upcoming' ? '#d97706' : '#16a34a')} />}
                                                         </div>
                                                         <div>
                                                             <h4 style={styles.remPetName}>{rem.petName}</h4>
                                                             <p style={styles.remProduct}>{rem.product}</p>
                                                         </div>
                                                     </div>
-                                                    {rem.isOverdue ? (
-                                                        <span style={styles.overdueBadge}>ΕΚΠΡΟΘΕΣΜΟ</span>
-                                                    ) : (
-                                                        <span style={styles.upcomingBadge}>ΠΡΟΣΕΧΩΣ</span>
-                                                    )}
+                                                    {rem.status === 'overdue' && <span style={styles.overdueBadge}>ΕΚΠΡΟΘΕΣΜΟ</span>}
+                                                    {rem.status === 'upcoming' && <span style={styles.upcomingBadge}>ΠΡΟΣΕΧΩΣ</span>}
+                                                    {rem.status === 'future' && <span style={styles.futureBadge}>ΠΡΟΓΡΑΜΜΑΤΙΣΜΕΝΟ</span>}
                                                 </div>
 
-                                                <div style={styles.remFooter}>
-                                                    <span style={{ color: rem.isOverdue ? '#DC2626' : '#555', fontSize: '0.9rem' }}>
+                                                <div style={{
+                                                    ...styles.remFooter,
+                                                    borderTop: `1px solid ${rem.status === 'overdue' ? '#fee2e2' : (rem.status === 'upcoming' ? '#fef3c7' : '#dcfce7')}`
+                                                }}>
+                                                    <span style={{
+                                                        color: rem.status === 'overdue' ? '#DC2626' : (rem.status === 'upcoming' ? '#d97706' : '#16a34a'),
+                                                        fontSize: '0.9rem'
+                                                    }}>
                                                         Προθεσμία: <strong>{rem.dateStr}</strong>
                                                     </span>
                                                     <button
                                                         onClick={() => handleBookClick(rem.microchip)}
-                                                        style={styles.actionBtn}
+                                                        style={{
+                                                            ...styles.actionBtn,
+                                                            backgroundColor: rem.status === 'overdue' ? '#DC2626' : (rem.status === 'upcoming' ? '#d97706' : '#16a34a')
+                                                        }}
                                                     >
                                                         Κλείσε Ραντεβού
                                                     </button>
@@ -527,6 +562,7 @@ const styles = {
     remProduct: { margin: 0, fontSize: '0.9rem', color: '#666' },
     overdueBadge: { backgroundColor: '#DC2626', color: 'white', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', height: 'fit-content' },
     upcomingBadge: { backgroundColor: '#f59e0b', color: 'white', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', height: 'fit-content' },
+    futureBadge: { backgroundColor: '#10B981', color: 'white', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', height: 'fit-content' },
     remFooter: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #fee2e2', paddingTop: '10px' },
     actionBtn: { backgroundColor: '#DC2626', color: 'white', border: 'none', padding: '6px 14px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '600', cursor: 'pointer' },
 };
