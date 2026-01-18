@@ -5,6 +5,8 @@ import { Star, Search, Filter, ArrowUpDown } from 'lucide-react'; // Νέα impo
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
+import defaultImage from '../../assets/default_user.png';
+
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import VetNavbar from '../../components/owner/OwnerNavbar';
@@ -169,10 +171,10 @@ const OwnerVetProfile = () => {
                     <div style={styles.personalInfoContainer}>
                         <div style={styles.avatarWrapper}>
                             <img
-                                src={vet.avatar || "/assets/default-user.png"}
+                                src={vet.avatar || defaultImage}
                                 alt={fullName}
                                 style={styles.avatar}
-                                onError={(e) => { e.target.onerror = null; e.target.src = "/assets/default-user.png"; }}
+                                onError={(e) => { e.target.onerror = null; e.target.src = defaultImage; }}
                             />
                         </div>
 
