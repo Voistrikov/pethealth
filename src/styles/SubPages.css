@@ -487,3 +487,17 @@
         transform: translateY(0);
     }
 }
+
+
+.no-focus-outline {
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent; /* Για κινητά */
+}
+
+.no-focus-outline:focus, 
+.no-focus-outline:active,
+.no-focus-outline:focus-visible {
+    outline: none !important;
+    border-color: inherit; /* Κρατάει το χρώμα που ορίσαμε εμείς */
+}

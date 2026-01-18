@@ -72,7 +72,7 @@ const OwnerHomePage = () => {
   // --- Handlers ---
   const handleCardClick = (pet) => navigate('/owner/my-pets', { state: { targetPetId: pet.pet_id, targetTab: 'info' } });
   const handleHealthRecordClick = (pet) => navigate('/owner/my-pets', { state: { targetPetId: pet.pet_id, targetTab: 'health' } });
-  const handleVetVisitClick = (pet) => navigate('/owner/my-appointments', { state: { targetPetId: pet.pet_id, targetTab: 'history' } });
+  const handleVetVisitClick = (pet) => navigate(`/owner/my-appointments/book-appointment/${pet.microchip}`, { state: { targetPetId: pet.pet_id, targetTab: 'history' } });
 
   // Αφαιρέθηκε ο handler handleSightingClick
 

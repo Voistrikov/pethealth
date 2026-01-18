@@ -10,6 +10,8 @@ npm install react-to-print
 
 npm install react-big-calendar moment
 
+npm install react-calendar moment
+
 # json-server
 
 npx json-server --watch src/data/users.json --port 5000

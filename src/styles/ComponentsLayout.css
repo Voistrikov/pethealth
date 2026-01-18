@@ -339,7 +339,7 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin-top: auto;
   position: relative;
-  z-index: 2000;
+  z-index: 1000;
   height: 250px;
 }
 

@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { useNavigate } from 'react-router-dom';
-import { Search, Printer, PawPrint, User, Syringe, Activity, Stethoscope, ChevronDown, Calendar } from 'lucide-react';
+import { Printer, Calendar } from 'lucide-react';
 
 // Components
 import Header from '../../components/Header';
@@ -15,33 +15,41 @@ import { useVetPatient } from '../../components/VetPatientContext';
 import '../../styles/MedicalFolder.css';
 
 const VetPetRecordPage = () => {
-  const { selectedPet, searchResult, clearSearch } = useVetPatient();
+  const { selectedPet, searchResult } = useVetPatient();
   const navigate = useNavigate();
   const componentRef = useRef();
 
-  const handleNewSearch = () => {
-    clearSearch();
-    navigate('/vet/my-patient');
-  };
+  // Αν δεν υπάρχει επιλεγμένο ζώο, επιστροφή στην αναζήτηση
+  useEffect(() => {
+    if (!selectedPet) {
+      navigate('/vet/my-patient');
+    }
+  }, [selectedPet, navigate]);
 
+  // Λειτουργία Εκτύπωσης
   const handlePrint = useReactToPrint({
     contentRef: componentRef,
     documentTitle: `Medical_Record_${selectedPet?.name || 'Pet'}`,
-    // Σημείωση: Στο CSS (@media print) έχουμε ορίσει τα sections να είναι πάντα ανοιχτά
-    // οπότε δεν χρειάζεται περίπλοκη λογική εδώ.
   });
 
+  // Λειτουργία Προγραμματισμού Ραντεβού
   const handleScheduleAppointment = () => {
     if (!selectedPet || !searchResult?.owner) return;
 
     const owner = searchResult.owner;
 
-    // Κανονικοποίηση του είδους ζώου για το Modal (dog/cat)
+    // Κανονικοποίηση του είδους ζώου (dog/cat) για να ταιριάζει με το AppointmentModal
+    // Ελέγχουμε αν το string περιέχει "σκύ" (Σκύλος/σκυλί) ή "γάτ" (Γάτα/γατί)
     let normalizedType = '';
-    const speciesLower = selectedPet.species.toLowerCase();
-    if (speciesLower.includes('σκύ') || speciesLower.includes('dog')) normalizedType = 'dog';
-    else if (speciesLower.includes('γάτ') || speciesLower.includes('cat')) normalizedType = 'cat';
+    const speciesLower = (selectedPet.species || '').toLowerCase();
+    
+    if (speciesLower.includes('σκύ') || speciesLower.includes('dog') || speciesLower.includes('κύων')) {
+        normalizedType = 'dog';
+    } else if (speciesLower.includes('γάτ') || speciesLower.includes('cat') || speciesLower.includes('ailur')) {
+        normalizedType = 'cat';
+    }
 
+    // Δεδομένα για προ-συμπλήρωση (Prefill)
     const prefillData = {
       ownerName: owner.name,
       ownerSurname: owner.surname,
@@ -50,23 +58,21 @@ const VetPetRecordPage = () => {
       petType: normalizedType
     };
 
-    // Πλοήγηση με μεταφορά δεδομένων στο state
+    // Πλοήγηση στη σελίδα ραντεβού μεταφέροντας τα δεδομένα στο state
+    // ΣΗΜΕΙΩΣΗ: Βεβαιωθείτε ότι το route στο App.js είναι '/vet/appointments' 
+    // (ή αλλάξτε το εδώ σε '/vet/my-appointments' αν έτσι το έχετε ορίσει).
     navigate('/vet/my-appointments', { state: { prefill: prefillData } });
   };
 
-  if (!selectedPet) {
-    return (
-      navigate('/vet/my-patient')
-    );
-  }
+  if (!selectedPet) return null; // Αποφυγή render αν γίνεται redirect
 
   const owner = searchResult?.owner;
 
-  // Το Header που θα εμφανίζεται ΜΟΝΟ στην εκτύπωση
+  // Header που εμφανίζεται ΜΟΝΟ στην εκτύπωση
   const PrintHeader = (
     <div style={{ display: 'none' }} className="print-only-header">
       <h1>ΚΤΗΝΙΑΤΡΙΚΟΣ ΦΑΚΕΛΟΣ</h1>
-      <h3>Ασθενής: {selectedPet.name} | Ιδιοκτήτης: {owner.name + " " + owner.surname}</h3>
+      <h3>Ασθενής: {selectedPet.name} | Ιδιοκτήτης: {owner?.name + " " + owner?.surname}</h3>
       <hr style={{ borderTop: '2px solid #000', margin: '20px 0' }} />
     </div>
   );
@@ -103,9 +109,11 @@ const VetPetRecordPage = () => {
             </button>
           </div>
 
-          {/* Χρήση του Component Φακέλου */}
+          {/* Περιεχόμενο Φακέλου (Ιστορικό, Εμβόλια, Εξετάσεις κτλ) */}
           <VetMedicalFolder
-            printableRef={componentRef}
+            ref={componentRef} // Αν το VetMedicalFolder χρησιμοποιεί forwardRef
+            // Εναλλακτικά, αν το VetMedicalFolder δέχεται το ref σε prop όπως "printableRef":
+            printableRef={componentRef} 
             printHeader={PrintHeader}
           />
 

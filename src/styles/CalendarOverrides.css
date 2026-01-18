@@ -1,0 +1,122 @@
+/* CalendarOverrides.css */
+
+/* Αφαίρεση του default border και background */
+.react-calendar {
+  width: 100% !important;
+  border: none !important;
+  background: transparent !important;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* Στυλ για τα κουμπιά πλοήγησης (Μήνες/Χρονιές) */
+.react-calendar__navigation button {
+  color: #2d8a66;
+  min-width: 44px;
+  background: none;
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-top: 8px;
+}
+.react-calendar__navigation button:enabled:hover,
+.react-calendar__navigation button:enabled:focus {
+  background-color: #f0f9f9;
+  border-radius: 8px;
+}
+
+/* Ονόματα ημερών (Δευ, Τρι...) */
+.react-calendar__month-view__weekdays__weekday {
+  color: #888;
+  font-size: 0.85em;
+  font-weight: 600;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* Κελιά Ημερών */
+.react-calendar__tile {
+  padding: 12px 6px;
+  background: none;
+  text-align: center;
+  line-height: 16px;
+  font-size: 0.95rem;
+  border-radius: 12px; /* Στρογγυλεμένες άκρες */
+  transition: all 0.2s ease;
+  color: #444;
+}
+
+/* Hover σε μέρες */
+.react-calendar__tile:enabled:hover,
+.react-calendar__tile:enabled:focus {
+  background-color: #e0f2f2;
+  color: #2d8a66;
+}
+
+/* Η επιλεγμένη μέρα (Active) */
+.react-calendar__tile--active {
+  background: #2d8a66 !important;
+  color: white !important;
+  box-shadow: 0 4px 10px rgba(45, 138, 102, 0.3);
+}
+
+/* Η σημερινή μέρα (Today) */
+.react-calendar__tile--now {
+  background: #fff3cd;
+  color: #856404;
+  font-weight: bold;
+}
+.react-calendar__tile--now:enabled:hover,
+.react-calendar__tile--now:enabled:focus {
+  background: #ffeeba;
+}
+
+/* Calendar Tile Customization */
+
+/* Βασικό στυλ για τις μέρες */
+.react-calendar__tile {
+    border-radius: 8px;
+    margin-top: 4px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+/* 1. ΠΡΑΣΙΝΟ (Διαθέσιμο) */
+.tile-green {
+    background-color: #dcfce7 !important; /* light green */
+    color: #14532d !important;
+}
+.tile-green:hover {
+    background-color: #bbf7d0 !important;
+}
+.tile-green.react-calendar__tile--active {
+    background-color: #16a34a !important; /* strong green */
+    color: white !important;
+}
+
+/* 2. ΠΟΡΤΟΚΑΛΙ (Περιορισμένο) */
+.tile-orange {
+    background-color: #ffedd5 !important; /* light orange */
+    color: #7c2d12 !important;
+}
+.tile-orange:hover {
+    background-color: #fed7aa !important;
+}
+.tile-orange.react-calendar__tile--active {
+    background-color: #ea580c !important; /* strong orange */
+    color: white !important;
+}
+
+/* 3. ΚΟΚΚΙΝΟ (Γεμάτο) */
+.tile-red {
+    background-color: #fee2e2 !important; /* light red */
+    color: #b91c1c !important;
+    opacity: 0.8;
+    pointer-events: none; /* Δεν μπορείς να πατήσεις */
+}
+
+/* 4. ΚΛΕΙΣΤΟ / ΠΑΡΕΛΘΟΝ */
+.tile-closed, .tile-past {
+    background-color: #f3f4f6 !important;
+    color: #9ca3af !important;
+    pointer-events: none;
+    text-decoration: line-through;
+}

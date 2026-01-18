@@ -75,7 +75,7 @@ const OwnerPetsPage = () => {
   // 3. Κλικ στο κουμπί Επίσκεψη (από τη μικρή κάρτα) -> Πηγαίνει στη σελίδα ραντεβού
   const handleMiniVetVisitClick = (pet) => {
     // Παράδειγμα πλοήγησης (προσαρμόστε ανάλογα με τη διαδρομή σας)
-    navigate(`/book-appointment/${pet.microchip}`);
+    navigate(`/owner/my-appointments/book-appointment/${pet.microchip}`);
   };
 
   const handleBackToList = () => {

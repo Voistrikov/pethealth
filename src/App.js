@@ -21,12 +21,14 @@ import VetPetRecord from './pages/vet/VetPetRecordPage';
 import VetForms from './pages/vet/VetFormsPage';
 import VetVisitHistory from './pages/vet/VetVisitHistoryPage';
 import VetAppointmentsPage from './pages/vet/VetAppointmentsPage';
+import VetAppointmentDetailsPage from './pages/vet/VetAppointmentDetailsPage';
 import VetReviewsPage from './pages/vet/VetReviewsPage';
 import VetFaqPage from './pages/vet/VetFaqPage';
 
 import OwnerProfilePage from './pages/owner/OwnerProfilePage';
 import OwnerPetsPage from './pages/owner/OwnerPetsPage';
 import OwnerAppointmentsPage from './pages/owner/OwnerAppointmentsPage';
+import OwnerAppointmentDetailsPage from './pages/owner/OwnerAppointmentDetailsPage';
 import OwnerBookingPage from './pages/owner/OwnerBookingPage';
 import OwnerFindVetPage from './pages/owner/OwnerFindVetPage';
 import OwnerVetProfile from './pages/owner/OwnerVetProfile';
@@ -62,12 +64,14 @@ function App() {
                 <Route path="/vet/my-patient/forms" element={<VetForms />} />
                 <Route path="/vet/my-patient/visit-history" element={<VetVisitHistory />} />
                 <Route path="/vet/my-appointments" element={<VetAppointmentsPage />} />
+                <Route path="/vet/my-appointments/:id" element={<VetAppointmentDetailsPage />} />
                 <Route path="/vet/my-reviews" element={<VetReviewsPage />} />
                 <Route path="/vet/faq" element={<VetFaqPage />} />
 
                 <Route path="/owner/my-profile" element={<OwnerProfilePage />} />
                 <Route path="/owner/my-pets" element={<OwnerPetsPage />} />
                 <Route path="/owner/my-appointments" element={<OwnerAppointmentsPage />} />
+                <Route path="/owner/my-appointments/${app.id}" element={<OwnerAppointmentDetailsPage />} />
                 <Route path="/owner/my-appointments/book-appointment" element={<OwnerBookingPage />} />
                 <Route path="/owner/my-appointments/book-appointment/:microchip" element={<OwnerBookingPage />} />
                 <Route path="/owner/my-appointments/find-vet" element={<OwnerFindVetPage />} />
