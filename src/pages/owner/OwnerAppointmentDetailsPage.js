@@ -56,7 +56,7 @@ const OwnerAppointmentDetailsPage = () => {
                 await fetch(`http://localhost:5000/appointments/${appointment.id}`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
+                    body: JSON.stringify({
                         status: 'cancelled',
                         cancelledBy: 'owner' // Flag: Cancelled by owner
                     })
@@ -117,7 +117,7 @@ const OwnerAppointmentDetailsPage = () => {
                                 <Info size={20} />
                                 <div>
                                     <strong>Ο κτηνίατρος ακύρωσε αυτό το ραντεβού.</strong>
-                                    <br/>Παρακαλώ επιλέξτε "Επαναπρογραμματισμός" για να βρείτε νέα ώρα ή "Διαγραφή" για να το αφαιρέσετε.
+                                    <br />Παρακαλώ επιλέξτε "Επαναπρογραμματισμός" για να βρείτε νέα ώρα ή "Διαγραφή" για να το αφαιρέσετε.
                                 </div>
                             </div>
                         )}
@@ -174,8 +174,11 @@ const OwnerAppointmentDetailsPage = () => {
                         </div>
 
                         <div style={styles.actions}>
-                            {/* Αν ακυρώθηκε από γιατρό -> Reschedule ή Delete */}
-                            {isVetCancelled ? (
+                            {moment(appointment.end).isBefore(moment()) ? (
+                                <div style={{ textAlign: 'center', color: '#6b7280', fontStyle: 'italic', fontSize: '1rem', width: '100%', padding: '10px', backgroundColor: '#f3f4f6', borderRadius: '8px' }}>
+                                    Το ραντεβού έχει ολοκληρωθεί.
+                                </div>
+                            ) : isVetCancelled ? (
                                 <>
                                     <button onClick={handleReschedule} style={styles.btnReschedule}><RefreshCw size={18} /> Επαναπρογραμματισμός</button>
                                     <button onClick={handleDelete} style={styles.btnDelete}><Trash2 size={18} /> Διαγραφή από Ιστορικό</button>

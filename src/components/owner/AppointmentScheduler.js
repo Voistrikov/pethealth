@@ -16,7 +16,8 @@ const AppointmentScheduler = ({
     visitType,
     setVisitType,
     comments,
-    setComments
+    setComments,
+    isLocked = false // Default to false
 }) => {
 
     const [availableSlots, setAvailableSlots] = useState([]);
@@ -144,6 +145,8 @@ const AppointmentScheduler = ({
 
     return (
         <div style={styles.container}>
+            <h1 style={{ fontSize: '1.4rem', color: '#FFB085', fontWeight: '700', margin: 0, marginTop: '-30px', marginBottom: '20px' }}>Στοιχεία Ραντεβού</h1>
+
             {/* 1. Επιλογή Υπηρεσίας */}
             <div style={{ marginBottom: '30px' }}>
                 <div style={styles.sectionHeader}>1. Επιλέξτε Υπηρεσία *</div>
@@ -155,13 +158,13 @@ const AppointmentScheduler = ({
                         </div>
                     ) : (
                         <>
-                            <div onClick={() => setVisitType('vaccine')} style={{ ...styles.serviceCard, ...(visitType === 'vaccine' ? styles.serviceCardActive : {}) }}>
+                            <div onClick={() => !isLocked && setVisitType('vaccine')} style={{ ...styles.serviceCard, ...(visitType === 'vaccine' ? styles.serviceCardActive : {}), opacity: isLocked && visitType !== 'vaccine' ? 0.5 : 1, cursor: isLocked ? 'default' : 'pointer' }}>
                                 <div style={{ ...styles.iconCircle, backgroundColor: visitType === 'vaccine' ? '#dbeafe' : '#f3f4f6', color: visitType === 'vaccine' ? '#2563eb' : '#6b7280' }}><Syringe size={24} /></div>
-                                <div><div style={styles.serviceTitle}>Εμβολιασμός</div><div style={styles.serviceDesc}>Ετήσιος ή επαναληπτικός</div></div>
+                                <div><div style={styles.serviceTitle}>Εμβολιασμός</div><div style={styles.serviceDesc}>{isLocked ? 'Δεν αλλάζει' : 'Ετήσιος ή επαναληπτικός'}</div></div>
                             </div>
-                            <div onClick={() => setVisitType('exam')} style={{ ...styles.serviceCard, ...(visitType === 'exam' ? styles.serviceCardActive : {}) }}>
+                            <div onClick={() => !isLocked && setVisitType('exam')} style={{ ...styles.serviceCard, ...(visitType === 'exam' ? styles.serviceCardActive : {}), opacity: isLocked && visitType !== 'exam' ? 0.5 : 1, cursor: isLocked ? 'default' : 'pointer' }}>
                                 <div style={{ ...styles.iconCircle, backgroundColor: visitType === 'exam' ? '#fef6db' : '#f3f4f6', color: visitType === 'exam' ? '#ebcd25' : '#6b7280' }}><Stethoscope size={24} /></div>
-                                <div><div style={styles.serviceTitle}>Διαγνωστική Εξέταση</div><div style={styles.serviceDesc}>Check-up ή ασθένεια</div></div>
+                                <div><div style={styles.serviceTitle}>Διαγνωστική Εξέταση</div><div style={styles.serviceDesc}>{isLocked ? 'Δεν αλλάζει' : 'Check-up ή ασθένεια'}</div></div>
                             </div>
                         </>
                     )}
@@ -224,8 +227,15 @@ const AppointmentScheduler = ({
 
             {/* 3. Σχόλια */}
             <div style={{ marginTop: '30px' }}>
-                <div style={styles.sectionHeader}>4. Σχόλια</div>
-                <textarea style={styles.textarea} value={comments} onChange={(e) => setComments(e.target.value)} maxLength={100} placeholder="Π.χ. Το ζώο είναι φοβικό..." />
+                <div style={styles.sectionHeader}>4. Σχόλια {isLocked && <span style={{ fontSize: '0.8rem', fontWeight: 'normal', marginLeft: '10px', color: '#999' }}>(Κλειδωμένο)</span>}</div>
+                <textarea
+                    style={{ ...styles.textarea, backgroundColor: isLocked ? '#e5e7eb' : '#f9fafb', color: isLocked ? '#6b7280' : '#1f2937' }}
+                    value={comments}
+                    onChange={(e) => setComments(e.target.value)}
+                    maxLength={100}
+                    placeholder="Π.χ. Το ζώο είναι φοβικό..."
+                    readOnly={isLocked}
+                />
             </div>
         </div>
     );
@@ -235,7 +245,7 @@ const styles = {
     container: { animation: 'fadeIn 0.5s ease-out', fontFamily: "'Segoe UI', sans-serif" },
     sectionHeader: { fontSize: '1.1rem', fontWeight: '700', color: '#374151', marginBottom: '15px', display: 'flex', alignItems: 'center' },
     serviceGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px' },
-    serviceCard: { display: 'flex', alignItems: 'center', padding: '15px', backgroundColor: 'white', border: '2px solid #e5e7eb', borderColor: '#f0f0f0', borderRadius: '16px', cursor: 'pointer', transition: 'all 0.2s ease', position: 'relative', gap: '15px' },
+    serviceCard: { borderColor: '#e5e7eb', display: 'flex', alignItems: 'center', padding: '15px', backgroundColor: 'white', border: '2px solid #e5e7eb', borderColor: '#f0f0f0', borderRadius: '16px', cursor: 'pointer', transition: 'all 0.2s ease', position: 'relative', gap: '15px' },
     serviceCardActive: { borderColor: '#399270', backgroundColor: '#f0fdf4', boxShadow: '0 4px 12px rgba(45, 138, 102, 0.15)' },
     iconCircle: { width: '50px', height: '50px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' },
     serviceTitle: { fontWeight: '700', color: '#1f2937', fontSize: '1rem' },
