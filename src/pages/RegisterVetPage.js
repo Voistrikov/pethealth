@@ -140,16 +140,24 @@ const RegisterVetPage = () => {
       email: formData.email,
       afm: formData.afm,
       phone: formData.mobilePhone,
-      address: formData.clinicAddress,
-      city: formData.clinicCity,
-      zip: formData.clinicZip,
       avatar: '',
       vet_details: {
         clinic_name: formData.clinicName,
         license_number: 'GR-' + Date.now().toString().slice(-6),
-        specialties: [formData.specialty],
+        address_info: {
+          street: formData.clinicAddress,
+          city: formData.clinicCity,
+          zip: formData.clinicZip
+        },
+        education: {
+          title: formData.specialty,
+          start_year: formData.experienceYears,
+          degrees: [
+           formData.degree
+          ]
+        },
+      //  specialties: [formData.specialty],
         description: formData.description,
-        experienceYears: formData.experienceYears
       }
     };
 
@@ -249,7 +257,7 @@ const RegisterVetPage = () => {
               {[
                 { l: 'Ειδικότητα *', n: 'specialty' },
                 { l: 'Πτυχίο *', n: 'degree' },
-                { l: 'Έτη Προϋπηρεσίας', n: 'experienceYears' }
+                { l: 'Έτος έναρξης επαγγέλματος', n: 'experienceYears' }
               ].map(f => (
                 <div key={f.n} style={formGroup}>
                   <label style={label}>{f.l}</label>
