@@ -9,6 +9,9 @@ import OwnerInfoCard from '../../components/OwnerInfoCard';
 import VetPatientSearch from '../../components/vet/VetPatientSearch';
 import PetSelector from '../../components/PetSelector';
 import AddPetWizard from '../../components/vet/AddPetWizard';
+import TransferPetWizard from '../../components/vet/TransferPetWizard';
+import VetReportLossWizard from '../../components/vet/VetReportLossWizard';
+import VetReportFoundWizard from '../../components/vet/VetReportFoundWizard';
 import '../../styles/SubPages.css';
 
 import { useVetPatient } from '../../components/VetPatientContext';
@@ -28,8 +31,9 @@ const VetPatientPage = () => {
   const [successMsg, setSuccessMsg] = useState('');
 
   // Life Event States
-  const [transferMode, setTransferMode] = useState(false);
-  const [transferAfm, setTransferAfm] = useState('');
+  const [showTransferWizard, setShowTransferWizard] = useState(false);
+  const [showLossWizard, setShowLossWizard] = useState(false);
+  const [showFoundWizard, setShowFoundWizard] = useState(false);
 
   // Deceased Wizard State
   const [isDeceasedWizardOpen, setIsDeceasedWizardOpen] = useState(false);
@@ -41,7 +45,8 @@ const VetPatientPage = () => {
     setSelectedPet(null);
     setSearchResult(null);
     setIsAddingPet(false);
-    setTransferMode(false);
+    setShowTransferWizard(false);
+    setShowLossWizard(false);
 
     try {
       const response = await fetch('http://localhost:5000/users');
@@ -93,7 +98,8 @@ const VetPatientPage = () => {
     clearSearch();
     setSearchInputs({ microchip: '', afm: '' });
     setIsAddingPet(false);
-    setTransferMode(false);
+    setShowTransferWizard(false);
+    setShowLossWizard(false);
   };
 
   const handleInputChange = (e) => {
@@ -136,59 +142,42 @@ const VetPatientPage = () => {
     }
   };
 
-  const handleTransferSubmit = async () => {
-    if (!transferAfm) {
-      setError('Παρακαλώ εισάγετε το ΑΦΜ του νέου ιδιοκτήτη.');
-      return;
-    }
+  const handleTransferComplete = (newOwner) => {
+    setShowTransferWizard(false);
+    setSuccessMsg(`Επιτυχής μεταβίβαση στον/ην ${newOwner.first_name} ${newOwner.last_name}!`);
 
-    try {
-      const res = await fetch('http://localhost:5000/users');
-      const users = await res.json();
-      const targetOwner = users.find(u => u.role === 'owner' && u.afm === transferAfm);
+    // Update local state to reflect removal from current owner
+    const updatedOldOwner = { ...searchResult.owner };
+    updatedOldOwner.owner_details.pets = updatedOldOwner.owner_details.pets.filter(p => p.pet_id !== selectedPet.pet_id);
 
-      if (!targetOwner) {
-        setError('Δεν βρέθηκε ιδιοκτήτης με αυτό το ΑΦΜ.');
-        return;
-      }
-      if (targetOwner.id === searchResult.owner.id) {
-        setError('Δεν μπορείτε να μεταβιβάσετε το ζώο στον ίδιο ιδιοκτήτη.');
-        return;
-      }
+    setSearchResult(prev => ({ ...prev, owner: updatedOldOwner, pets: updatedOldOwner.owner_details.pets }));
+    setSelectedPet(null);
+    setTimeout(() => setSuccessMsg(''), 4000);
+  };
 
-      // Move Pet
-      const petToTransfer = { ...selectedPet };
-      const oldOwner = { ...searchResult.owner };
-      oldOwner.owner_details.pets = oldOwner.owner_details.pets.filter(p => p.pet_id !== petToTransfer.pet_id);
+  const handleLossComplete = (updatedOwner) => {
+    setShowLossWizard(false);
+    setSuccessMsg('Η δήλωση απώλειας ολοκληρώθηκε επιτυχώς.');
 
-      const newOwner = { ...targetOwner };
-      if (!newOwner.owner_details) newOwner.owner_details = {};
-      if (!newOwner.owner_details.pets) newOwner.owner_details.pets = [];
-      newOwner.owner_details.pets.push(petToTransfer);
+    setSearchResult(prev => ({ ...prev, owner: updatedOwner, pets: updatedOwner.owner_details.pets }));
 
-      await fetch(`http://localhost:5000/users/${oldOwner.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(oldOwner)
-      });
-      await fetch(`http://localhost:5000/users/${newOwner.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newOwner)
-      });
+    // Update selected pet to show the new status immediately
+    const updatedPet = updatedOwner.owner_details.pets.find(p => p.pet_id === selectedPet.pet_id);
+    setSelectedPet(updatedPet);
 
-      setTransferMode(false);
-      setTransferAfm('');
-      setSuccessMsg(`Επιτυχής μεταβίβαση στον/ην ${newOwner.first_name} ${newOwner.last_name}!`);
+    setTimeout(() => setSuccessMsg(''), 4000);
+  };
 
-      setSearchResult(prev => ({ ...prev, owner: oldOwner, pets: oldOwner.owner_details.pets }));
-      setSelectedPet(null);
-      setTimeout(() => setSuccessMsg(''), 4000);
+  const handleFoundComplete = (updatedOwner) => {
+    setShowFoundWizard(false);
+    setSuccessMsg('Το ζώο δηλώθηκε ότι βρέθηκε επιτυχώς.');
 
-    } catch (err) {
-      console.error(err);
-      setError('Σφάλμα κατά τη μεταβίβαση.');
-    }
+    setSearchResult(prev => ({ ...prev, owner: updatedOwner, pets: updatedOwner.owner_details.pets }));
+
+    const updatedPet = updatedOwner.owner_details.pets.find(p => p.pet_id === selectedPet.pet_id);
+    setSelectedPet(updatedPet);
+
+    setTimeout(() => setSuccessMsg(''), 4000);
   };
 
   const handleDeceasedSubmit = async () => {
@@ -203,8 +192,7 @@ const VetPatientPage = () => {
         body: JSON.stringify(updatedOwner)
       });
 
-      // DELETE FROM /pets IF MISSING or FOUND RECORD EXISTS (Cleanup)
-      // Try to delete by ID just in case it exists in public records
+      // DELETE FROM /pets IF MISSING or FOUND RECORD EXISTS
       try {
         await fetch(`http://localhost:5000/pets/${selectedPet.pet_id}`, { method: 'DELETE' });
       } catch (e) { console.log('Pet not in public list', e); }
@@ -242,26 +230,8 @@ const VetPatientPage = () => {
 
       // 2. Sync with Missing Pets (/pets)
       if (newStatus === 'missing') {
-        // Create Missing Pet Record
-        const missingPetData = {
-          ...updatedPet,
-          id: updatedPet.pet_id, // Use same ID or compatible logic
-          ownerPhone: updatedOwner.phone,
-          date: new Date().toISOString().split('T')[0],
-          location: updatedOwner.address || 'Άγνωστη',
-          lat: 37.98, // Default coords if not available
-          lng: 23.72
-        };
-        await fetch('http://localhost:5000/pets', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(missingPetData)
-        });
+        // Wizard used instead
       } else if (newStatus === 'ok' && selectedPet.status === 'missing') {
-        // Remove from Missing Pets (if it was missing)
-        // We need to find the ID in /pets. Usually it matches pet_id.
-        // But MissingPetsPage uses Date.now() for new reports.
-        // Here we try to delete by ID.
         try {
           await fetch(`http://localhost:5000/pets/${updatedPet.pet_id}`, { method: 'DELETE' });
         } catch (e) { console.log('Pet might not exist in /pets', e); }
@@ -423,45 +393,29 @@ const VetPatientPage = () => {
 
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                           {/* TRANSFER ACTION */}
-                          {!transferMode ? (
-                            <button
-                              onClick={() => setTransferMode(true)}
-                              style={{ padding: '8px 16px', background: '#3498db', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                            >
-                              Μεταβίβαση / Υιοθεσία
-                            </button>
-                          ) : (
-                            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', background: '#f8f9fa', padding: '10px', borderRadius: '4px', flex: 1 }}>
-                              <input
-                                type="text"
-                                placeholder="ΑΦΜ Νέου Ιδιοκτήτη"
-                                value={transferAfm}
-                                onChange={(e) => setTransferAfm(e.target.value)}
-                                style={{ padding: '6px', border: '1px solid #ddd', borderRadius: '4px' }}
-                              />
-                              <button onClick={handleTransferSubmit} style={{ background: '#27ae60', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer' }}>OK</button>
-                              <button onClick={() => setTransferMode(false)} style={{ background: '#e74c3c', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer' }}>X</button>
-                            </div>
-                          )}
+                          <button
+                            onClick={() => setShowTransferWizard(true)}
+                            style={{ padding: '8px 16px', background: '#3498db', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                          >
+                            Μεταβίβαση / Υιοθεσία
+                          </button>
 
                           {/* STATUS ACTIONS */}
                           {selectedPet.status !== 'missing' ? (
                             <button
-                              onClick={() => handleStatusUpdate('missing', 'Δήλωση Απώλειας')}
+                              onClick={() => setShowLossWizard(true)}
                               style={{ padding: '8px 16px', background: '#e67e22', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
                             >
                               Δήλωση Απώλειας
                             </button>
                           ) : (
                             <button
-                              onClick={() => handleStatusUpdate('ok', 'Εύρεση (Επιστροφή)')}
+                              onClick={() => setShowFoundWizard(true)}
                               style={{ padding: '8px 16px', background: '#27ae60', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
                             >
                               Δήλωση Εύρεσης
                             </button>
                           )}
-
-                          {/* Foster removed as requested */}
 
                           <button
                             onClick={() => setIsDeceasedWizardOpen(true)}
@@ -476,6 +430,49 @@ const VetPatientPage = () => {
                   </div>
                 </>
               )}
+            </div>
+          )}
+
+          {/* WIZARD MODALS */}
+          {showTransferWizard && selectedPet && (
+            <div style={{
+              position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+              backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
+            }}>
+              <TransferPetWizard
+                currentOwner={searchResult.owner}
+                pet={selectedPet}
+                onCancel={() => setShowTransferWizard(false)}
+                onComplete={handleTransferComplete}
+              />
+            </div>
+          )}
+
+          {showLossWizard && selectedPet && (
+            <div style={{
+              position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+              backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
+            }}>
+              <VetReportLossWizard
+                pet={selectedPet}
+                owner={searchResult.owner}
+                onCancel={() => setShowLossWizard(false)}
+                onComplete={handleLossComplete}
+              />
+            </div>
+          )}
+
+          {showFoundWizard && selectedPet && (
+            <div style={{
+              position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+              backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
+            }}>
+              <VetReportFoundWizard
+                pet={selectedPet}
+                owner={searchResult.owner}
+                onCancel={() => setShowFoundWizard(false)}
+                onComplete={handleFoundComplete}
+              />
             </div>
           )}
 
