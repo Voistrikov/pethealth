@@ -3,13 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 import '../../styles/ComponentsLayout.css';
 // 1. Import το Hook του Context
-import { useVetPatient } from '../VetPatientContext'; 
+import { useVetPatient } from '../VetPatientContext';
 
 const VetNavbar = ({ isPatientFound = false }) => {
   const location = useLocation();
   const [isPatientsOpen, setIsPatientsOpen] = useState(false);
   const timeoutRef = useRef(null);
-  
+
   // 2. Παίρνουμε το selectedPet από το Context
   const { selectedPet } = useVetPatient();
 
@@ -42,7 +42,7 @@ const VetNavbar = ({ isPatientFound = false }) => {
   return (
     <nav className="app-sidebar">
       <ul className="nav-list">
-        
+
         {/* 1. Το Προφίλ μου */}
         <li>
           <Link to="/vet/my-profile" className={`nav-item ${isActive('/vet/my-profile') ? 'active-green' : ''}`}>
@@ -53,7 +53,7 @@ const VetNavbar = ({ isPatientFound = false }) => {
 
         {/* 2. Ο Ασθενής μου */}
         <li onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
-          <Link 
+          <Link
             to="/vet/my-patient"
             className={`nav-item ${isPatientsActive ? 'active-green' : ''}`}
           >
@@ -63,33 +63,25 @@ const VetNavbar = ({ isPatientFound = false }) => {
 
           {/* Υπο-μενού */}
           {isPatientsOpen && (
-            <ul 
+            <ul
               className="submenu"
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
               {/* Αλλαγή: Χρησιμοποιούμε το enableSubMenu αντί για το isPatientFound */}
               <li>
-                <Link 
-                  to="/vet/my-patient/pet-record" 
+                <Link
+                  to="/vet/my-patient/pet-record"
                   className={`sub-item ${isActive('/vet/my-patient/pet-record') ? 'sub-active' : ''} ${!enableSubMenu ? 'disabled' : ''}`}
                 >
                   <ChevronRight size={14} className="sub-icon" />
                   Κτηνιατρικός Φάκελος
                 </Link>
               </li>
+
               <li>
-                <Link 
-                  to="/vet/my-patient/forms" 
-                  className={`sub-item ${isActive('/vet/my-patient/forms') ? 'sub-active' : ''} ${!enableSubMenu ? 'disabled' : ''}`}
-                >
-                  <ChevronRight size={14} className="sub-icon" />
-                  Δηλώσεις
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  to="/vet/my-patient/visit-history" 
+                <Link
+                  to="/vet/my-patient/visit-history"
                   className={`sub-item ${isActive('/vet/my-patient/visit-history') ? 'sub-active' : ''} ${!enableSubMenu ? 'disabled' : ''}`}
                 >
                   <ChevronRight size={14} className="sub-icon" />
