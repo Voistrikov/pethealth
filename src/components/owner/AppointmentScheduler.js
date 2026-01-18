@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
-import '../../styles/CalendarOverrides.css'; 
+import '../../styles/CalendarOverrides.css';
 import moment from 'moment';
 import 'moment/locale/el';
-import { Syringe, Stethoscope, Clock, Calendar as CalendarIcon, AlertCircle } from 'lucide-react';
+import { Syringe, Stethoscope, Clock, Calendar as CalendarIcon, AlertCircle, PlusCircle } from 'lucide-react';
 
 const AppointmentScheduler = ({
     selectedVet,
@@ -39,17 +39,20 @@ const AppointmentScheduler = ({
         }
 
         // ΔΙΟΡΘΩΣΗ: Χρήση του day() (0-6) για να πάρουμε το σωστό αγγλικό κλειδί
-        const dayIndex = moment(selectedDate).day(); 
+        const dayIndex = moment(selectedDate).day();
         const dayName = dayKeys[dayIndex]; // π.χ. 'monday'
-        
+
+        console.log('DEBUG: calculateAvailableSlots', { selectedDate, dayIndex, dayName });
+
         const shifts = selectedVet.vet_details.operating_hours[dayName];
+        console.log('DEBUG: shifts', shifts);
 
         if (!shifts || shifts.length === 0) {
             setAvailableSlots([]);
             return;
         }
 
-        const durationMinutes = 30; 
+        const durationMinutes = 30;
         const stepMinutes = 30; // Αλλαγή σε 30 για να ταιριάζει με τα μισάωρα που ζητήσατε (ή 15 αν θέλετε ενδιάμεσα)
 
         let slots = [];
@@ -59,20 +62,20 @@ const AppointmentScheduler = ({
             const end = moment(shift.end, 'HH:mm');
 
             while (current.clone().add(durationMinutes, 'minutes').isSameOrBefore(end)) {
-                
+
                 const slotStartStr = current.format('HH:mm');
                 const slotEndObj = current.clone().add(durationMinutes, 'minutes');
-                
+
                 const isBooked = existingAppointments.some(app => {
                     if (String(app.vetId) !== String(selectedVet.id)) return false;
-                    
+
                     const appDate = moment(app.start).format('YYYY-MM-DD');
                     const selectedDateStr = moment(selectedDate).format('YYYY-MM-DD');
                     if (appDate !== selectedDateStr) return false;
 
                     const appStart = moment(app.start);
                     const appEnd = moment(app.end);
-                    
+
                     const currentSlotStart = moment(`${selectedDateStr}T${slotStartStr}`);
                     const currentSlotEnd = moment(`${selectedDateStr}T${slotEndObj.format('HH:mm')}`);
 
@@ -97,7 +100,7 @@ const AppointmentScheduler = ({
         // ΔΙΟΡΘΩΣΗ: Χρήση του day() και εδώ
         const dayIndex = moment(date).day();
         const dayName = dayKeys[dayIndex];
-        
+
         const shifts = selectedVet.vet_details.operating_hours[dayName];
 
         // Α. Κλειστό
@@ -121,10 +124,10 @@ const AppointmentScheduler = ({
         let totalBookedMinutes = 0;
 
         existingAppointments.forEach(app => {
-            if (String(app.vetId) === String(selectedVet.id) && 
+            if (String(app.vetId) === String(selectedVet.id) &&
                 moment(app.start).format('YYYY-MM-DD') === dateStr &&
                 app.status !== 'cancelled') {
-                
+
                 const start = moment(app.start);
                 const end = moment(app.end);
                 totalBookedMinutes += end.diff(start, 'minutes');
@@ -134,9 +137,9 @@ const AppointmentScheduler = ({
         // Ε. Ποσοστό
         const ratio = totalBookedMinutes / totalAvailableMinutes;
 
-        if (ratio >= 0.95) return 'tile-red';       
-        if (ratio >= 0.60) return 'tile-orange';    
-        return 'tile-green';                        
+        if (ratio >= 0.95) return 'tile-red';
+        if (ratio >= 0.60) return 'tile-orange';
+        return 'tile-green';
     };
 
     return (
@@ -145,14 +148,23 @@ const AppointmentScheduler = ({
             <div style={{ marginBottom: '30px' }}>
                 <div style={styles.sectionHeader}>1. Επιλέξτε Υπηρεσία *</div>
                 <div style={styles.serviceGrid}>
-                    <div onClick={() => setVisitType('vaccine')} style={{ ...styles.serviceCard, ...(visitType === 'vaccine' ? styles.serviceCardActive : {}) }}>
-                        <div style={{ ...styles.iconCircle, backgroundColor: visitType === 'vaccine' ? '#dbeafe' : '#f3f4f6', color: visitType === 'vaccine' ? '#2563eb' : '#6b7280' }}><Syringe size={24} /></div>
-                        <div><div style={styles.serviceTitle}>Εμβολιασμός</div><div style={styles.serviceDesc}>Ετήσιος ή επαναληπτικός</div></div>
-                    </div>
-                    <div onClick={() => setVisitType('exam')} style={{ ...styles.serviceCard, ...(visitType === 'exam' ? styles.serviceCardActive : {}) }}>
-                        <div style={{ ...styles.iconCircle, backgroundColor: visitType === 'exam' ? '#fef6db' : '#f3f4f6', color: visitType === 'exam' ? '#ebcd25' : '#6b7280' }}><Stethoscope size={24} /></div>
-                        <div><div style={styles.serviceTitle}>Διαγνωστική Εξέταση</div><div style={styles.serviceDesc}>Check-up ή ασθένεια</div></div>
-                    </div>
+                    {visitType === 'registration' ? (
+                        <div style={{ ...styles.serviceCard, ...styles.serviceCardActive }}>
+                            <div style={{ ...styles.iconCircle, backgroundColor: '#dcfce7', color: '#16a34a' }}><PlusCircle size={24} /></div>
+                            <div><div style={styles.serviceTitle}>Εγγραφή Νέου Ζώου</div><div style={styles.serviceDesc}>Απαιτείται επίσκεψη</div></div>
+                        </div>
+                    ) : (
+                        <>
+                            <div onClick={() => setVisitType('vaccine')} style={{ ...styles.serviceCard, ...(visitType === 'vaccine' ? styles.serviceCardActive : {}) }}>
+                                <div style={{ ...styles.iconCircle, backgroundColor: visitType === 'vaccine' ? '#dbeafe' : '#f3f4f6', color: visitType === 'vaccine' ? '#2563eb' : '#6b7280' }}><Syringe size={24} /></div>
+                                <div><div style={styles.serviceTitle}>Εμβολιασμός</div><div style={styles.serviceDesc}>Ετήσιος ή επαναληπτικός</div></div>
+                            </div>
+                            <div onClick={() => setVisitType('exam')} style={{ ...styles.serviceCard, ...(visitType === 'exam' ? styles.serviceCardActive : {}) }}>
+                                <div style={{ ...styles.iconCircle, backgroundColor: visitType === 'exam' ? '#fef6db' : '#f3f4f6', color: visitType === 'exam' ? '#ebcd25' : '#6b7280' }}><Stethoscope size={24} /></div>
+                                <div><div style={styles.serviceTitle}>Διαγνωστική Εξέταση</div><div style={styles.serviceDesc}>Check-up ή ασθένεια</div></div>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
 
@@ -168,12 +180,12 @@ const AppointmentScheduler = ({
                             locale="el"
                             prev2Label={null}
                             next2Label={null}
-                            tileClassName={getTileClassName} 
+                            tileClassName={getTileClassName}
                         />
                         <div style={styles.legend}>
-                            <div style={styles.legendItem}><span style={{...styles.dot, background:'#dcfce7'}}></span> Διαθέσιμο</div>
-                            <div style={styles.legendItem}><span style={{...styles.dot, background:'#ffedd5'}}></span> Περιορισμένο</div>
-                            <div style={styles.legendItem}><span style={{...styles.dot, background:'#fee2e2'}}></span> Γεμάτο</div>
+                            <div style={styles.legendItem}><span style={{ ...styles.dot, background: '#dcfce7' }}></span> Διαθέσιμο</div>
+                            <div style={styles.legendItem}><span style={{ ...styles.dot, background: '#ffedd5' }}></span> Περιορισμένο</div>
+                            <div style={styles.legendItem}><span style={{ ...styles.dot, background: '#fee2e2' }}></span> Γεμάτο</div>
                         </div>
                     </div>
                 </div>
@@ -191,9 +203,9 @@ const AppointmentScheduler = ({
                                     <button
                                         key={idx}
                                         onClick={() => setSelectedTime(timeRange.split(' - ')[0])}
-                                        style={{ 
-                                            ...styles.timeChip, 
-                                            ...(selectedTime === timeRange.split(' - ')[0] ? styles.timeChipActive : {}) 
+                                        style={{
+                                            ...styles.timeChip,
+                                            ...(selectedTime === timeRange.split(' - ')[0] ? styles.timeChipActive : {})
                                         }}
                                     >
                                         {timeRange}
@@ -232,9 +244,9 @@ const styles = {
     leftColumn: { flex: '1 1 350px' },
     rightColumn: { flex: '1 1 300px' },
     calendarContainer: { backgroundColor: 'white', borderRadius: '20px', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.05)', border: '1px solid #f3f4f6' },
-    legend: { display: 'flex', gap: '15px', marginTop: '15px', padding: '10px', backgroundColor:'#f9fafb', borderRadius:'8px', fontSize:'0.85rem', color:'#666' },
-    legendItem: { display:'flex', alignItems:'center', gap:'6px' },
-    dot: { width:'10px', height:'10px', borderRadius:'50%', display:'inline-block', border:'1px solid #ddd' },
+    legend: { display: 'flex', gap: '15px', marginTop: '15px', padding: '10px', backgroundColor: '#f9fafb', borderRadius: '8px', fontSize: '0.85rem', color: '#666' },
+    legendItem: { display: 'flex', alignItems: 'center', gap: '6px' },
+    dot: { width: '10px', height: '10px', borderRadius: '50%', display: 'inline-block', border: '1px solid #ddd' },
     timeSlotContainer: { backgroundColor: 'white', borderRadius: '20px', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.05)', border: '1px solid #f3f4f6', height: 'fit-content', minHeight: '340px' },
     selectedDateLabel: { fontSize: '0.9rem', color: '#4b5563', marginBottom: '15px', paddingBottom: '10px', borderBottom: '1px dashed #e5e7eb', fontWeight: 'bold', textTransform: 'capitalize' },
     slotsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: '10px', maxHeight: '300px', overflowY: 'auto' },

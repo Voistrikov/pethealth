@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Printer, Stethoscope, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { Printer, Stethoscope, AlertTriangle, ArrowLeft, Plus } from 'lucide-react';
 
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
@@ -121,7 +121,7 @@ const OwnerPetsPage = () => {
   });
 
   return (
-    <div className="landing-container dashboard-bg" style={{backgroundColor: '#f8f9fa'}}>
+    <div className="landing-container dashboard-bg" style={{ backgroundColor: '#f8f9fa' }}>
       <Header />
       <Breadcrumb paths={[{ name: "Ιδιοκτήτης", url: "/owner" }, { name: "τα Κατοικίδια μου", url: null }]} />
 
@@ -157,7 +157,7 @@ const OwnerPetsPage = () => {
               </h1>
             </div>
 
-            {selectedPet && (
+            {selectedPet ? (
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button onClick={handlePrint} style={btnStyle('#607d8b')}>
                   <Printer size={18} /> Εκτύπωση
@@ -169,6 +169,10 @@ const OwnerPetsPage = () => {
                   <AlertTriangle size={18} /> Δήλωση Εξαφάνισης
                 </button>
               </div>
+            ) : (
+              <button onClick={() => navigate('/owner/my-appointments/book-appointment', { state: { isRegistration: true } })} style={btnStyle('#27AE60')}>
+                <Plus size={18} /> Νέο Κατοικίδιο
+              </button>
             )}
           </div>
 

@@ -17,6 +17,7 @@
   font-weight: bold;
   margin-top: 8px;
 }
+
 .react-calendar__navigation button:enabled:hover,
 .react-calendar__navigation button:enabled:focus {
   background-color: #f0f9f9;
@@ -39,7 +40,8 @@
   text-align: center;
   line-height: 16px;
   font-size: 0.95rem;
-  border-radius: 12px; /* Στρογγυλεμένες άκρες */
+  border-radius: 12px;
+  /* Στρογγυλεμένες άκρες */
   transition: all 0.2s ease;
   color: #444;
 }
@@ -64,6 +66,7 @@
   color: #856404;
   font-weight: bold;
 }
+
 .react-calendar__tile--now:enabled:hover,
 .react-calendar__tile--now:enabled:focus {
   background: #ffeeba;
@@ -73,50 +76,62 @@
 
 /* Βασικό στυλ για τις μέρες */
 .react-calendar__tile {
-    border-radius: 8px;
-    margin-top: 4px;
-    font-weight: 500;
-    transition: all 0.2s ease;
+  border-radius: 8px;
+  margin-top: 4px;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
 /* 1. ΠΡΑΣΙΝΟ (Διαθέσιμο) */
 .tile-green {
-    background-color: #dcfce7 !important; /* light green */
-    color: #14532d !important;
+  background-color: #dcfce7 !important;
+  /* light green */
+  color: #14532d !important;
 }
+
 .tile-green:hover {
-    background-color: #bbf7d0 !important;
+  background-color: #bbf7d0 !important;
 }
+
 .tile-green.react-calendar__tile--active {
-    background-color: #16a34a !important; /* strong green */
-    color: white !important;
+  background-color: #16a34a !important;
+  /* strong green */
+  color: white !important;
 }
 
 /* 2. ΠΟΡΤΟΚΑΛΙ (Περιορισμένο) */
 .tile-orange {
-    background-color: #ffedd5 !important; /* light orange */
-    color: #7c2d12 !important;
+  background-color: #ffedd5 !important;
+  /* light orange */
+  color: #7c2d12 !important;
 }
+
 .tile-orange:hover {
-    background-color: #fed7aa !important;
+  background-color: #fed7aa !important;
 }
+
 .tile-orange.react-calendar__tile--active {
-    background-color: #ea580c !important; /* strong orange */
-    color: white !important;
+  background-color: #ea580c !important;
+  /* strong orange */
+  color: white !important;
 }
 
 /* 3. ΚΟΚΚΙΝΟ (Γεμάτο) */
 .tile-red {
-    background-color: #fee2e2 !important; /* light red */
-    color: #b91c1c !important;
-    opacity: 0.8;
-    pointer-events: none; /* Δεν μπορείς να πατήσεις */
+  background-color: #fee2e2 !important;
+  /* light red */
+  color: #b91c1c !important;
+  opacity: 0.8;
+  opacity: 0.8;
+  /* pointer-events: none; - Debugging */
 }
 
 /* 4. ΚΛΕΙΣΤΟ / ΠΑΡΕΛΘΟΝ */
-.tile-closed, .tile-past {
-    background-color: #f3f4f6 !important;
-    color: #9ca3af !important;
-    pointer-events: none;
-    text-decoration: line-through;
+.tile-closed,
+.tile-past {
+  background-color: #f3f4f6 !important;
+  color: #9ca3af !important;
+  color: #9ca3af !important;
+  /* pointer-events: none; - Debugging */
+  text-decoration: line-through;
 }

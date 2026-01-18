@@ -8,15 +8,12 @@ import PetInfoCard from '../../components/PetInfoCard';
 import OwnerInfoCard from '../../components/OwnerInfoCard';
 import VetPatientSearch from '../../components/vet/VetPatientSearch';
 import PetSelector from '../../components/PetSelector';
+import AddPetWizard from '../../components/vet/AddPetWizard';
 import '../../styles/SubPages.css';
 
-import vetHeroIllustration from '../../assets/vet_hero_small.png';
-
-// 1. Import το Context Hook
 import { useVetPatient } from '../../components/VetPatientContext';
 
 const VetPatientPage = () => {
-  // 2. Αντί για useState, παίρνουμε τις τιμές και τις συναρτήσεις από το Context
   const {
     searchResult,
     setSearchResult,
@@ -27,14 +24,16 @@ const VetPatientPage = () => {
 
   const [searchInputs, setSearchInputs] = useState({ microchip: '', afm: '' });
   const [error, setError] = useState('');
+  const [isAddingPet, setIsAddingPet] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
 
-  const handleSearch = async (type) => { // Πρόσθεσε το async
+  const handleSearch = async (type) => {
     setError('');
     setSelectedPet(null);
     setSearchResult(null);
+    setIsAddingPet(false);
 
     try {
-      // 1. Ζητάμε ΟΛΟΥΣ τους χρήστες από τον server
       const response = await fetch('http://localhost:5000/users');
       const users = await response.json();
 
@@ -81,13 +80,49 @@ const VetPatientPage = () => {
   };
 
   const resetSearch = () => {
-    // 4. Καθαρισμός μέσω Context
     clearSearch();
     setSearchInputs({ microchip: '', afm: '' });
+    setIsAddingPet(false);
   };
 
   const handleInputChange = (e) => {
     setSearchInputs({ ...searchInputs, [e.target.name]: e.target.value });
+  };
+
+  const handlePetAdded = async (newPetData) => {
+    const newPet = {
+      ...newPetData,
+      pet_id: `pet_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+      owner_id: searchResult.owner.id,
+      medical_history: [],
+      vaccinations: []
+    };
+
+    const updatedOwner = { ...searchResult.owner };
+    if (!updatedOwner.owner_details) updatedOwner.owner_details = {};
+    if (!updatedOwner.owner_details.pets) updatedOwner.owner_details.pets = [];
+
+    updatedOwner.owner_details.pets.push(newPet);
+
+    try {
+      await fetch(`http://localhost:5000/users/${updatedOwner.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedOwner)
+      });
+
+      setIsAddingPet(false);
+      setSuccessMsg('Το κατοικίδιο προστέθηκε επιτυχώς!');
+
+      setSearchResult(prev => ({ ...prev, owner: updatedOwner, pets: updatedOwner.owner_details.pets }));
+      setSelectedPet(newPet);
+
+      setTimeout(() => setSuccessMsg(''), 3000);
+
+    } catch (err) {
+      console.error("Failed to add pet", err);
+      setError('Αποτυχία προσθήκης κατοικιδίου');
+    }
   };
 
   return (
@@ -100,23 +135,21 @@ const VetPatientPage = () => {
         ]}
       />
 
-      <div className="page-container" style={{backgroundColor: '#f8f9fa'}}>
-        {/* Τώρα το VetNavbar θα "θυμάται" ότι βρέθηκε ασθενής ακόμα κι αν αλλάξουμε σελίδα */}
+      <div className="page-container" style={{ backgroundColor: '#f8f9fa' }}>
         <VetNavbar isPatientFound={!!selectedPet} />
 
         <div className="main-area">
           <h1 className="page-title">ο Ασθενής μου</h1>
-          {/* <div className="hero-image-area">
-            <img src={vetHeroIllustration} style={{position: 'absolute', zIndex: '0', top: '130px', right: '30px'}} alt="Vet Team" />
-          </div> */}
-          {!searchResult && (
-            <button className="new-pet-btn" onClick={() => alert('Πλοήγηση σε φόρμα...')}>
+
+          {!searchResult && !isAddingPet && (
+            <button className="new-pet-btn" onClick={() => alert('Παρακαλώ αναζητήστε πρώτα ιδιοκτήτη.')}>
               <Plus />
               Νέο Κατοικίδιο
             </button>
           )}
 
           {error && <div className="error-message">{error}</div>}
+          {successMsg && <div className="success-message" style={{ padding: '10px', background: '#d4edda', color: '#155724', borderRadius: '4px', marginBottom: '10px' }}>{successMsg}</div>}
 
           {!searchResult ? (
             <VetPatientSearch
@@ -126,38 +159,45 @@ const VetPatientPage = () => {
             />
           ) : (
             <div className="results-view-container">
-              <div className="action-bar">
-                <button className="new-search-btn" onClick={resetSearch}>
-                  <Search />
-                  Νέα Αναζήτηση
-                </button>
-              </div>
+              {isAddingPet ? (
+                <AddPetWizard
+                  owner={searchResult.owner}
+                  onCancel={() => setIsAddingPet(false)}
+                  onComplete={handlePetAdded}
+                />
+              ) : (
+                <>
+                  <div className="action-bar" style={{ justifyContent: 'space-between' }}>
+                    <button className="new-search-btn" onClick={resetSearch}>
+                      <Search />
+                      Νέα Αναζήτηση
+                    </button>
+                    <button className="new-pet-btn" onClick={() => setIsAddingPet(true)} style={{ backgroundColor: '#27ae60' }}>
+                      <Plus size={16} /> Προσθήκη Ζώου
+                    </button>
+                  </div>
 
-              <div className="results-grid">
-                {selectedPet ? (
-                  <PetInfoCard
-                    pet={selectedPet}
-                    onBack={
-                      searchResult.pets.length > 1
-                        ? () => setSelectedPet(null)
-                        : null
-                    }
-                  />
-                ) : (
-                  <PetSelector
-                    pets={searchResult.pets}
-                    onSelect={(pet) => setSelectedPet(pet)}
-                  />
-                )}
+                  <div className="results-grid">
+                    {selectedPet ? (
+                      <PetInfoCard
+                        pet={selectedPet}
+                        onBack={
+                          searchResult.pets.length > 0
+                            ? () => setSelectedPet(null)
+                            : null
+                        }
+                      />
+                    ) : (
+                      <PetSelector
+                        pets={searchResult.pets}
+                        onSelect={(pet) => setSelectedPet(pet)}
+                      />
+                    )}
 
-                <OwnerInfoCard owner={searchResult.owner} />
-
-                {selectedPet && (
-                  <button className="adoption-btn" onClick={() => alert('Λειτουργία μεταβίβασης...')}>
-                    Μεταβίβαση Υιοθεσίας
-                  </button>
-                )}
-              </div>
+                    <OwnerInfoCard owner={searchResult.owner} />
+                  </div>
+                </>
+              )}
             </div>
           )}
 

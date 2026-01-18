@@ -179,6 +179,34 @@
               "exams": [],
               "surgeries": []
             }
+          },
+          {
+            "name": "fds",
+            "species": "dog",
+            "breed": "asdasasf",
+            "gender": "male",
+            "microchip": "111111111111111",
+            "color": "blue",
+            "birth_date": "2026-01-14",
+            "weight_kg": "Μικρό (< 10 κιλά)",
+            "pet_id": "pet_1768749544344_moaxx",
+            "owner_id": "u2",
+            "medical_history": [],
+            "vaccinations": []
+          },
+          {
+            "name": "Rex",
+            "species": "dog",
+            "breed": "German Shepherd",
+            "gender": "male",
+            "microchip": "123456789123456",
+            "color": "Black/Tan",
+            "birth_date": "2020-01-01",
+            "weight_kg": "Μικρό (< 10 κιλά)",
+            "pet_id": "pet_1768749843950_2hv90",
+            "owner_id": "u2",
+            "medical_history": [],
+            "vaccinations": []
           }
         ]
       }
