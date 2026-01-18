@@ -94,6 +94,33 @@ const OwnerAppointmentsPage = () => {
                     const now = moment();
                     const oneMonthFromNow = moment().add(1, 'month');
 
+                    // Helper to parse Greek dates with Genitive case (e.g. 15 Ιανουαρίου 2026)
+                    const parseGreekDate = (dateStr) => {
+                        if (!dateStr || dateStr === '-') return null;
+
+                        // Try standard formats first
+                        let d = moment(dateStr, ['DD/MM/YYYY', 'YYYY-MM-DD', 'DD-MM-YYYY'], 'el');
+                        if (d.isValid()) return d;
+
+                        // Handle Greek Genitive case
+                        const genitiveMonths = {
+                            'Ιανουαρίου': 'Ιανουάριος', 'Φεβρουαρίου': 'Φεβρουάριος', 'Μαρτίου': 'Μάρτιος',
+                            'Απριλίου': 'Απρίλιος', 'Μαΐου': 'Μάιος', 'Ιουνίου': 'Ιούνιος',
+                            'Ιουλίου': 'Ιούλιος', 'Αυγούστου': 'Αύγουστος', 'Σεπτεμβρίου': 'Σεπτέμβριος',
+                            'Οκτωβρίου': 'Οκτώβριος', 'Νοεμβρίου': 'Νοέμβριος', 'Δεκεμβρίου': 'Δεκέμβριος'
+                        };
+
+                        let normalizedStr = dateStr;
+                        Object.keys(genitiveMonths).forEach(gen => {
+                            if (dateStr.includes(gen)) {
+                                normalizedStr = dateStr.replace(gen, genitiveMonths[gen]);
+                            }
+                        });
+
+                        d = moment(normalizedStr, ['DD MMMM YYYY', 'D MMMM YYYY'], 'el');
+                        return d.isValid() ? d : null;
+                    };
+
                     user.owner_details.pets.forEach(pet => {
                         if (!pet.medical_history) return;
 
@@ -105,14 +132,15 @@ const OwnerAppointmentsPage = () => {
                             // Collect all performed dates for this category to check fulfillment
                             const performedDates = [];
                             items.forEach(item => {
-                                const d = moment(item.date, ['DD MMMM YYYY', 'DD/MM/YYYY'], 'el');
-                                if (d.isValid()) performedDates.push(d);
+                                const d = parseGreekDate(item.date);
+                                if (d) performedDates.push(d);
                             });
 
                             items.forEach(item => {
                                 if (item.next && item.next !== '-') {
-                                    const nextDate = moment(item.next, ['DD MMMM YYYY', 'DD/MM/YYYY'], 'el');
-                                    if (nextDate.isValid()) {
+                                    const nextDate = parseGreekDate(item.next);
+
+                                    if (nextDate) {
                                         // 1. Check if Fulfilled (smart check +/- 1 month)
                                         // A reminder is fulfilled if THERE IS A RECORD in history around the 'next' date
                                         const rangeStart = nextDate.clone().subtract(1, 'month');

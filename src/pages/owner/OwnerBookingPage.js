@@ -15,6 +15,11 @@ import AppointmentScheduler from '../../components/owner/AppointmentScheduler';
 
 import '../../styles/SubPages.css';
 
+import defaultUserImage from '../../assets/default_user.png';
+import defaultDogImage from '../../assets/default_dog.png';
+import defaultCatImage from '../../assets/default_cat.png';
+import defaultPetImage from '../../assets/pet_info.png';
+
 const OwnerBookingPage = () => {
     const { microchip } = useParams();
     const navigate = useNavigate();
@@ -235,10 +240,10 @@ const OwnerBookingPage = () => {
                         >
                             <div style={styles.avatarWrapper}>
                                 <img
-                                    src={vet.avatar || "/assets/default_user.png"}
+                                    src={vet.avatar || defaultUserImage}
                                     alt="vet"
                                     style={styles.avatarImg}
-                                    onError={(e) => { e.target.onerror = null; e.target.src = "/assets/default_user.png" }}
+                                    onError={(e) => { e.target.onerror = null; e.target.src = defaultUserImage }}
                                 />
                             </div>
                             <div style={{ flex: 1 }}>
@@ -290,7 +295,7 @@ const OwnerBookingPage = () => {
                         onClick={() => { setSelectedPet(p); setErrorMessage(''); }}
                     >
                         <div style={styles.petAvatarWrapper}>
-                            <img src={p.image} alt={p.name} style={styles.avatarImg} onError={(e) => e.target.src = '/assets/pets/default.png'} />
+                            <img src={p.image} alt={p.name} style={styles.avatarImg} onError={(e) => e.target.src = defaultPetImage} />
                         </div>
                         <div style={{ flex: 1 }}>
                             <div style={styles.cardTitle}>{p.name}</div>
@@ -314,7 +319,7 @@ const OwnerBookingPage = () => {
                     }}
                     onClick={() => {
                         if (selectedPet?.id !== 'new_pet') {
-                            setSelectedPet({ id: 'new_pet', name: 'Νέο Κατοικίδιο', species: 'Άγνωστο', microchip: '-', image: '/assets/pets/default.png' });
+                            setSelectedPet({ id: 'new_pet', name: 'Νέο Κατοικίδιο', species: 'Άγνωστο', microchip: '-', image: defaultPetImage });
                             setErrorMessage('');
                         }
                     }}
@@ -338,7 +343,7 @@ const OwnerBookingPage = () => {
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    setSelectedPet({ ...selectedPet, species: 'Dog', image: '/assets/pets/dog_default.png' });
+                                    setSelectedPet({ ...selectedPet, species: 'Dog', image: defaultDogImage });
                                 }}
                                 style={{
                                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
@@ -351,7 +356,7 @@ const OwnerBookingPage = () => {
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    setSelectedPet({ ...selectedPet, species: 'Cat', image: '/assets/pets/cat_default.png' });
+                                    setSelectedPet({ ...selectedPet, species: 'Cat', image: defaultCatImage });
                                 }}
                                 style={{
                                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
