@@ -26,7 +26,6 @@ const RegisterOwnerPage = () => {
     city: '',
     zip: '',
     mobilePhone: '',
-    fixedPhone: '',
     email: '',
     username: '',
     password: ''
@@ -59,10 +58,6 @@ const RegisterOwnerPage = () => {
     if (name === 'mobilePhone' && value) {
       if (!numberRegex.test(value)) error = 'Μόνο αριθμοί';
       else if (value.length !== 10) error = '10 ψηφία';
-    }
-
-    if (name === 'fixedPhone' && value && !numberRegex.test(value)) {
-      error = 'Μόνο αριθμοί';
     }
 
     if (name === 'email' && value && !emailRegex.test(value)) {
@@ -223,10 +218,10 @@ const RegisterOwnerPage = () => {
                 <div style={{ fontSize: '0.85rem', color: '#777', marginBottom: '6px' }}>* Υποχρεωτικά πεδία</div>
                 <h3 style={{ borderBottom: '2px solid #f0f0f0', paddingBottom: '10px' }}>Στοιχεία Επικοινωνίας</h3>
 
-                {['mobilePhone', 'fixedPhone', 'email'].map(f => (
+                {['mobilePhone', 'email'].map(f => (
                   <div key={f} style={formGroup}>
                     <label style={labelStyle}>
-                      {f === 'mobilePhone' ? 'Κινητό τηλέφωνο *' : f === 'fixedPhone' ? 'Σταθερό τηλέφωνο' : 'Email *'}
+                      {f === 'mobilePhone' ? 'Κινητό τηλέφωνο *' : 'Email *'}
                     </label>
                     <input style={inputStyle} name={f} value={formData[f]} onChange={handleChange} />
                     {errors[f] && <div style={errorStyle}>{errors[f]}</div>}
