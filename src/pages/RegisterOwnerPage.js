@@ -33,6 +33,8 @@ const RegisterOwnerPage = () => {
 
   const [errors, setErrors] = useState({});
   const [passwordHints, setPasswordHints] = useState([]);
+  const [registrationSuccess, setRegistrationSuccess] = useState(false);
+
 
   // Regex
   const nameRegex = /^[A-Za-zΑ-Ωα-ωΆΈΉΊΌΎΏάέήίόύώ\s]+$/;
@@ -134,8 +136,7 @@ const RegisterOwnerPage = () => {
     })
       .then(res => {
         if (res.ok) {
-          alert('Η εγγραφή ολοκληρώθηκε! Παρακαλώ συνδεθείτε.');
-          navigate('/login');
+          setRegistrationSuccess(true);
         } else {
           alert('Πρόβλημα στην εγγραφή.');
         }
@@ -160,7 +161,36 @@ const RegisterOwnerPage = () => {
 
       <main className="main-content" style={{ padding: '40px 20px', background: '#f8f9fa' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto', background: '#fff', padding: '40px', borderRadius: '15px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
-          <h2 style={{ textAlign: 'center', color: '#333', marginBottom: '30px' }}>Εγγραφή Ιδιοκτήτη</h2>
+          {registrationSuccess ? (
+  <div style={{ textAlign: 'center', padding: '40px 20px' }}>
+    <Check size={64} color="#4CAF50" style={{ marginBottom: '20px' }} />
+
+    <h2 style={{ color: '#4CAF50', marginBottom: '10px' }}>
+      Η εγγραφή ολοκληρώθηκε επιτυχώς!
+    </h2>
+
+    <p style={{ color: '#555', marginBottom: '30px' }}>
+      Ο λογαριασμός σας δημιουργήθηκε. Μπορείτε πλέον να συνδεθείτε.
+    </p>
+
+    <button
+      onClick={() => navigate('/login')}
+      style={{
+        padding: '12px 28px',
+        background: '#2196F3',
+        color: '#fff',
+        border: 'none',
+        borderRadius: '6px',
+        fontSize: '1rem',
+        cursor: 'pointer'
+      }}
+    >
+      Μετάβαση στη Σύνδεση
+    </button>
+  </div>
+) : (
+  <>
+    <h2 style={{ textAlign: 'center', color: '#333', marginBottom: '30px' }}>Εγγραφή Ιδιοκτήτη</h2>
 
           {/* Progress Bar */}
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '40px', position: 'relative' }}>
@@ -276,6 +306,10 @@ const RegisterOwnerPage = () => {
               </>
             )}
           </form>
+  </>
+)}
+
+          
         </div>
       </main>
       <Footer />
