@@ -156,6 +156,15 @@ const RegisterVetPage = () => {
            formData.degree
           ]
         },
+        phones: [
+    {
+      type: "Κινητό",
+      number: formData.mobilePhone
+    },
+    ...(formData.fixedPhone
+      ? [{ type: "Σταθερό", number: formData.fixedPhone }]
+      : [])
+  ],
       //  specialties: [formData.specialty],
         description: formData.description,
       }
