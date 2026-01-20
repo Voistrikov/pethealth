@@ -140,7 +140,7 @@ const TransferPetWizard = ({ currentOwner, pet, onCancel, onComplete }) => {
                         </div>
                         <div style={{ fontSize: '0.9rem', color: '#555' }}>
                             <p><strong>Τηλέφωνο:</strong> {targetOwner.phone || '-'}</p>
-                            <p><strong>Διεύθυνση:</strong> {targetOwner.addr_street} {targetOwner.addr_number}, {targetOwner.addr_city}</p>
+                            <p><strong>Διεύθυνση:</strong> {targetOwner.address || '-'} {targetOwner.city ? `, ${targetOwner.city}` : ''} {targetOwner.zip ? `TK ${targetOwner.zip}` : ''}</p>
                         </div>
                     </div>
                 </div>
