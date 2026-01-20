@@ -86,7 +86,7 @@ const OwnerProfilePage = () => {
         }).then(() => {
             setOriginalUser(JSON.parse(JSON.stringify(user)));
             setIsEditing(false);
-            alert("Τα στοιχεία ενημερώθηκαν επιτυχώς!");
+           // alert("Τα στοιχεία ενημερώθηκαν επιτυχώς!");
         });
     };
 
@@ -105,6 +105,19 @@ const OwnerProfilePage = () => {
                 {errors[field]}
             </div>
         );
+
+const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const imageUrl = URL.createObjectURL(file);
+
+    setUser(prev => ({
+        ...prev,
+        avatar: imageUrl
+    }));
+};
+
 
     return (
         <div className="landing-container">
@@ -162,7 +175,8 @@ const OwnerProfilePage = () => {
                                         >
                                             <Trash2 size={16} /> Αφαίρεση
                                         </button>
-                                        <input ref={fileInputRef} type="file" style={{ display: 'none' }} />
+                                        <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleAvatarChange}/>
+
                                     </>
                                 )}
                             </div>
