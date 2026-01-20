@@ -175,7 +175,8 @@
               "exams": [],
               "surgeries": []
             },
-            "status": "ok"
+            "status": "ok",
+            "owner_id": "u2"
           }
         ]
       }

@@ -12,6 +12,8 @@ const VetReportFoundWizard = ({ pet, owner, onCancel, onComplete }) => {
         comments: ''
     });
 
+    const [successOwner, setSuccessOwner] = useState(null);
+
     const updates = (field, value) => {
         setFormData(prev => ({ ...prev, [field]: value }));
     };
@@ -45,7 +47,9 @@ const VetReportFoundWizard = ({ pet, owner, onCancel, onComplete }) => {
                 console.log("Could not delete from /pets directly", ignore);
             }
 
-            onComplete(updatedOwner);
+            // onComplete(updatedOwner); // Removed to show success step
+            setSuccessOwner(updatedOwner);
+            setStep(4);
         } catch (err) {
             console.error(err);
             setError('Η διαδικασία απέτυχε.');
@@ -141,28 +145,49 @@ const VetReportFoundWizard = ({ pet, owner, onCancel, onComplete }) => {
                 </div>
             )}
 
-            {/* Buttons */}
-            <div style={{ marginTop: '30px', borderTop: '1px solid #eee', paddingTop: '20px', display: 'flex', justifyContent: 'space-between' }}>
-                <button onClick={onCancel} style={{ padding: '10px 20px', border: 'none', background: '#f1f2f6', color: '#7f8c8d', borderRadius: '6px', cursor: 'pointer' }}>Ακύρωση</button>
-
-                <div>
-                    {step > 1 && (
-                        <button onClick={() => setStep(step - 1)} style={{ marginRight: '10px', padding: '10px 20px', border: '1px solid #ddd', background: 'white', color: '#666', borderRadius: '6px', cursor: 'pointer' }}>
-                            <ChevronLeft size={16} /> Πίσω
-                        </button>
-                    )}
-
-                    {step < 3 ? (
-                        <button onClick={() => setStep(step + 1)} style={{ padding: '10px 20px', border: 'none', background: '#27ae60', color: 'white', borderRadius: '6px', cursor: 'pointer' }}>
-                            Επόμενο <ChevronRight size={16} />
-                        </button>
-                    ) : (
-                        <button onClick={handleSubmit} disabled={loading} style={{ padding: '10px 20px', border: 'none', background: '#219150', color: 'white', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
-                            {loading ? 'Επεξεργασία...' : <><Check size={16} /> Ολοκλήρωση</>}
-                        </button>
-                    )}
+            {/* Step 4: Success */}
+            {step === 4 && (
+                <div style={{ textAlign: 'center', animation: 'fadeIn 0.5s', padding: '20px 0' }}>
+                    <div style={{ width: '80px', height: '80px', background: '#d4edda', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+                        <CheckCircle size={40} color="#155724" />
+                    </div>
+                    <h3 style={{ color: '#155724', marginBottom: '10px' }}>Επιτυχής Εύρεση!</h3>
+                    <p style={{ color: '#555', marginBottom: '30px' }}>
+                        Το ζώο <strong>{pet.name}</strong> βρέθηκε και ενημερώθηκε η κατάστασή του.
+                    </p>
+                    <button
+                        onClick={() => onComplete(successOwner)}
+                        style={{ padding: '12px 30px', border: 'none', background: '#27ae60', color: 'white', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem' }}
+                    >
+                        Κλείσιμο
+                    </button>
                 </div>
-            </div>
+            )}
+
+            {/* Buttons */}
+            {step < 4 && (
+                <div style={{ marginTop: '30px', borderTop: '1px solid #eee', paddingTop: '20px', display: 'flex', justifyContent: 'space-between' }}>
+                    <button onClick={onCancel} style={{ padding: '10px 20px', border: 'none', background: '#f1f2f6', color: '#7f8c8d', borderRadius: '6px', cursor: 'pointer' }}>Ακύρωση</button>
+
+                    <div>
+                        {step > 1 && (
+                            <button onClick={() => setStep(step - 1)} style={{ marginRight: '10px', padding: '10px 20px', border: '1px solid #ddd', background: 'white', color: '#666', borderRadius: '6px', cursor: 'pointer' }}>
+                                <ChevronLeft size={16} /> Πίσω
+                            </button>
+                        )}
+
+                        {step < 3 ? (
+                            <button onClick={() => setStep(step + 1)} style={{ padding: '10px 20px', border: 'none', background: '#27ae60', color: 'white', borderRadius: '6px', cursor: 'pointer' }}>
+                                Επόμενο <ChevronRight size={16} />
+                            </button>
+                        ) : (
+                            <button onClick={handleSubmit} disabled={loading} style={{ padding: '10px 20px', border: 'none', background: '#219150', color: 'white', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
+                                {loading ? 'Επεξεργασία...' : <><Check size={16} /> Ολοκλήρωση</>}
+                            </button>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

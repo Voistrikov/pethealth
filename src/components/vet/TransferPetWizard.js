@@ -44,31 +44,41 @@ const TransferPetWizard = ({ currentOwner, pet, onCancel, onComplete }) => {
     const handleTransfer = async () => {
         setLoading(true);
         try {
+            // Deep clone to avoid mutating props/state directly
+            const updatedOldOwner = JSON.parse(JSON.stringify(currentOwner));
+
             // 1. Remove from Old Owner
-            const updatedOldOwner = { ...currentOwner };
-            updatedOldOwner.owner_details.pets = updatedOldOwner.owner_details.pets.filter(p => p.pet_id !== pet.pet_id);
+            if (updatedOldOwner.owner_details && updatedOldOwner.owner_details.pets) {
+                updatedOldOwner.owner_details.pets = updatedOldOwner.owner_details.pets.filter(p => p.pet_id !== pet.pet_id);
+            }
 
             // 2. Add to New Owner
-            const updatedNewOwner = { ...targetOwner };
+            const updatedNewOwner = JSON.parse(JSON.stringify(targetOwner));
             if (!updatedNewOwner.owner_details) updatedNewOwner.owner_details = {};
             if (!updatedNewOwner.owner_details.pets) updatedNewOwner.owner_details.pets = [];
-            updatedNewOwner.owner_details.pets.push(pet);
+
+            // Update pet's owner_id
+            const petToAdd = { ...pet, owner_id: updatedNewOwner.id };
+            updatedNewOwner.owner_details.pets.push(petToAdd);
 
             // API Calls
+            // Update Old Owner
             await fetch(`http://localhost:5000/users/${currentOwner.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(updatedOldOwner)
             });
 
+            // Update New Owner
             await fetch(`http://localhost:5000/users/${targetOwner.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(updatedNewOwner)
             });
 
-            onComplete(updatedNewOwner); // Pass new owner for success msg if needed
+            onComplete(updatedNewOwner); // Pass new owner for success msg
         } catch (err) {
+            console.error("Transfer Error:", err);
             setError('Η μεταβίβαση απέτυχε.');
         } finally {
             setLoading(false);
