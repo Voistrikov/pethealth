@@ -143,7 +143,21 @@ const MissingPetsPage = () => {
         }
     };
 
+
+    const checkDuplicate = () => {
+        return pets.some(p =>
+            p.status === 'missing' && (
+                (p.microchip && formData.microchip && p.microchip === formData.microchip) ||
+                (p.name && formData.name && p.name.trim().toLowerCase() === formData.name.trim().toLowerCase() &&
+                    p.ownerPhone && formData.ownerPhone && p.ownerPhone === formData.ownerPhone)
+            )
+        );
+    };
+    const isDuplicate = checkDuplicate();
+
     const handleSubmit = () => {
+        if (checkDuplicate()) return;
+
         const finalPet = { ...formData, lat: formData.lat || 37.98, lng: formData.lng || 23.72, id: Date.now().toString() };
         fetch('http://localhost:5000/pets', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(finalPet)
@@ -340,7 +354,18 @@ const MissingPetsPage = () => {
                         {step === 4 && (
                             <div style={{ background: '#f5f9ff', padding: '25px', borderRadius: '10px', animation: 'fadeIn 0.5s', border: '1px solid #e3f2fd' }}>
                                 <h3 style={{ marginTop: 0, color: '#1976D2', borderBottom: '1px solid #bbdefb', paddingBottom: '10px' }}>Επιβεβαίωση Στοιχείων</h3>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '15px', marginTop: '15px' }}>
+
+                                {isDuplicate && (
+                                    <div style={{ padding: '15px', background: '#ffebee', color: '#d32f2f', borderRadius: '8px', marginBottom: '20px', border: '1px solid #ef5350', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        <AlertTriangle size={24} />
+                                        <div>
+                                            <strong>Το ζώο αυτό έχει ήδη δηλωθεί ως αγνοούμενο!</strong><br />
+                                            Παρακαλούμε ελέγξτε τη λίστα αγνοουμένων πριν προχωρήσετε. Δεν επιτρέπεται η διπλή καταχώρηση.
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '15px', marginTop: '15px', opacity: isDuplicate ? 0.6 : 1 }}>
                                     <div style={{ fontWeight: 'bold', color: '#555' }}>Τύπος Αναφοράς:</div>
                                     <div style={{ fontWeight: 'bold', color: formData.status === 'missing' ? '#d32f2f' : '#FF9800' }}>{formData.status === 'missing' ? 'ΑΠΩΛΕΙΑ' : 'ΕΥΡΕΣΗ'}</div>
 
@@ -354,7 +379,7 @@ const MissingPetsPage = () => {
                                     <div>{formData.ownerPhone || "-"}</div>
                                 </div>
                                 {formData.image && (
-                                    <div style={{ marginTop: '20px', textAlign: 'center' }}>
+                                    <div style={{ marginTop: '20px', textAlign: 'center', opacity: isDuplicate ? 0.6 : 1 }}>
                                         <img src={formData.image} alt="preview" style={{ maxWidth: '200px', borderRadius: '8px', boxShadow: '0 2px 5px rgba(0,0,0,0.1)' }} />
                                     </div>
                                 )}
@@ -382,11 +407,26 @@ const MissingPetsPage = () => {
                                     {step < 4 ?
                                         <button onClick={() => setStep(step + 1)} disabled={step === 1 && !formData.status} style={{ padding: '10px 20px', borderRadius: '5px', border: 'none', background: step === 1 && !formData.status ? '#ccc' : '#2196F3', color: 'white', cursor: 'pointer' }}>Επόμενο</button>
                                         :
-                                        <button onClick={handleSubmit} style={{ padding: '10px 20px', borderRadius: '5px', border: 'none', background: '#4CAF50', color: 'white', cursor: 'pointer', fontWeight: 'bold', boxShadow: '0 2px 5px rgba(0,0,0,0.2)' }}>Ολοκλήρωση Καταχώρησης</button>
+                                        <button
+                                            onClick={handleSubmit}
+                                            disabled={isDuplicate}
+                                            style={{
+                                                padding: '10px 20px',
+                                                borderRadius: '5px',
+                                                border: 'none',
+                                                background: isDuplicate ? '#ccc' : '#4CAF50',
+                                                color: 'white',
+                                                cursor: isDuplicate ? 'not-allowed' : 'pointer',
+                                                fontWeight: 'bold',
+                                                boxShadow: isDuplicate ? 'none' : '0 2px 5px rgba(0,0,0,0.2)'
+                                            }}>
+                                            Ολοκλήρωση Καταχώρησης
+                                        </button>
                                     }
                                 </>
                             )}
                         </div>
+
                     </div>
                 )
                 }
@@ -562,11 +602,35 @@ const MissingPetsPage = () => {
                                         </div>
                                         <div className="search-box filters-box">
                                             <div className="filters-grid">
-                                                <input className="green-border-input" placeholder="Όνομα" onChange={e => setFilters({ ...filters, name: e.target.value })} />
-                                                <input className="green-border-input" placeholder="Περιοχή" onChange={e => setFilters({ ...filters, location: e.target.value })} />
-                                                <select className="green-border-input" onChange={e => setFilters({ ...filters, species: e.target.value })}><option value="">Όλα τα είδη</option><option value="dog">Σκύλος</option><option value="cat">Γάτα</option><option value="other">Άλλο</option></select>
-                                                <select className="green-border-input" onChange={e => setFilters({ ...filters, gender: e.target.value })}><option value="">Φύλο</option><option value="Αρσενικό">Αρσενικό</option><option value="Θηλυκό">Θηλυκό</option></select>
-                                                <input className="green-border-input" placeholder="Ηλικία (π.χ. 2)" onChange={e => setFilters({ ...filters, age: e.target.value })} />
+                                                <div>
+                                                    <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#555' }}>Όνομα</label>
+                                                    <input className="green-border-input" style={{ width: '100%' }} placeholder="π.χ. Max" onChange={e => setFilters({ ...filters, name: e.target.value })} />
+                                                </div>
+                                                <div>
+                                                    <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#555' }}>Περιοχή</label>
+                                                    <input className="green-border-input" style={{ width: '100%' }} placeholder="π.χ. Αθήνα" onChange={e => setFilters({ ...filters, location: e.target.value })} />
+                                                </div>
+                                                <div>
+                                                    <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#555' }}>Είδος</label>
+                                                    <select className="green-border-input" style={{ width: '100%' }} onChange={e => setFilters({ ...filters, species: e.target.value })}>
+                                                        <option value="">Όλα</option>
+                                                        <option value="dog">Σκύλος</option>
+                                                        <option value="cat">Γάτα</option>
+                                                        <option value="other">Άλλο</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#555' }}>Φύλο</label>
+                                                    <select className="green-border-input" style={{ width: '100%' }} onChange={e => setFilters({ ...filters, gender: e.target.value })}>
+                                                        <option value="">Όλα</option>
+                                                        <option value="Αρσενικό">Αρσενικό</option>
+                                                        <option value="Θηλυκό">Θηλυκό</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#555' }}>Ηλικία</label>
+                                                    <input className="green-border-input" style={{ width: '100%' }} placeholder="π.χ. 2" onChange={e => setFilters({ ...filters, age: e.target.value })} />
+                                                </div>
                                             </div>
                                             <button className="search-btn blue-btn" style={{ marginTop: '15px', width: '100%', justifyContent: 'center', fontSize: '1rem', padding: '10px' }} onClick={handleFilterSearch}><Search size={18} style={{ marginRight: '8px' }} /> Αναζήτηση</button>
                                         </div>
