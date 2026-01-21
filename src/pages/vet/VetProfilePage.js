@@ -7,6 +7,9 @@ import VetNavbar from '../../components/vet/VetNavbar';
 import Breadcrumb from '../../components/Breadcrumb';
 import '../../styles/SubPages.css';
 
+import defaultUserImage from '../../assets/default_user.png';
+
+
 const VetProfilePage = () => {
   const [vet, setVet] = useState(null);
   const [originalVet, setOriginalVet] = useState(null);
@@ -24,6 +27,19 @@ const VetProfilePage = () => {
     thursday: "Πέμπτη", friday: "Παρασκευή", saturday: "Σάββατο", sunday: "Κυριακή"
   };
 
+const [errors, setErrors] = useState({});
+
+const isFormValid =
+  vet &&
+  vet.name &&
+  vet.surname &&
+  vet.afm &&
+  vet.email &&
+  !errors.name &&
+  !errors.surname &&
+  !errors.afm &&
+  !errors.email;
+  
   useEffect(() => {
     const storedUserStr = localStorage.getItem('user');
     if (!storedUserStr) { navigate('/login'); return; }
@@ -58,16 +74,52 @@ const VetProfilePage = () => {
       });
   }, [navigate]);
 
+const validateField = (field, value) => {
+  let error = '';
+
+  if (!value) {
+    error = 'Υποχρεωτικό πεδίο';
+  }
+
+  if ((field === 'name' || field === 'surname') && value && !nameRegex.test(value)) {
+    error = 'Μόνο ελληνικοί ή αγγλικοί χαρακτήρες';
+  }
+
+  if (field === 'afm' && value) {
+    if (!numberRegex.test(value)) error = 'Μόνο αριθμοί';
+    else if (value.length !== 9) error = '9 ψηφία';
+  }
+
+  if (field === 'email' && value && !emailRegex.test(value)) {
+    error = 'Μη έγκυρο email';
+  }
+
+  setErrors(prev => ({ ...prev, [field]: error }));
+};
+
+
   // --- Handlers ---
   const handleChange = (val, path) => {
-    setVet(prev => {
-      const newVet = { ...prev };
-      let current = newVet;
-      for (let i = 0; i < path.length - 1; i++) current = current[path[i]];
-      current[path[path.length - 1]] = val;
-      return newVet;
-    });
-  };
+  const field = path[path.length - 1];
+
+  setVet(prev => {
+    const newVet = { ...prev };
+    let current = newVet;
+    for (let i = 0; i < path.length - 1; i++) current = current[path[i]];
+    current[field] = val;
+    return newVet;
+  });
+
+  validateField(field, val);
+};
+
+const renderError = field =>
+  isEditing && errors[field] && (
+    <div style={{ color: 'red', fontSize: '0.75rem', marginTop: '4px' }}>
+      {errors[field]}
+    </div>
+  );
+
 
   // --- ΝΕΟ: Handler για την επιλογή φωτογραφίας ---
   const handleFileChange = (event) => {
@@ -220,10 +272,22 @@ const VetProfilePage = () => {
       .catch(err => alert("Error saving data"));
   };
 
-  const handleCancel = () => {
-    setVet(JSON.parse(JSON.stringify(originalVet)));
-    setIsEditing(false);
-  };
+  
+
+  
+
+
+  const nameRegex = /^[A-Za-zΑ-Ωα-ωΆΈΉΊΌΎΏάέήίόύώ\s]+$/;
+  const numberRegex = /^[0-9]+$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const handleCancel = () => {
+  setVet(JSON.parse(JSON.stringify(originalVet)));
+  setErrors({});
+  setIsEditing(false);
+};
+
+
 
   if (loading) return <div className="page-container" style={{marginLeft:'250px'}}>Φόρτωση προφίλ...</div>;
   if (!vet) return <div className="page-container" style={{marginLeft:'250px'}}>Ο χρήστης δεν βρέθηκε.</div>;
@@ -244,7 +308,15 @@ const VetProfilePage = () => {
             <div className="actions">
               {isEditing ? (
                 <>
-                  <button className="edit-btn save-btn" onClick={handleSave}><SaveIcon size={18}/> Αποθήκευση</button>
+                  <button
+  className="edit-btn save-btn"
+  onClick={handleSave}
+  disabled={!isFormValid}
+  style={!isFormValid ? { opacity: 0.5, cursor: 'not-allowed' } : {}}
+>
+  <SaveIcon size={18}/> Αποθήκευση
+</button>
+
                   <button className="edit-btn cancel-btn" onClick={handleCancel}><X size={18}/> Ακύρωση</button>
                 </>
               ) : (
@@ -260,7 +332,7 @@ const VetProfilePage = () => {
               <div className="section-title">Φωτογραφία</div>
               <div className="profile-img-box">
                 {/* Αν το vet.avatar είναι κενό, δείχνει το default.png */}
-                <img src={vet.avatar || "/assets/avatars/default_user.png"} alt="Vet Profile" />
+                <img src={vet.avatar || defaultUserImage} alt="Vet Profile" />
                 
                 {isEditing && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px', alignItems: 'center' }}>
@@ -304,19 +376,33 @@ const VetProfilePage = () => {
                   <div className="info-row">
                     <div className="info-label">Όνομα</div>
                     <div className="info-value">
-                      {isEditing ? <input className="edit-input" value={vet.name || ""} onChange={(e) => handleChange(e.target.value, ['name'])} /> : vet.name}
+                      {isEditing
+                                                ? <>
+                                                    <input className="edit-input" value={vet.name} onChange={e => handleChange(e.target.value, ['name'])} />
+                                                    {renderError('name')}
+                                                </>
+                                                : vet.name}
                     </div>
                   </div>
                   <div className="info-row">
                     <div className="info-label">Επώνυμο</div>
                     <div className="info-value">
-                      {isEditing ? <input className="edit-input" value={vet.surname || ""} onChange={(e) => handleChange(e.target.value, ['surname'])} /> : vet.surname}
+                        {isEditing
+                                                ? <>
+                                                    <input className="edit-input" value={vet.surname} onChange={e => handleChange(e.target.value, ['surname'])} />
+                                                    {renderError('surname')}
+                                                </>
+                                                : vet.surname}
                     </div>
                   </div>
                   <div className="info-row">
                     <div className="info-label">ΑΦΜ</div>
                     <div className="info-value">
-                      {isEditing ? <input className="edit-input" value={vet.afm || ""} onChange={(e) => handleChange(e.target.value, ['afm'])} /> : vet.afm}
+                      {isEditing ?
+                      <> <input className="edit-input" value={vet.afm || ""} onChange={(e) => handleChange(e.target.value, ['afm'])} />
+                         {renderError('afm')}
+                      </>
+                       : vet.afm}
                     </div>
                   </div>
                 </div>

@@ -69,12 +69,12 @@ const RegisterOwnerPage = () => {
     if (name === 'password') {
       const hints = [];
       if (!/[A-Za-z]/.test(value)) hints.push('τουλάχιστον ένα γράμμα');
-      if (!/[0-9]/.test(value)) hints.push('τουλάχιστον ένας αριθμός');
-      if (!/[!@#$%^&*(),.?":{}|<>]/.test(value)) hints.push('τουλάχιστον ένας ειδικός χαρακτήρας');
+      if (!/[0-9]/.test(value)) hints.push('τουλάχιστον έναν αριθμό');
+      if (!/[!@#$%^&*(),.?":{}|<>]/.test(value)) hints.push('τουλάχιστον έναν ειδικό χαρακτήρα');
       if (value.length < 8) hints.push('τουλάχιστον 8 χαρακτήρες');
 
       setPasswordHints(hints);
-      error = hints.length > 0 ? 'Δες τα παρακάτω σημεία' : '';
+      error = hints.length > 0 ? 'Ο κωδικός πρέπει να έχει:' : '';
     }
 
     setErrors(prev => ({ ...prev, [name]: error }));

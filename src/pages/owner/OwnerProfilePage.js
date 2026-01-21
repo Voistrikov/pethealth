@@ -6,6 +6,8 @@ import OwnerNavbar from '../../components/owner/OwnerNavbar';
 import Breadcrumb from '../../components/Breadcrumb';
 import '../../styles/SubPages.css';
 
+import defaultUserImage from '../../assets/default_user.png';
+
 const OwnerProfilePage = () => {
     const [user, setUser] = useState(null);
     const [originalUser, setOriginalUser] = useState(null);
@@ -86,7 +88,7 @@ const OwnerProfilePage = () => {
         }).then(() => {
             setOriginalUser(JSON.parse(JSON.stringify(user)));
             setIsEditing(false);
-            alert("Τα στοιχεία ενημερώθηκαν επιτυχώς!");
+           // alert("Τα στοιχεία ενημερώθηκαν επιτυχώς!");
         });
     };
 
@@ -105,6 +107,19 @@ const OwnerProfilePage = () => {
                 {errors[field]}
             </div>
         );
+
+const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const imageUrl = URL.createObjectURL(file);
+
+    setUser(prev => ({
+        ...prev,
+        avatar: imageUrl
+    }));
+};
+
 
     return (
         <div className="landing-container">
@@ -144,7 +159,7 @@ const OwnerProfilePage = () => {
                         <div className="profile-left">
                             <div className="section-title">Φωτογραφία</div>
                             <div className="profile-img-box">
-                                <img src={user.avatar || "/assets/avatars/default_user.png"} alt="Owner Profile" />
+                                <img src={user.avatar || defaultUserImage} alt="Owner Profile" />
                                 {isEditing && (
                                     <>
                                         <button
@@ -162,7 +177,8 @@ const OwnerProfilePage = () => {
                                         >
                                             <Trash2 size={16} /> Αφαίρεση
                                         </button>
-                                        <input ref={fileInputRef} type="file" style={{ display: 'none' }} />
+                                        <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleAvatarChange}/>
+
                                     </>
                                 )}
                             </div>

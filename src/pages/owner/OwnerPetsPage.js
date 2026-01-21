@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Printer, Stethoscope, AlertTriangle, ArrowLeft, Plus } from 'lucide-react';
+import { Printer, Stethoscope, AlertTriangle, ArrowLeft, Plus, CheckCircle } from 'lucide-react';
 
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
@@ -96,19 +96,27 @@ const OwnerPetsPage = () => {
     if (selectedPet) navigate(`/owner/my-appointments/book-appointment/${selectedPet.microchip}`);
   };
 
-  const handleReportMissing = () => {
-    if (!selectedPet) return;
-    let speciesCode = 'other';
-    const s = selectedPet.species?.toLowerCase();
-    if (s === 'σκύλος' || s === 'dog') speciesCode = 'dog';
-    if (s === 'γάτα' || s === 'cat') speciesCode = 'cat';
+  const handleReportClick = (petArg) => {
+    const targetPet = petArg || selectedPet;
+    if (!targetPet) return;
 
-    navigate('/missing-pets', {
-      state: {
-        isReportMode: true,
-        petData: { ...selectedPet, species: speciesCode, ownerPhone: user?.phone, status: 'missing' }
-      }
-    });
+    if (targetPet.status === 'missing') {
+      // Αν είναι ήδη missing -> Πάμε να δηλώσουμε εύρεση (ανοίγουμε τα details του pet στα missing)
+      navigate('/missing-pets', { state: { targetPetId: targetPet.pet_id } });
+    } else {
+      // Αν δεν είναι missing -> Πάμε να δηλώσουμε εξαφάνιση (ανοίγουμε wizard)
+      let speciesCode = 'other';
+      const s = targetPet.species?.toLowerCase();
+      if (s === 'σκύλος' || s === 'dog') speciesCode = 'dog';
+      if (s === 'γάτα' || s === 'cat') speciesCode = 'cat';
+
+      navigate('/missing-pets', {
+        state: {
+          isReportMode: true,
+          petData: { ...targetPet, species: speciesCode, ownerPhone: user?.phone, status: 'missing' }
+        }
+      });
+    }
   };
 
   if (loading) return <div className="loading-screen">Φόρτωση...</div>;
@@ -165,8 +173,16 @@ const OwnerPetsPage = () => {
                 <button onClick={handleBookVisit} style={btnStyle('#00bcd4')}>
                   <Stethoscope size={18} /> Νέα Επίσκεψη
                 </button>
-                <button onClick={handleReportMissing} style={btnStyle('#d32f2f')}>
-                  <AlertTriangle size={18} /> Δήλωση Εξαφάνισης
+                <button onClick={() => handleReportClick(selectedPet)} style={btnStyle(selectedPet.status === 'missing' ? '#fb8c00' : '#d32f2f')}>
+                  {selectedPet.status === 'missing' ? (
+                    <>
+                      <CheckCircle size={18} /> Δήλωση Εύρεσης
+                    </>
+                  ) : (
+                    <>
+                      <AlertTriangle size={18} /> Δήλωση Εξαφάνισης
+                    </>
+                  )}
                 </button>
               </div>
             ) : (
@@ -190,6 +206,7 @@ const OwnerPetsPage = () => {
                   onCardClick={handleCardClick}
                   onHealthRecordClick={handleHealthRecordClick}
                   onVetVisitClick={handleMiniVetVisitClick}
+                  onReportClick={handleReportClick}
                 />
               ))}
             </div>

@@ -6,6 +6,10 @@ import Breadcrumb from '../../components/Breadcrumb';
 import usersData from '../../data/users.json';
 import { useAuth } from '../../components/AuthContext';
 
+import defaultDogImage from '../../assets/default_dog.png';
+import defaultCatImage from '../../assets/default_cat.png';
+import PetImage from '../../assets/pet_info.png';
+
 // --- Helper: Μετατροπή Ελληνικής Ημερομηίας ---
 const parseGreekDate = (dateString) => {
     if (!dateString) return new Date(0);
@@ -36,20 +40,20 @@ const getVisitTypeLabel = (type, originalType) => {
 const OwnerVisitHistoryPage = () => {
     const { user } = useAuth();
     const [allVisits, setAllVisits] = useState([]);
-    
+
     // Filters State
     const [filterPet, setFilterPet] = useState('');
     const [filterType, setFilterType] = useState(''); // Άλλαξε από filterReason σε filterType
     const [filterVet, setFilterVet] = useState('');
 
     // Sorting State
-    const [sortKey, setSortKey] = useState('date'); 
-    const [sortOrder, setSortOrder] = useState('desc'); 
+    const [sortKey, setSortKey] = useState('date');
+    const [sortOrder, setSortOrder] = useState('desc');
 
     useEffect(() => {
         if (!user) return;
         const currentUserData = usersData.users.find(u => u.id === user.id && u.role === 'owner');
-        
+
         if (currentUserData?.owner_details?.pets) {
             let visits = [];
             currentUserData.owner_details.pets.forEach(pet => {
@@ -59,19 +63,19 @@ const OwnerVisitHistoryPage = () => {
                 if (history.vaccines) {
                     history.vaccines.forEach(v => visits.push({
                         id: `vac-${pet.pet_id}-${v.date}-${v.product}`, date: v.date, dateObj: parseGreekDate(v.date),
-                        petName: pet.name, petImage: pet.image, reason: v.product || 'Εμβόλιο', vet: v.vet, type: 'vaccine', originalType: null
+                        petName: pet.name, petImage: pet.image, petSpecies: pet.species, reason: v.product || 'Εμβόλιο', vet: v.vet, type: 'vaccine', originalType: null
                     }));
                 }
                 if (history.exams) {
                     history.exams.forEach(e => visits.push({
                         id: `exam-${pet.pet_id}-${e.date}-${e.reason}`, date: e.date, dateObj: parseGreekDate(e.date),
-                        petName: pet.name, petImage: pet.image, reason: e.reason || 'Γενική Εξέταση', vet: e.vet, type: 'exam', originalType: null
+                        petName: pet.name, petImage: pet.image, petSpecies: pet.species, reason: e.reason || 'Γενική Εξέταση', vet: e.vet, type: 'exam', originalType: null
                     }));
                 }
                 if (history.surgeries) {
                     history.surgeries.forEach(s => visits.push({
                         id: `surg-${pet.pet_id}-${s.date}-${s.type}`, date: s.date, dateObj: parseGreekDate(s.date),
-                        petName: pet.name, petImage: pet.image, reason: s.type || 'Χειρουργική Επέμβαση', vet: s.vet, type: 'surgery', originalType: s.type
+                        petName: pet.name, petImage: pet.image, petSpecies: pet.species, reason: s.type || 'Χειρουργική Επέμβαση', vet: s.vet, type: 'surgery', originalType: s.type
                     }));
                 }
             });
@@ -117,8 +121,8 @@ const OwnerVisitHistoryPage = () => {
     };
 
     const getSortIcon = (key) => {
-        if (sortKey !== key) return <span style={{opacity: 0.3, marginLeft: '5px'}}>⇅</span>;
-        return <span style={{marginLeft: '5px', color: '#0ea5e9'}}>{sortOrder === 'asc' ? '↑' : '↓'}</span>;
+        if (sortKey !== key) return <span style={{ opacity: 0.3, marginLeft: '5px' }}>⇅</span>;
+        return <span style={{ marginLeft: '5px', color: '#0ea5e9' }}>{sortOrder === 'asc' ? '↑' : '↓'}</span>;
     };
 
     const clearFilters = () => {
@@ -131,7 +135,7 @@ const OwnerVisitHistoryPage = () => {
             <Header />
             <Breadcrumb paths={[{ name: "Ιδιοκτήτης", url: "/owner" }, { name: "Τα Ραντεβού μου", url: "/owner/my-appointments" }, { name: "Ιστορικό Επισκέψεων", url: null }]} />
             <VetNavbar />
-            
+
             <div style={styles.content}>
                 <h1 style={styles.title}>Ιστορικό Επισκέψεων</h1>
 
@@ -190,19 +194,27 @@ const OwnerVisitHistoryPage = () => {
                                         <tr key={index} style={index % 2 === 0 ? styles.rowEven : styles.rowOdd}>
                                             <td style={styles.td}>
                                                 <div style={styles.dateBox}>
-                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginRight: '8px', color: '#6b7280'}}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '8px', color: '#6b7280' }}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                                                     {visit.date}
                                                 </div>
                                             </td>
                                             <td style={styles.td}>
                                                 <div style={styles.petCell}>
-                                                    <img src={visit.petImage || "/assets/pets/default-pet.png"} alt={visit.petName} style={styles.petImage} onError={(e) => {e.target.onerror = null; e.target.src="/assets/pets/default-pet.png"}} />
+                                                    <img
+                                                        src={visit.petImage || (visit.petSpecies === 'dog' ? defaultDogImage : (visit.petSpecies === 'cat' ? defaultCatImage : PetImage))}
+                                                        alt={visit.petName}
+                                                        style={styles.petImage}
+                                                        onError={(e) => {
+                                                            e.target.onerror = null;
+                                                            e.target.src = visit.petSpecies === 'dog' ? defaultDogImage : (visit.petSpecies === 'cat' ? defaultCatImage : PetImage);
+                                                        }}
+                                                    />
                                                     <span style={styles.petName}>{visit.petName}</span>
                                                 </div>
                                             </td>
                                             <td style={styles.td}>
                                                 <div style={styles.reasonCell}>
-                                                    <span style={{...styles.badge, backgroundColor: styleInfo.bg, color: styleInfo.color}}>{styleInfo.label}</span>
+                                                    <span style={{ ...styles.badge, backgroundColor: styleInfo.bg, color: styleInfo.color }}>{styleInfo.label}</span>
                                                     <span style={styles.reasonText}>{visit.reason}</span>
                                                 </div>
                                             </td>
@@ -234,7 +246,7 @@ const styles = {
     pageContainer: { backgroundColor: '#f8f9fa', minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f8f9fa' },
     content: { maxWidth: '1200px', margin: '0 auto', width: '100%', padding: '30px 20px', flex: 1, marginLeft: '260px', marginTop: '-10px', boxSizing: 'border-box' },
     title: { fontSize: '2.5rem', fontWeight: '700', marginLeft: '10px', marginBottom: '10px', color: '#87CEEB', },
-    
+
     filtersContainer: { display: 'flex', gap: '15px', marginBottom: '25px', backgroundColor: '#fff', padding: '20px', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', alignItems: 'flex-end', flexWrap: 'wrap' },
     filterGroup: { display: 'flex', flexDirection: 'column', gap: '5px' },
     filterLabel: { fontSize: '0.85rem', fontWeight: '600', color: '#4b5563' },
@@ -244,17 +256,17 @@ const styles = {
     tableContainer: { backgroundColor: '#ffffff', borderRadius: '16px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', overflow: 'hidden', border: '1px solid #e5e7eb' },
     table: { width: '100%', borderCollapse: 'collapse', textAlign: 'left' },
     headerRow: { backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb' },
-    
+
     // Updated Header Styles for Sorting
-    thClickable: { 
-        padding: '16px 24px', 
-        fontSize: '0.95rem', 
-        fontWeight: '600', 
-        color: '#374151', 
-        textTransform: 'uppercase', 
+    thClickable: {
+        padding: '16px 24px',
+        fontSize: '0.95rem',
+        fontWeight: '600',
+        color: '#374151',
+        textTransform: 'uppercase',
         letterSpacing: '0.05em',
-        cursor: 'pointer', 
-        userSelect: 'none', 
+        cursor: 'pointer',
+        userSelect: 'none',
         transition: 'background-color 0.2s'
     },
     thContent: {
