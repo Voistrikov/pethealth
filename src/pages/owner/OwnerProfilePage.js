@@ -6,6 +6,8 @@ import OwnerNavbar from '../../components/owner/OwnerNavbar';
 import Breadcrumb from '../../components/Breadcrumb';
 import '../../styles/SubPages.css';
 
+import defaultUserImage from '../../assets/default_user.png';
+
 const OwnerProfilePage = () => {
     const [user, setUser] = useState(null);
     const [originalUser, setOriginalUser] = useState(null);
@@ -157,7 +159,7 @@ const handleAvatarChange = (e) => {
                         <div className="profile-left">
                             <div className="section-title">Φωτογραφία</div>
                             <div className="profile-img-box">
-                                <img src={user.avatar || "/assets/avatars/default_user.png"} alt="Owner Profile" />
+                                <img src={user.avatar || defaultUserImage} alt="Owner Profile" />
                                 {isEditing && (
                                     <>
                                         <button

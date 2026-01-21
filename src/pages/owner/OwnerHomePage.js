@@ -134,7 +134,7 @@ const OwnerHomePage = () => {
               <>
                 <div className="hero-content-area">
                   <h1 className="dashboard-title">Καλώς ήρθατε, {ownerData.name}!</h1>
-                  <p style={{ color: '#666', fontSize: '1.1rem' }}>Διαχείριση λογαριασμού και κατοικιδίων.</p>
+                  {/* <p style={{ color: '#666', fontSize: '1.1rem' }}>Διαχείριση λογαριασμού και κατοικιδίων.</p> */}
 
                   {myPets.length > 0 ? (
                     <div className="carousel-wrapper">

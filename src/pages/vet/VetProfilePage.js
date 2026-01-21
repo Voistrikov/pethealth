@@ -7,6 +7,7 @@ import VetNavbar from '../../components/vet/VetNavbar';
 import Breadcrumb from '../../components/Breadcrumb';
 import '../../styles/SubPages.css';
 
+import defaultUserImage from '../../assets/default_user.png';
 
 
 const VetProfilePage = () => {
@@ -331,7 +332,7 @@ const handleCancel = () => {
               <div className="section-title">Φωτογραφία</div>
               <div className="profile-img-box">
                 {/* Αν το vet.avatar είναι κενό, δείχνει το default.png */}
-                <img src={vet.avatar || "/assets/avatars/default_user.png"} alt="Vet Profile" />
+                <img src={vet.avatar || defaultUserImage} alt="Vet Profile" />
                 
                 {isEditing && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px', alignItems: 'center' }}>
