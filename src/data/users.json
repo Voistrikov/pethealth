@@ -363,6 +363,21 @@
                 }
               ]
             }
+          },
+          {
+            "name": "Luna",
+            "species": "dog",
+            "breed": "Λαμπραντόρ",
+            "gender": "female",
+            "microchip": "482630984643761",
+            "color": "Καφέ",
+            "birth_date": "2025-07-16",
+            "weight_kg": "Μικρό (< 10 κιλά)",
+            "image": "https://facts.uk/wp-content/uploads/2020/08/facts-about-labradors-2.jpg",
+            "pet_id": "pet_1769012530660_ir70f",
+            "owner_id": "u4",
+            "medical_history": [],
+            "vaccinations": []
           }
         ]
       },
@@ -947,25 +962,6 @@
       "lng": 23.73
     },
     {
-      "id": "p_kaltsas",
-      "name": "Κάλτσας",
-      "species": "dog",
-      "breed": "Ημίαιμο",
-      "microchip": "553628900032567",
-      "status": "missing",
-      "location": "Διόνυσος",
-      "lat": 38.1,
-      "lng": 23.89,
-      "ownerPhone": "6979573553",
-      "image": "/assets/pets/kaltsas.png",
-      "size": "Μεσαίο (10 - 25 κιλά)",
-      "gender": "male",
-      "color": "Μαύρο",
-      "age": "1 έτους",
-      "hair": "Κοντό",
-      "date": "13/11/2025"
-    },
-    {
       "id": "p_princess",
       "name": "Πριγκίπισσα",
       "species": "dog",
@@ -1002,6 +998,87 @@
       "age": "2 ετών",
       "hair": "Κοντό",
       "date": "07/11/2025"
+    },
+    {
+      "id": "1769014452695",
+      "name": "Κάλτσας",
+      "species": "dog",
+      "breed": "Ημίαιμο",
+      "microchip": "553628900032567",
+      "location": "Ελευθερίου Βενιζέλου, Ψυχικό",
+      "ownerPhone": "6979573553",
+      "image": "/assets/pets/kaltsas.png",
+      "status": "missing",
+      "lat": 38.01325645571934,
+      "lng": 23.772031686743652,
+      "size": "Μεσαίο (10-25kg)",
+      "gender": "Αρσενικό",
+      "color": "Μαύρο",
+      "age": "",
+      "hair": "",
+      "date": "2026-01-21",
+      "pet_id": "p_kaltsas",
+      "birth_date": "2024-05-20",
+      "weight_kg": "Μεσαίο (10 - 25 κιλά)",
+      "coat": "Κοντό",
+      "neutered": true,
+      "medical_history": {
+        "vaccines": [
+          {
+            "id": 1,
+            "date": "27 Ιουνίου 2024",
+            "product": "Nobivac DHPPi",
+            "reason": "-",
+            "vet": "Α. Γεωργόπουλος",
+            "next": "27 Ιουλίου 2024"
+          },
+          {
+            "id": 2,
+            "date": "25 Ιουλίου 2024",
+            "product": "VERSICAN Plus L4R",
+            "reason": "Αντιλυσσικό",
+            "vet": "Α. Γεωργόπουλος",
+            "next": "25 Ιουλίου 2025"
+          },
+          {
+            "id": 5,
+            "date": "13 Νοεμβρίου 2024",
+            "product": "VERSIGUARD Rabies",
+            "reason": "Αντιλυσσικό",
+            "vet": "Α. Γεωργόπουλος",
+            "next": "13 Νοεμβρίου 2025"
+          },
+          {
+            "date": "15 Ιανουαρίου 2026",
+            "vet": "Δρ. Ελπινίκη Πορτοκάλογλου",
+            "next": "17 Ιανουαρίου 2026",
+            "product": "VERSIGUARD Rabies"
+          }
+        ],
+        "surgeries": [
+          {
+            "id": 1,
+            "date": "19 Φεβρουαρίου 2025",
+            "type": "Στείρωση",
+            "vet": "Α. Γεωργόπουλος"
+          }
+        ],
+        "exams": [
+          {
+            "id": 1,
+            "date": "15 Φεβρουαρίου 2025",
+            "reason": "Γενική Εξέταση Αίματος",
+            "vet": "Α. Γεωργόπουλος",
+            "next": "15 Φεβρουαρίου 2027"
+          },
+          {
+            "date": "15 Ιανουαρίου 2026",
+            "vet": "Δρ. Μαρία Κτηνοτρόφου",
+            "next": "-",
+            "reason": "Γενική Εξέταση"
+          }
+        ]
+      }
     }
   ],
   "sightings": [
@@ -1226,6 +1303,44 @@
         "comments": ""
       },
       "cancelledBy": "owner"
+    },
+    {
+      "id": "e34c",
+      "vetId": "u1",
+      "ownerId": "u2",
+      "petName": "Μπέλα",
+      "title": "(Ε) Δενδροπούλου",
+      "start": "2026-01-24T10:00:00.000Z",
+      "end": "2026-01-24T10:30:00.000Z",
+      "type": "vaccine",
+      "status": "pending",
+      "details": {
+        "ownerName": "Κλαίρη",
+        "ownerSurname": "Δενδροπούλου",
+        "petType": "cat",
+        "petMicrochip": "941000011122233",
+        "visitType": "vaccine",
+        "comments": ""
+      }
+    },
+    {
+      "id": "a08f",
+      "vetId": "u1",
+      "ownerId": "u3",
+      "petName": "Μαρσαλία",
+      "title": "(Ε) Περικαψύλιος",
+      "start": "2026-01-23T14:30:00.000Z",
+      "end": "2026-01-23T15:00:00.000Z",
+      "type": "vaccine",
+      "status": "pending",
+      "details": {
+        "ownerName": "Γουλιέλμος",
+        "ownerSurname": "Περικαψύλιος",
+        "petType": "cat",
+        "petMicrochip": "900987654321002",
+        "visitType": "vaccine",
+        "comments": ""
+      }
     }
   ],
   "reviews": [

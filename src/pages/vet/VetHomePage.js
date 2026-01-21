@@ -170,10 +170,7 @@ const VetHomePage = () => {
                                     />
                                 </div>
                             </div>
-
-                            <Link to="/add-pet" className="new-pet-btn" style={{ textDecoration: 'none', marginTop: '30px', marginLeft: '30px' }}>
-                                <Plus size={20} /> Νέο Κατοικίδιο
-                            </Link>
+                           
                         </div>
 
                         <div className="hero-image-area">
