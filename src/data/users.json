@@ -908,7 +908,9 @@
       "species": "cat",
       "breed": "Ευρωπαϊκή",
       "color": "Άσπρο/Μαύρο",
-      "gender": "male",
+      "gender": "Αρσενικό",
+      "age": "5 ετών",
+      "size": "Μικρό (< 10 κιλά)",
       "birth_date": "2021-02-15",
       "microchip": "941000055566677",
       "weight_kg": "Μικρό (< 10 κιλά)",
@@ -933,7 +935,9 @@
       "species": "dog",
       "breed": "Beagle",
       "color": "Τρίχρωμο",
-      "gender": "male",
+      "gender": "Αρσενικό",
+      "age": "5 ετών",
+      "size": "Μεσαίο (10-25 κιλά)",
       "birth_date": "2020-05-10",
       "microchip": "941000022233344",
       "weight_kg": "Μεσαίο (10-25 κιλά)",
@@ -958,7 +962,9 @@
       "species": "dog",
       "breed": "Poodle",
       "color": "Λευκό",
-      "gender": "male",
+      "gender": "Αρσενικό",
+      "age": "7 ετών",
+      "size": "Μικρό (< 10 κιλά)",
       "birth_date": "2018-08-20",
       "microchip": "941000088899900",
       "weight_kg": "Μικρό (< 10 κιλά)",
@@ -989,7 +995,7 @@
       "ownerPhone": "6971234567",
       "image": "/assets/pets/princess.png",
       "size": "Μεγάλο (> 25 κιλά)",
-      "gender": "female",
+      "gender": "Θηλυκό",
       "color": "Καφέ/Λευκό",
       "age": "3 ετών",
       "hair": "Κοντό",
@@ -1026,10 +1032,10 @@
       "status": "missing",
       "lat": 38.01325645571934,
       "lng": 23.772031686743652,
-      "size": "Μεσαίο (10-25kg)",
+      "size": "Μεσαίο (10-25 κιλά)",
       "gender": "Αρσενικό",
       "color": "Μαύρο",
-      "age": "",
+      "age": "1.5 ετών",
       "hair": "",
       "date": "2026-01-21",
       "pet_id": "p_kaltsas",
@@ -1107,10 +1113,10 @@
       "status": "missing",
       "lat": 37.97667816877359,
       "lng": 23.741093343744392,
-      "size": "Μικρό (<10kg)",
+      "size": "Μικρό (< 10 κιλά)",
       "gender": "Θηλυκό",
       "color": "Άσπρο",
-      "age": "",
+      "age": "1 έτους",
       "hair": "",
       "date": "2026-01-21",
       "birth_date": "2024-10-23",
@@ -1398,6 +1404,44 @@
         "visitType": "vaccine",
         "comments": ""
       }
+    },
+    {
+      "id": "e107",
+      "vetId": "u1",
+      "ownerId": "u2",
+      "petName": "Μπρούνο",
+      "title": "(Ε) Δενδροπούλου",
+      "start": "2026-03-21T09:00:00.000Z",
+      "end": "2026-03-21T09:30:00.000Z",
+      "type": "vaccine",
+      "status": "confirmed",
+      "details": {
+        "ownerName": "Κλαίρη",
+        "ownerSurname": "Δενδροπούλου",
+        "petType": "dog",
+        "petMicrochip": "941000022233344",
+        "visitType": "vaccine",
+        "comments": ""
+      }
+    },
+    {
+      "id": "d9b4",
+      "vetId": "u1",
+      "ownerId": "u4",
+      "petName": "Κάλτσας",
+      "title": "(Δ) Αυγουλόπουλος",
+      "start": "2026-03-19T09:00:00.000Z",
+      "end": "2026-03-19T09:30:00.000Z",
+      "type": "exam",
+      "status": "pending",
+      "details": {
+        "ownerName": "Κωνσταντίνος",
+        "ownerSurname": "Αυγουλόπουλος",
+        "petType": "dog",
+        "petMicrochip": "553628900032567",
+        "visitType": "exam",
+        "comments": ""
+      }
     }
   ],
   "reviews": [
@@ -1428,5 +1472,6 @@
       "date": "2026-01-17",
       "id": "41c1"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
