@@ -1192,7 +1192,7 @@
     {
       "id": "86c9",
       "vetId": "u1",
-      "date": "2026-01-21",
+      "date": "2026-03-21",
       "startTime": "10:00",
       "endTime": "10:30",
       "ownerName": "Κωνσταντίνος",
@@ -1202,8 +1202,8 @@
       "petMicrochip": "553628900032567",
       "visitType": "vaccine",
       "comments": "",
-      "start": "2026-01-21T08:00:00.000Z",
-      "end": "2026-01-21T08:30:00.000Z",
+      "start": "2026-03-21T08:00:00.000Z",
+      "end": "2026-03-21T08:30:00.000Z",
       "status": "cancelled",
       "isAppointment": true,
       "title": "(Ε) Αυγουλόπουλος",
@@ -1212,7 +1212,7 @@
     {
       "id": "9a95",
       "vetId": "u1",
-      "date": "2026-01-20",
+      "date": "2026-03-20",
       "startTime": "13:00",
       "endTime": "20:00",
       "ownerName": "",
@@ -1222,8 +1222,8 @@
       "petMicrochip": "",
       "visitType": "surgery",
       "comments": "",
-      "start": "2026-01-20T11:00:00.000Z",
-      "end": "2026-01-20T18:00:00.000Z",
+      "start": "2026-03-20T11:00:00.000Z",
+      "end": "2026-03-20T18:00:00.000Z",
       "status": "cancelled",
       "isAppointment": true,
       "title": "(Χ) φφφ",
@@ -1232,7 +1232,7 @@
     {
       "id": "2834",
       "vetId": "u1",
-      "date": "2026-01-20",
+      "date": "2026-03-20",
       "startTime": "09:30",
       "endTime": "12:30",
       "ownerName": "",
@@ -1242,8 +1242,8 @@
       "petMicrochip": "",
       "visitType": "exam",
       "comments": "",
-      "start": "2026-01-20T07:30:00.000Z",
-      "end": "2026-01-20T10:30:00.000Z",
+      "start": "2026-03-20T07:30:00.000Z",
+      "end": "2026-03-20T10:30:00.000Z",
       "status": "cancelled",
       "isAppointment": true,
       "title": "(Δ) φ",
@@ -1252,7 +1252,7 @@
     {
       "id": "f0d2",
       "vetId": "u1",
-      "date": "2026-01-22",
+      "date": "2026-03-22",
       "startTime": "09:00",
       "endTime": "17:00",
       "ownerName": "",
@@ -1262,32 +1262,12 @@
       "petMicrochip": "",
       "visitType": "vaccine",
       "comments": "",
-      "start": "2026-01-22T07:00:00.000Z",
-      "end": "2026-01-22T15:00:00.000Z",
+      "start": "2026-03-22T07:00:00.000Z",
+      "end": "2026-03-22T15:00:00.000Z",
       "status": "cancelled",
       "isAppointment": true,
       "title": "(Ε) ααα",
       "cancelledBy": "vet"
-    },
-    {
-      "id": "454c",
-      "vetId": "u1",
-      "ownerId": "u4",
-      "petName": "Κάλτσας",
-      "title": "(Ε) Αυγουλόπουλος",
-      "start": "2026-01-21T17:00:00.000Z",
-      "end": "2026-01-21T17:30:00.000Z",
-      "type": "vaccine",
-      "status": "cancelled",
-      "details": {
-        "ownerName": "Κωνσταντίνος",
-        "ownerSurname": "Αυγουλόπουλος",
-        "petType": "dog",
-        "petMicrochip": "553628900032567",
-        "visitType": "vaccine",
-        "comments": ""
-      },
-      "cancelledBy": "owner"
     },
     {
       "id": "5027",
@@ -1295,8 +1275,8 @@
       "ownerId": "u3",
       "petName": "Βίκτωρ",
       "title": "(Ε) Περικαψύλιος",
-      "start": "2026-01-20T10:30:00.000Z",
-      "end": "2026-01-20T11:00:00.000Z",
+      "start": "2026-03-20T10:30:00.000Z",
+      "end": "2026-03-20T11:00:00.000Z",
       "type": "vaccine",
       "status": "confirmed",
       "details": {
@@ -1314,8 +1294,8 @@
       "ownerId": "u4",
       "petName": "Κάλτσας",
       "title": "(Ε) Αυγουλόπουλος",
-      "start": "2026-01-21T09:00:00.000Z",
-      "end": "2026-01-21T09:30:00.000Z",
+      "start": "2026-03-21T09:00:00.000Z",
+      "end": "2026-03-21T09:30:00.000Z",
       "type": "vaccine",
       "status": "cancelled",
       "details": {
@@ -1329,11 +1309,9 @@
       "cancelledBy": "owner"
     },
     {
-      "id": "dc0b",
-      "vetId": "u1",
-      "date": "2026-01-19",
-      "startTime": "18:30",
-      "endTime": "19:00",
+      "date": "2026-03-20",
+      "startTime": "16:00",
+      "endTime": "16:30",
       "ownerName": "",
       "ownerSurname": "sss",
       "petType": "dog",
@@ -1341,10 +1319,12 @@
       "petMicrochip": "",
       "visitType": "vaccine",
       "comments": "",
-      "start": "2026-01-19T16:30:00.000Z",
-      "end": "2026-01-19T17:00:00.000Z",
-      "status": "confirmed",
+      "start": "2026-03-20T14:00:00.000Z",
+      "end": "2026-03-20T14:30:00.000Z",
+      "id": "dc0b",
+      "vetId": "u1",
       "isAppointment": true,
+      "status": "confirmed",
       "title": "(Ε) sss"
     },
     {
@@ -1353,8 +1333,8 @@
       "ownerId": "u4",
       "petName": "Κάλτσας",
       "title": "(Ε) Αυγουλόπουλος",
-      "start": "2026-01-22T11:30:00.000Z",
-      "end": "2026-01-22T12:00:00.000Z",
+      "start": "2026-03-22T11:30:00.000Z",
+      "end": "2026-03-22T12:00:00.000Z",
       "type": "vaccine",
       "status": "cancelled",
       "details": {
@@ -1373,8 +1353,8 @@
       "ownerId": "u2",
       "petName": "Μπέλα",
       "title": "(Ε) Δενδροπούλου",
-      "start": "2026-01-24T10:00:00.000Z",
-      "end": "2026-01-24T10:30:00.000Z",
+      "start": "2026-03-24T10:00:00.000Z",
+      "end": "2026-03-24T10:30:00.000Z",
       "type": "vaccine",
       "status": "pending",
       "details": {
@@ -1392,8 +1372,8 @@
       "ownerId": "u3",
       "petName": "Μαρσαλία",
       "title": "(Ε) Περικαψύλιος",
-      "start": "2026-01-23T14:30:00.000Z",
-      "end": "2026-01-23T15:00:00.000Z",
+      "start": "2026-03-23T14:30:00.000Z",
+      "end": "2026-03-23T15:00:00.000Z",
       "type": "vaccine",
       "status": "pending",
       "details": {
@@ -1406,6 +1386,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "e107",
       "vetId": "u1",
       "ownerId": "u2",
@@ -1434,14 +1415,50 @@
       "end": "2026-03-19T09:30:00.000Z",
       "type": "exam",
       "status": "pending",
+=======
+      "vetId": "u1",
+      "ownerId": "u4",
+      "petName": "Κάλτσας",
+      "title": "(Ε) Αυγουλόπουλος",
+      "start": "2026-03-28T10:30:00.000Z",
+      "end": "2026-03-28T11:00:00.000Z",
+      "type": "vaccine",
+      "status": "confirmed",
+>>>>>>> bbca3cffa531559f87607c29a3d19404b8c7495b
       "details": {
         "ownerName": "Κωνσταντίνος",
         "ownerSurname": "Αυγουλόπουλος",
         "petType": "dog",
         "petMicrochip": "553628900032567",
+<<<<<<< HEAD
         "visitType": "exam",
         "comments": ""
       }
+=======
+        "visitType": "vaccine",
+        "comments": ""
+      },
+      "id": "4EmCqzs"
+    },
+    {
+      "vetId": "u1",
+      "date": "2026-03-30",
+      "startTime": "09:30",
+      "endTime": "10:00",
+      "ownerName": "",
+      "ownerSurname": "Αυγουλόπουλος",
+      "petType": "cat",
+      "petName": "",
+      "petMicrochip": "",
+      "visitType": "exam",
+      "comments": "",
+      "start": "2026-03-30T07:30:00.000Z",
+      "end": "2026-03-30T08:00:00.000Z",
+      "status": "confirmed",
+      "isAppointment": true,
+      "title": "(Δ) Αυγουλόπουλος",
+      "id": "O4xbmFY"
+>>>>>>> bbca3cffa531559f87607c29a3d19404b8c7495b
     }
   ],
   "reviews": [
@@ -1452,7 +1469,7 @@
       "ownerName": "Γουλιέλμος Περικαψύλιος",
       "stars": 5,
       "text": "Πραγματικά θεσπέσια!",
-      "date": "2026-01-16"
+      "date": "2026-03-16"
     },
     {
       "id": "1d1c",
@@ -1461,7 +1478,7 @@
       "ownerName": "Κωνσταντίνος Αυγουλόπουλος",
       "stars": 4,
       "text": "Οι υπηρεσίες ήταν καλές αλλά χρειάστηκε να περιμένω, \nελπίζω να μην ξαναγίνει αυτό Ελπινίκη!",
-      "date": "2026-01-17"
+      "date": "2026-03-17"
     },
     {
       "vetId": "u6",
@@ -1469,7 +1486,7 @@
       "ownerName": "Κωνσταντίνος Α.",
       "stars": 3,
       "text": "",
-      "date": "2026-01-17",
+      "date": "2026-03-17",
       "id": "41c1"
     }
   ],
