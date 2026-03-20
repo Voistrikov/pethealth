@@ -1386,7 +1386,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "e107",
       "vetId": "u1",
       "ownerId": "u2",
@@ -1415,7 +1414,16 @@
       "end": "2026-03-19T09:30:00.000Z",
       "type": "exam",
       "status": "pending",
-=======
+      "details": {
+        "ownerName": "Κωνσταντίνος",
+        "ownerSurname": "Αυγουλόπουλος",
+        "petType": "dog",
+        "petMicrochip": "553628900032567",
+        "visitType": "exam",
+        "comments": ""
+      }
+    },
+    {
       "vetId": "u1",
       "ownerId": "u4",
       "petName": "Κάλτσας",
@@ -1424,17 +1432,11 @@
       "end": "2026-03-28T11:00:00.000Z",
       "type": "vaccine",
       "status": "confirmed",
->>>>>>> bbca3cffa531559f87607c29a3d19404b8c7495b
       "details": {
         "ownerName": "Κωνσταντίνος",
         "ownerSurname": "Αυγουλόπουλος",
         "petType": "dog",
         "petMicrochip": "553628900032567",
-<<<<<<< HEAD
-        "visitType": "exam",
-        "comments": ""
-      }
-=======
         "visitType": "vaccine",
         "comments": ""
       },
@@ -1458,7 +1460,6 @@
       "isAppointment": true,
       "title": "(Δ) Αυγουλόπουλος",
       "id": "O4xbmFY"
->>>>>>> bbca3cffa531559f87607c29a3d19404b8c7495b
     }
   ],
   "reviews": [

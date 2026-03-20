@@ -185,36 +185,30 @@ const HomePage = () => {
                   <div className="pet-info">
                     <h3>{pet.name}</h3>
 
-                    <div className="info-row">
-                      <MapPin size={16} className="icon" />
-                      <span>{pet.location}</span>
+                    <div style={{
+                      marginTop: '2px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '2px',
+                      fontSize: '0.9rem',
+                      color: '#666'
+                    }}>
+                      {pet.location && (
+                        <div><span style={{ fontWeight: '600', color: '#555' }}>Τοποθεσία:</span> {pet.location}</div>
+                      )}
+                      {pet.date && (
+                        <div><span style={{ fontWeight: '600', color: '#555' }}>Ημερομηνία:</span> {pet.date}</div>
+                      )}
+                      {pet.age && (
+                        <div><span style={{ fontWeight: '600', color: '#555' }}>Ηλικία:</span> {pet.age}</div>
+                      )}
+                      {pet.size && (
+                        <div><span style={{ fontWeight: '600', color: '#555' }}>Μέγεθος:</span> {pet.size}</div>
+                      )}
+                      {pet.gender && (
+                        <div><span style={{ fontWeight: '600', color: '#555' }}>Φύλο:</span> {pet.gender}</div>
+                      )}
                     </div>
-
-                    <div className="info-row">
-                      <Calendar size={16} className="icon" />
-                      <span>{pet.date}</span>
-                    </div>
-
-                    {(pet.age || pet.size || pet.gender) && (
-                      <div style={{
-                        marginTop: '2px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '2px',
-                        fontSize: '0.9rem',
-                        color: '#666'
-                      }}>
-                        {pet.age && (
-                          <div><span style={{ fontWeight: '600', color: '#555' }}>Ηλικία:</span> {pet.age}</div>
-                        )}
-                        {pet.size && (
-                          <div><span style={{ fontWeight: '600', color: '#555' }}>Μέγεθος:</span> {pet.size}</div>
-                        )}
-                        {pet.gender && (
-                          <div><span style={{ fontWeight: '600', color: '#555' }}>Φύλο:</span> {pet.gender}</div>
-                        )}
-                      </div>
-                    )}
 
                     <button className="report-btn" onClick={() => handleReportClick(pet)}>
                       Αναφορά Εύρεσης
