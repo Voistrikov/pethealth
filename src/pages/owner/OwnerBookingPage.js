@@ -222,7 +222,7 @@ const OwnerBookingPage = () => {
                 <div style={styles.headerRow}>
                     <h3 style={styles.stepTitle}>{title}</h3>
                     {!showAllVets && (
-                        <button onClick={() => setShowAllVets(true)} style={styles.outlineBtn}>
+                        <button onClick={() => navigate('/owner/my-appointments/find-vet')} style={styles.outlineBtn}>
                             <Search size={16} /> Εύρεση Νέου
                         </button>
                     )}

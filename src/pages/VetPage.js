@@ -34,7 +34,8 @@ const VetPage = () => {
       points: [
         "Δες τον Κτηνιατρικό Φάκελο του ασθενή σου και πρόσθεσε εμβολιασμούς, διαγνωστικές εξετάσεις και επεμβάσεις",
         "Ο ασθενής σου δεν έχει Κτηνιατρικό Φάκελο; Δημιούργησέ του εσύ εύκολα και γρήγορα"
-      ]
+      ],
+      link: "vet/my-patient"
     },
     {
       id: 2,
@@ -45,7 +46,8 @@ const VetPage = () => {
       points: [
         "Από τη στιγμή που εγγράφεσαι στο pethealth αποκτάς δημοσιευμένο προφίλ στη σελίδα μας",
         "Ο καλύτερος τρόπος να σε βρουν οι μελλοντικοί σου πελάτες"
-      ]
+      ],
+      link: "/vet/my-profile"
     },
     {
       id: 3,
@@ -57,7 +59,8 @@ const VetPage = () => {
         "Κλείσε εύκολα και γρήγορα ραντεβού για τους πελάτες σου",
         "Αποδέξου, ακύρωσε ή επαναπρογραμμάτισε ραντεβού",
         "Πρόβαλε τα στοιχεία του κάθε ραντεβού με ένα κλικ"
-      ]
+      ],
+      link: "/vet/my-appointments"
     }
   ];
 
@@ -128,29 +131,31 @@ const VetPage = () => {
 
       <main className="main-content landing-page-content">
 
-        {/* --- FEATURES LIST --- */}
-        <div className="landing-features-list">
-          {vetFeatures.map((feature) => (
-            <div key={feature.id} className="landing-feature-item">
-              <div className="landing-feature-icon" >
-                <img src={feature.icon} alt="feature icon" />
-              </div>
-              <div className="landing-feature-text">
-                <h3>
-                  {feature.titlePart1}
-                  <span className="text-green">{feature.titleHighlight}</span>
-                  {feature.titlePart2}
-                </h3>
-                <ul className="landing-feature-bullets">
-                  {feature.points.map((point, index) => (
-                    <li key={index}>
-                      <span className="bullet-star">★</span> {point}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
+        {/* Cards */}
+        <div className="features-section">
+          <div className="features-container">
+            {vetFeatures.map((feature) => (
+              <Link key={feature.id} to={feature.link} className="feature-card">
+                <div className="feature-icon-wrapper" >
+                  <img src={feature.icon} alt="feature icon" />
+                </div>
+                <div className="feature-content">
+                  <h3>
+                    {feature.titlePart1}
+                    <span className="text-green">{feature.titleHighlight}</span>
+                    {feature.titlePart2}
+                  </h3>
+                  <ul className="landing-feature-bullets">
+                    {feature.points.map((point, index) => (
+                      <li key={index}>
+                        <span className="bullet-star">★</span> {point}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
 
         {/* --- FAQ SECTION --- */}

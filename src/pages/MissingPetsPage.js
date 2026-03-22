@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
+import missingPetHeroImage from '../assets/missing_pets_hero.png';
 import { Search, MapPin, Phone, Plus, AlertTriangle, CheckCircle, Check, ArrowLeft, Upload, Calendar, User, Map as MapIcon, FileText, HelpCircle } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -12,6 +13,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Breadcrumb from '../components/Breadcrumb';
 import { useAuth } from '../components/AuthContext';
+import '../styles/HomePages.css';
 import '../styles/MissingPetsPage.css';
 
 // Fix Leaflet Icons
@@ -237,7 +239,7 @@ const MissingPetsPage = () => {
 
     // --- BREADCRUMBS ---
     const getBreadcrumbs = () => {
-        const crumbs = [{ name: "Αρχική", url: "/" }, { name: "Αγνοούμενα & Ευρεθέντα", url: "/missing-pets" }];
+        const crumbs = [{ name: "Αρχική", url: "/" }, { name: "Αγνοούμενα Κατοικίδια", url: "/missing-pets" }];
 
         if (isReporting) {
             crumbs.push({ name: "Νέα Αναφορά", url: null });
@@ -256,19 +258,44 @@ const MissingPetsPage = () => {
             <Header />
             <Breadcrumb paths={getBreadcrumbs()} />
 
-            <main className="main-content missing-pets-content">
+            {/* --- HERO SECTION --- */}
+            {!isReporting && !isFoundWizardOpen && !selectedPet && (
+                <div className="landing-hero-container" style={{ marginBottom: '0' }}>
+                    <div className="landing-hero-image" style={{ backgroundImage: `url(${missingPetHeroImage})` }}></div>
+                    <div className="landing-hero-content">
+                        {/* Τίτλος */}
+                        <h1 className="hero-title" style={{ marginBottom: '20px' }}>
+                            <span className="text-green">Εντόπισε το χαμένο σου κατοικίδιο,</span>
+                            <br />
+                            <span className="text-dark">με τη βοήθεια όλων μας.</span>
+                        </h1>
+                        {/* Υπότιτλος & CTA */}
+                        <div className="hero-cta-group" style={{ marginLeft: '-300px' }}>
+                            <p className="cta-subtitle">
+                                Έχασες ή βρήκες κάποιο ζωάκι;
+                            </p>
+                            <button className="landing-signup-btn" onClick={() => setIsReporting(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 25px', fontWeight: 'bold' }}>
+                                <Plus size={20} strokeWidth={3} /> Νέα Αναφορά
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <main className="main-content missing-pets-content" style={{ marginTop: '-2rem' }}>
 
                 {/* === 1. REPORT WIZARD (ΝΕΑ ΑΓΓΕΛΙΑ - ΒΕΛΤΙΩΜΕΝΟ) === */}
                 {isReporting && (
                     <div className="wizard-container" style={{ maxWidth: '800px', margin: '0 auto', background: 'white', padding: '40px', borderRadius: '15px' }}>
+                        <h2 style={{ textAlign: 'center', marginBottom: '35px', color: '#2c3e50', fontSize: '1.8rem', fontWeight: 'bold' }}>Αναφορά Απώλειας / Εύρεσης</h2>
 
                         {/* Progress Bar με Εικονίδια και Κείμενο */}
                         <div className="wizard-progress" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '30px', position: 'relative' }}>
                             {[
-                                { num: 1, icon: <HelpCircle size={18} />, label: 'Επιλογή' },
-                                { num: 2, icon: <FileText size={18} />, label: 'Πληροφορίες' },
-                                { num: 3, icon: <MapIcon size={18} />, label: 'Τοποθεσία' },
-                                { num: 4, icon: <Check size={18} />, label: 'Υποβολή' }
+                                { num: 1, icon: <HelpCircle size={18} />, label: 'Κατηγορία Αναφοράς' },
+                                { num: 2, icon: <FileText size={18} />, label: 'Στοιχεία Ζώου' },
+                                { num: 3, icon: <MapIcon size={18} />, label: 'Τοποθεσία & Επικοινωνία' },
+                                { num: 4, icon: <Check size={18} />, label: 'Έλεγχος & Καταχώρηση' }
                             ].map(s => (
                                 <div key={s.num} style={{ zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                     <div style={{ width: '35px', height: '35px', borderRadius: '50%', background: step >= s.num ? '#2196F3' : '#e0e0e0', color: step >= s.num ? 'white' : '#777', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>{s.icon}</div>
@@ -280,7 +307,7 @@ const MissingPetsPage = () => {
 
                         {/* Τίτλος Βήματος */}
                         <h2 style={{ textAlign: 'center', marginBottom: '20px', color: '#1976D2' }}>
-                            {step === 1 && "Βήμα 1: Τι συνέβη;"}
+                            {step === 1 && "Βήμα 1: Κατηγορία Αναφοράς"}
                             {step === 2 && "Βήμα 2: Στοιχεία Ζώου"}
                             {step === 3 && "Βήμα 3: Τοποθεσία & Επικοινωνία"}
                             {step === 4 && "Βήμα 4: Έλεγχος & Καταχώρηση"}
@@ -583,56 +610,89 @@ const MissingPetsPage = () => {
                             {!selectedPet && (
                                 <>
                                     {/* Action Bar */}
-                                    <div className="action-bar-container" style={{ display: 'flex', justifyContent: 'space-between', padding: '15px', background: 'white', borderRadius: '12px', marginBottom: '20px' }}>
-                                        <div style={{ display: 'flex', gap: '10px' }}>
-                                            <button onClick={() => { setViewMode('missing'); setCurrentPage(1); }} style={{ padding: '10px 20px', borderRadius: '30px', border: 'none', background: viewMode === 'missing' ? '#d32f2f' : '#eee', color: viewMode === 'missing' ? 'white' : '#555', cursor: 'pointer', fontWeight: 'bold', display: 'flex', gap: '5px', alignItems: 'center' }}><AlertTriangle size={18} /> Χάθηκαν</button>
-                                            <button onClick={() => { setViewMode('found'); setCurrentPage(1); }} style={{ padding: '10px 20px', borderRadius: '30px', border: 'none', background: viewMode === 'found' ? '#FF9800' : '#eee', color: viewMode === 'found' ? 'white' : '#555', cursor: 'pointer', fontWeight: 'bold', display: 'flex', gap: '5px', alignItems: 'center' }}><CheckCircle size={18} /> Ευρέθηκαν (Αναζητούν Ιδιοκτήτη)</button>
+                                    <div className="action-bar-container" style={{ display: 'flex', justifyContent: 'center', padding: '10px', marginBottom: '35px' }}>
+                                        <div style={{ display: 'flex', gap: '20px' }}>
+                                            <button onClick={() => { setViewMode('missing'); setCurrentPage(1); }} style={{ padding: '15px 35px', fontSize: '1.2rem', borderRadius: '40px', border: 'none', background: viewMode === 'missing' ? '#d32f2f' : '#f5f5f5', color: viewMode === 'missing' ? 'white' : '#555', cursor: 'pointer', fontWeight: 'bold', display: 'flex', gap: '10px', alignItems: 'center', boxShadow: viewMode === 'missing' ? '0 4px 15px rgba(211, 47, 47, 0.4)' : 'none', transition: 'all 0.3s ease' }}><AlertTriangle size={22} /> Δηλώσεις Απώλειας</button>
+                                            <button onClick={() => { setViewMode('found'); setCurrentPage(1); }} style={{ padding: '15px 35px', fontSize: '1.2rem', borderRadius: '40px', border: 'none', background: viewMode === 'found' ? '#FF9800' : '#f5f5f5', color: viewMode === 'found' ? 'white' : '#555', cursor: 'pointer', fontWeight: 'bold', display: 'flex', gap: '10px', alignItems: 'center', boxShadow: viewMode === 'found' ? '0 4px 15px rgba(255, 152, 0, 0.4)' : 'none', transition: 'all 0.3s ease' }}><CheckCircle size={22} /> Αναφορές Εντοπισμού </button>
                                         </div>
-                                        <button onClick={() => setIsReporting(true)} style={{ padding: '10px 20px', background: '#2196F3', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 'bold' }}><Plus size={18} /> Νέα Αναφορά</button>
                                     </div>
 
                                     {/* Search & Grid */}
-                                    <div className="search-section-wrapper">
-                                        <div className="search-box microchip-box">
-                                            <h3>Αναζήτηση Microchip</h3>
-                                            <div className="input-group">
-                                                <input className="green-border-input" placeholder="Αριθμός..." value={microchipSearch} onChange={e => setMicrochipSearch(e.target.value)} />
-                                                <button className="search-btn blue-btn" onClick={() => { setFilteredPets(pets.filter(p => p.microchip.includes(microchipSearch))); setCurrentPage(1); }}><Search size={16} /></button>
+                                    <div className="search-section-wrapper" style={{ gap: '25px', marginBottom: '40px' }}>
+                                        <div className="search-box microchip-box" style={{ background: 'white', borderRadius: '15px', padding: '25px', boxShadow: '0 8px 20px rgba(0,0,0,0.04)', border: '1px solid #f0f0f0' }}>
+                                            <h3 style={{ fontSize: '1.3rem', color: '#2c3e50', marginBottom: '20px', borderBottom: '2px solid #87CEEB', paddingBottom: '10px', display: 'block' }}>Αναζήτηση Microchip</h3>
+                                            <div className="input-group" style={{ position: 'relative', marginTop: '10px', display: 'block' }}>
+                                                <input
+                                                    className="green-border-input"
+                                                    placeholder="Πληκτρολογήστε Αριθμό..."
+                                                    value={microchipSearch}
+                                                    onChange={e => setMicrochipSearch(e.target.value)}
+                                                    style={{ border: '1px solid #e0e0e0', padding: '10px 14px', borderRadius: '10px', fontSize: '0.95rem', backgroundColor: '#f8f9fa', transition: 'all 0.3s ease', outline: 'none', boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)', width: '100%', boxSizing: 'border-box' }}
+                                                    onFocus={e => e.target.style.borderColor = '#87CEEB'}
+                                                    onBlur={e => e.target.style.borderColor = '#e0e0e0'}
+                                                />
+                                                <button
+                                                    className="search-btn"
+                                                    onClick={() => { setFilteredPets(pets.filter(p => p.microchip.includes(microchipSearch))); setCurrentPage(1); }}
+                                                    style={{ position: 'absolute', right: '4px', top: '50%', transform: 'translateY(-50%)', marginTop: '0', borderRadius: '8px', padding: '8px 12px', background: '#FF9800', border: 'none', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                                                    <Search size={16} />
+                                                </button>
                                             </div>
                                         </div>
-                                        <div className="search-box filters-box">
-                                            <div className="filters-grid">
+                                        <div className="search-box filters-box" style={{ background: 'white', borderRadius: '15px', padding: '25px', boxShadow: '0 8px 20px rgba(0,0,0,0.04)', border: '1px solid #f0f0f0' }}>
+                                            <h3 style={{ fontSize: '1.3rem', color: '#2c3e50', marginBottom: '20px', borderBottom: '2px solid #329576', paddingBottom: '10px', display: 'block' }}>Γενική Αναζήτηση</h3>
+                                            <div className="filters-grid" style={{ gap: '20px' }}>
                                                 <div>
-                                                    <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#555' }}>Όνομα</label>
-                                                    <input className="green-border-input" style={{ width: '100%' }} placeholder="π.χ. Max" onChange={e => setFilters({ ...filters, name: e.target.value })} />
+                                                    <label style={{ fontSize: '0.85rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#7f8c8d', marginBottom: '8px', display: 'block' }}>Ονομα</label>
+                                                    <input className="green-border-input" style={{ width: '80%', border: '1px solid #e0e0e0', padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem', backgroundColor: '#f8f9fa', outline: 'none', transition: 'all 0.2s' }} placeholder="π.χ. Max" value={filters.name || ''} onChange={e => setFilters({ ...filters, name: e.target.value })} onFocus={e => e.target.style.borderColor = '#329576'} onBlur={e => e.target.style.borderColor = '#e0e0e0'} />
                                                 </div>
                                                 <div>
-                                                    <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#555' }}>Περιοχή</label>
-                                                    <input className="green-border-input" style={{ width: '100%' }} placeholder="π.χ. Αθήνα" onChange={e => setFilters({ ...filters, location: e.target.value })} />
+                                                    <label style={{ fontSize: '0.85rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#7f8c8d', marginBottom: '8px', display: 'block' }}>Περιοχη</label>
+                                                    <input className="green-border-input" style={{ width: '80%', border: '1px solid #e0e0e0', padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem', backgroundColor: '#f8f9fa', outline: 'none', transition: 'all 0.2s' }} placeholder="π.χ. Αθήνα" value={filters.location || ''} onChange={e => setFilters({ ...filters, location: e.target.value })} onFocus={e => e.target.style.borderColor = '#329576'} onBlur={e => e.target.style.borderColor = '#e0e0e0'} />
+                                                </div>
+                                                <div style={{ padding: '4px 0', alignSelf: 'center' }}>
+                                                    <label style={{ fontSize: '0.85rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#7f8c8d', marginBottom: '10px', display: 'block' }}>Ειδος</label>
+                                                    <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                                                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.95rem', color: '#2c3e50', fontWeight: '500' }}>
+                                                            <input type="radio" name="species" value="" checked={!filters.species || filters.species === ''} onChange={e => setFilters({ ...filters, species: e.target.value })} style={{ accentColor: '#329576', width: '18px', height: '18px', cursor: 'pointer' }} />
+                                                            Όλα
+                                                        </label>
+                                                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.95rem', color: '#2c3e50', fontWeight: '500' }}>
+                                                            <input type="radio" name="species" value="dog" checked={filters.species === 'dog'} onChange={e => setFilters({ ...filters, species: e.target.value })} style={{ accentColor: '#329576', width: '18px', height: '18px', cursor: 'pointer' }} />
+                                                            Σκύλος
+                                                        </label>
+                                                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.95rem', color: '#2c3e50', fontWeight: '500' }}>
+                                                            <input type="radio" name="species" value="cat" checked={filters.species === 'cat'} onChange={e => setFilters({ ...filters, species: e.target.value })} style={{ accentColor: '#329576', width: '18px', height: '18px', cursor: 'pointer' }} />
+                                                            Γάτα
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div style={{ padding: '4px 0', alignSelf: 'center' }}>
+                                                    <label style={{ fontSize: '0.85rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#7f8c8d', marginBottom: '10px', display: 'block' }}>Φυλο</label>
+                                                    <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                                                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.95rem', color: '#2c3e50', fontWeight: '500' }}>
+                                                            <input type="radio" name="gender" value="" checked={!filters.gender || filters.gender === ''} onChange={e => setFilters({ ...filters, gender: e.target.value })} style={{ accentColor: '#329576', width: '18px', height: '18px', cursor: 'pointer' }} />
+                                                            Όλα
+                                                        </label>
+                                                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.95rem', color: '#2c3e50', fontWeight: '500' }}>
+                                                            <input type="radio" name="gender" value="Αρσενικό" checked={filters.gender === 'Αρσενικό'} onChange={e => setFilters({ ...filters, gender: e.target.value })} style={{ accentColor: '#329576', width: '18px', height: '18px', cursor: 'pointer' }} />
+                                                            Αρσενικό
+                                                        </label>
+                                                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.95rem', color: '#2c3e50', fontWeight: '500' }}>
+                                                            <input type="radio" name="gender" value="Θηλυκό" checked={filters.gender === 'Θηλυκό'} onChange={e => setFilters({ ...filters, gender: e.target.value })} style={{ accentColor: '#329576', width: '18px', height: '18px', cursor: 'pointer' }} />
+                                                            Θηλυκό
+                                                        </label>
+                                                    </div>
                                                 </div>
                                                 <div>
-                                                    <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#555' }}>Είδος</label>
-                                                    <select className="green-border-input" style={{ width: '100%' }} onChange={e => setFilters({ ...filters, species: e.target.value })}>
-                                                        <option value="">Όλα</option>
-                                                        <option value="dog">Σκύλος</option>
-                                                        <option value="cat">Γάτα</option>
-                                                        <option value="other">Άλλο</option>
-                                                    </select>
-                                                </div>
-                                                <div>
-                                                    <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#555' }}>Φύλο</label>
-                                                    <select className="green-border-input" style={{ width: '100%' }} onChange={e => setFilters({ ...filters, gender: e.target.value })}>
-                                                        <option value="">Όλα</option>
-                                                        <option value="Αρσενικό">Αρσενικό</option>
-                                                        <option value="Θηλυκό">Θηλυκό</option>
-                                                    </select>
-                                                </div>
-                                                <div>
-                                                    <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#555' }}>Ηλικία</label>
-                                                    <input className="green-border-input" style={{ width: '100%' }} placeholder="π.χ. 2" onChange={e => setFilters({ ...filters, age: e.target.value })} />
+                                                    <label style={{ fontSize: '0.85rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#7f8c8d', marginBottom: '8px', display: 'block' }}>Ηλικια</label>
+                                                    <input className="green-border-input" style={{ width: '80%', border: '1px solid #e0e0e0', padding: '10px 14px', borderRadius: '8px', fontSize: '0.95rem', backgroundColor: '#f8f9fa', outline: 'none', transition: 'all 0.2s' }} placeholder="π.χ. 2" value={filters.age || ''} onChange={e => setFilters({ ...filters, age: e.target.value })} onFocus={e => e.target.style.borderColor = '#329576'} onBlur={e => e.target.style.borderColor = '#e0e0e0'} />
                                                 </div>
                                             </div>
-                                            <button className="search-btn blue-btn" style={{ marginTop: '15px', width: '100%', justifyContent: 'center', fontSize: '1rem', padding: '10px' }} onClick={handleFilterSearch}><Search size={18} style={{ marginRight: '8px' }} /> Αναζήτηση</button>
+                                            <div style={{ display: 'flex', gap: '15px', marginTop: '25px' }}>
+                                                <button className="search-btn" style={{ flex: 1, justifyContent: 'center', fontSize: '1.05rem', padding: '10px', borderRadius: '10px', background: '#f5f5f5', color: '#555', border: '1px solid #e0e0e0', transition: 'all 0.3s ease' }} onClick={() => { setFilters({ name: '', location: '', species: '', gender: '', age: '' }); setFilteredPets(pets); setCurrentPage(1); }} onMouseOver={e => { e.currentTarget.style.background = '#ebebeb'; e.currentTarget.style.transform = 'translateY(-2px)' }} onMouseOut={e => { e.currentTarget.style.background = '#f5f5f5'; e.currentTarget.style.transform = 'translateY(0)' }}>Εκκαθάριση</button>
+                                                <button className="search-btn blue-btn" style={{ flex: 2, border: 'none', justifyContent: 'center', fontSize: '1.05rem', padding: '10px', borderRadius: '10px', background: 'var(--primary-green)', boxShadow: '0 4px 12px rgba(50, 149, 118, 0.3)', transition: 'all 0.3s ease' }} onClick={handleFilterSearch} onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}><Search size={20} style={{ marginRight: '8px' }} /> Αναζήτηση</button>
+                                            </div>
                                         </div>
                                     </div>
 

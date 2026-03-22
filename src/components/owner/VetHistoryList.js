@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, CheckCircle } from 'lucide-react';
 
+import defaultUser from '../../assets/default_user.png';
+
 const VetHistoryList = ({ user, allVets, onSelect, selectedVetId }) => {
   const [historyVets, setHistoryVets] = useState([]);
 
@@ -55,10 +57,10 @@ const VetHistoryList = ({ user, allVets, onSelect, selectedVetId }) => {
           }}
         >
           <img 
-            src={vet.avatar || "/assets/default-user.png"} 
+            src={vet.avatar || defaultUser} 
             alt="vet" 
             style={styles.vetAvatar} 
-            onError={(e)=>{e.target.onerror=null; e.target.src="/assets/default-user.png"}}
+            onError={(e)=>{e.target.onerror=null; e.target.src=defaultUser}}
           />
           <div style={{flex:1}}>
             <div style={styles.cardTitle}>Δρ. {vet.name} {vet.surname}</div>

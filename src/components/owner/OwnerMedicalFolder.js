@@ -299,7 +299,7 @@ const OwnerMedicalFolder = ({ selectedPet, owner, onSavePet, defaultTab = 'info'
       {/* 2. PRINT VIEW */}
       <div className="print-view">
          <div className="print-only-header">
-            <h1>ΙΑΤΡΙΚΟΣ ΦΑΚΕΛΟΣ</h1>
+            <h1>ΚΤΗΝΙΑΤΡΙΚΟΣ ΦΑΚΕΛΟΣ</h1>
             <h3>Ασθενής: {selectedPet.name} | Ιδιοκτήτης: {owner ? `${owner.name} ${owner.surname}` : '-'}</h3>
          </div>
 

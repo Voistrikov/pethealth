@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Star, Send, AlertCircle } from 'lucide-react';
 
+import defaultUser from '../../assets/default_user.png';
+
 const formatOwnerName = (user, type) => {
     if (!user) return 'Ανώνυμος';
     const n = user.name || '';
@@ -58,10 +60,10 @@ const VetReviewForm = ({ vet, user, initialReview, onSubmit, onCancel }) => {
         <div style={styles.container}>
             <div style={styles.vetHeader}>
                 <img 
-                    src={vet.avatar || "/assets/default-user.png"} 
+                    src={vet.avatar || defaultUser} 
                     alt="vet" 
                     style={styles.vetAvatar}
-                    onError={(e)=>{e.target.onerror=null; e.target.src="/assets/default-user.png"}}
+                    onError={(e)=>{e.target.onerror=null; e.target.src=defaultUser}}
                 />
                 <div>
                     <h2 style={{margin:0, color:'#333'}}>

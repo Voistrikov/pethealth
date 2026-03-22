@@ -50,12 +50,22 @@ const getVetRating = (vetId) => {
     return sum / vetReviews.length;
 };
 
+const locationOptions = [
+  "Αθήνα", "Θεσσαλονίκη", "Αργυρούπολη", "Γλυφάδα", "Κηφισιά", 
+  "Περιστέρι", "Χολαργός", "Καλαμαριά", "Άλιμος"
+];
+const specialtyOptions = [
+  "Κτηνίατρος", "Χειρουργική", "Οδοντίατρος", "Παθολογία"
+];
+
 const OwnerFindVetPage = () => {
   const [vets, setVets] = useState([]);
   
   // --- States Φίλτρων ---
   const [locationFilter, setLocationFilter] = useState('');
   const [specialtyFilter, setSpecialtyFilter] = useState('');
+  const [showLocationSelect, setShowLocationSelect] = useState(false);
+  const [showSpecialtySelect, setShowSpecialtySelect] = useState(false);
   const [dayFilter, setDayFilter] = useState('');
   const [timeFilter, setTimeFilter] = useState('');
   const [ratingFilter, setRatingFilter] = useState('0'); // Νέο φίλτρο βαθμολογίας
@@ -151,31 +161,76 @@ const OwnerFindVetPage = () => {
           {/* --- Περιοχή Φίλτρων --- */}
           <div style={styles.filtersContainer}>
             
-            <div style={styles.filterGroup}>
+            <div style={{...styles.filterGroup, position: 'relative'}}>
                 <label style={styles.label}>Πόλη / Περιοχή</label>
-                <select value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} style={styles.select}>
-                  <option value="">Όλες οι περιοχές</option>
-                  <option value="Αθήνα">Αθήνα</option>
-                  <option value="Θεσσαλονίκη">Θεσσαλονίκη</option>
-                  <option value="Αργυρούπολη">Αργυρούπολη</option>
-                  <option value="Γλυφάδα">Γλυφάδα</option>
-                  <option value="Κηφισιά">Κηφισιά</option>
-                  <option value="Περιστέρι">Περιστέρι</option>
-                  <option value="Χολαργός">Χολαργός</option>
-                  <option value="Καλαμαριά">Καλαμαριά</option>
-                  <option value="Άλιμος">Άλιμος</option>
-                </select>
+                <input 
+                  type="text"
+                  value={locationFilter} 
+                  onChange={(e) => {
+                    setLocationFilter(e.target.value);
+                    setShowLocationSelect(true);
+                  }}
+                  onFocus={() => setShowLocationSelect(true)}
+                  onBlur={() => setTimeout(() => setShowLocationSelect(false), 200)}
+                  placeholder="Πόλη ή περιοχή..." 
+                  style={styles.input}
+                />
+                <div style={{...styles.customDropdown, display: showLocationSelect ? 'block' : 'none'}}>
+                  {locationOptions.filter(loc => loc.toLowerCase().includes(locationFilter.toLowerCase())).length > 0 ? (
+                    locationOptions
+                      .filter(loc => loc.toLowerCase().includes(locationFilter.toLowerCase()))
+                      .map((loc, idx) => (
+                        <div 
+                          key={idx} 
+                          style={styles.dropdownItem} 
+                          onMouseDown={() => {
+                            setLocationFilter(loc);
+                            setShowLocationSelect(false);
+                          }}
+                        >
+                          {loc}
+                        </div>
+                      ))
+                  ) : (
+                    <div style={{...styles.dropdownItem, color: '#aaa'}}>Δεν βρέθηκαν αποτελέσματα</div>
+                  )}
+                </div>
             </div>
 
-            <div style={styles.filterGroup}>
+            <div style={{...styles.filterGroup, position: 'relative'}}>
                 <label style={styles.label}>Ειδικότητα</label>
-                <select value={specialtyFilter} onChange={(e) => setSpecialtyFilter(e.target.value)} style={styles.select}>
-                  <option value="">Όλες οι ειδικότητες</option>
-                  <option value="Κτηνίατρος">Κτηνίατρος (Γενικό)</option>
-                  <option value="Χειρουργική">Χειρουργική</option>
-                  <option value="Οδοντίατρος">Οδοντίατρος Ζώων</option>
-                  <option value="Παθολογία">Παθολογία</option>
-                </select>
+                <input 
+                  type="text"
+                  value={specialtyFilter} 
+                  onChange={(e) => {
+                    setSpecialtyFilter(e.target.value);
+                    setShowSpecialtySelect(true);
+                  }}
+                  onFocus={() => setShowSpecialtySelect(true)}
+                  onBlur={() => setTimeout(() => setShowSpecialtySelect(false), 200)}
+                  placeholder="Ειδικότητα..." 
+                  style={styles.input}
+                />
+                <div style={{...styles.customDropdown, display: showSpecialtySelect ? 'block' : 'none'}}>
+                  {specialtyOptions.filter(spec => spec.toLowerCase().includes(specialtyFilter.toLowerCase())).length > 0 ? (
+                    specialtyOptions
+                      .filter(spec => spec.toLowerCase().includes(specialtyFilter.toLowerCase()))
+                      .map((spec, idx) => (
+                        <div 
+                          key={idx} 
+                          style={styles.dropdownItem} 
+                          onMouseDown={() => {
+                            setSpecialtyFilter(spec);
+                            setShowSpecialtySelect(false);
+                          }}
+                        >
+                          {spec}
+                        </div>
+                      ))
+                  ) : (
+                    <div style={{...styles.dropdownItem, color: '#aaa'}}>Δεν βρέθηκαν αποτελέσματα</div>
+                  )}
+                </div>
             </div>
 
             <div style={styles.filterGroup}>
@@ -281,6 +336,31 @@ const styles = {
   filtersContainer: { display: 'flex', gap: '15px', marginBottom: '30px', flexWrap: 'wrap', alignItems: 'flex-end', backgroundColor: '#fff', padding: '20px', borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', border: '1px solid #e0e0e0' },
   filterGroup: { display: 'flex', flexDirection: 'column', gap: '6px', flex: 1, minWidth: '130px' },
   label: { fontSize: '0.8rem', fontWeight: '700', color: '#555', textTransform: 'uppercase', letterSpacing: '0.5px' },
+  
+  customDropdown: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    backgroundColor: '#fff',
+    border: '1px solid #cbd5e1',
+    borderTop: 'none',
+    borderBottomLeftRadius: '8px',
+    borderBottomRightRadius: '8px',
+    maxHeight: '230px', /* Shows approx 5-6 items before scrolling */
+    overflowY: 'auto',
+    zIndex: 10,
+    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+    margin: 0,
+    padding: 0
+  },
+  dropdownItem: {
+    padding: '12px 14px',
+    cursor: 'pointer',
+    borderBottom: '1px solid #f1f5f9',
+    fontSize: '0.95rem',
+    color: '#333'
+  },
   input: { padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none', width: '100%', boxSizing: 'border-box', height: '44px' },
   select: { padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: 'white', fontSize: '0.95rem', outline: 'none', cursor: 'pointer', width: '100%', boxSizing: 'border-box', height: '44px' },
   
