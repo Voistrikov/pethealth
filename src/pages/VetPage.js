@@ -129,7 +129,7 @@ const VetPage = () => {
         </div>
       </div>
 
-      <main className="main-content landing-page-content">
+      <main className="main-content landing-page-content" style={{ marginTop: '-2rem' }}>
 
         {/* Cards */}
         <div className="features-section">

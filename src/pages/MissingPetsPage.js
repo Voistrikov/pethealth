@@ -46,6 +46,11 @@ const MissingPetsPage = () => {
     const location = useLocation();
     const { user } = useAuth();
 
+    // Scroll to top on page load
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
+
     // --- STATE ---
     const [pets, setPets] = useState([]);
     const [filteredPets, setFilteredPets] = useState([]);
@@ -54,6 +59,13 @@ const MissingPetsPage = () => {
     const itemsPerPage = 6;
 
     const [selectedPet, setSelectedPet] = useState(null);
+
+    // Auto-scroll to top when a pet ad is opened
+    useEffect(() => {
+        if (selectedPet) {
+            window.scrollTo(0, 0);
+        }
+    }, [selectedPet]);
 
     // Filters
     const [microchipSearch, setMicrochipSearch] = useState('');
@@ -711,7 +723,7 @@ const MissingPetsPage = () => {
                                                             <h4>{pet.name}</h4>
                                                             <div style={{ fontSize: '0.9rem', color: '#666' }}><MapPin size={14} /> {pet.location}</div>
                                                             <div style={{ fontSize: '0.9rem', color: '#666' }}><Calendar size={14} /> {pet.date || '-'}</div>
-                                                            <button style={{ marginTop: '10px', padding: '5px 10px', background: pet.status === 'found' ? '#FF9800' : '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%' }}>Προβολή Προφίλ</button>
+                                                            <button style={{ marginTop: '10px', padding: '5px 10px', background: pet.status === 'found' ? '#FF9800' : '#d32f2f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%' }}>Προβολή Αγγελίας</button>
                                                         </div>
                                                     </div>
                                                 ))}
@@ -742,7 +754,7 @@ const MissingPetsPage = () => {
                             {/* Detail View */}
                             {selectedPet && (
                                 <div className="pet-detail-view" style={{ maxWidth: '1000px', margin: '0 auto', padding: '20px' }}>
-                                    <button onClick={() => setSelectedPet(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '20px', color: '#666', fontSize: '1rem' }}>
+                                    <button onClick={() => setSelectedPet(null)} style={{ marginTop: '30px', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '20px', color: '#666', fontSize: '1rem' }}>
                                         <ArrowLeft size={20} /> Επιστροφή στη λίστα
                                     </button>
 
