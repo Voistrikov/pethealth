@@ -46,7 +46,7 @@ const OwnerPage = () => {
       points: [
         "Επίλεξε τον Κτηνίατρο που επιθυμείς από τους εγγεγραμμένους επαγγελματίες μας και κλείσε ραντεβού εύκολα και γρήγορα"
       ],
-      link: "/vet"
+      link: "/owner/my-appointments/find-vet"
     },
     {
       id: 3,
@@ -57,7 +57,8 @@ const OwnerPage = () => {
       points: [
         "Ενημερώσου για τους επόμενους εμβολιασμούς του κατοικιδίου σου",
         "Κλείσε, ακύρωσε ή επαναπρογραμμάτισε ραντεβού με τον Κτηνίατρο της επιλογής σου"
-      ]
+      ],
+      link: "/owner/my-appointments"
     }
   ];
 
@@ -129,7 +130,7 @@ const OwnerPage = () => {
         <div className="features-section">
           <div className="features-container">
             {ownerFeatures.map((feature) => (
-              <Link key={feature.id} to="/testing-page" className="feature-card">
+              <Link key={feature.id} to={feature.link} className="feature-card">
                 <div className="feature-icon-wrapper">
                   <img src={feature.icon} alt="feature icon" />
                 </div>

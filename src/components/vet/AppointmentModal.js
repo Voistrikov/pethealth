@@ -45,7 +45,22 @@ const AppointmentModal = ({ isOpen, onClose, onSave, selectedSlot, apiError, pre
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    
+    setFormData(prev => {
+      const updated = { ...prev, [name]: value };
+      
+      // Αυτόματη αλλαγή διάρκειας σε 3 ώρες για χειρουργεία
+      if (name === 'visitType' && value === 'surgery' && updated.startTime) {
+        const startMoment = moment(`${updated.date || moment().format('YYYY-MM-DD')}T${updated.startTime}`);
+        updated.endTime = startMoment.add(3, 'hours').format('HH:mm');
+      } else if (name === 'startTime' && updated.visitType === 'surgery' && value) {
+        const startMoment = moment(`${updated.date || moment().format('YYYY-MM-DD')}T${value}`);
+        updated.endTime = startMoment.add(3, 'hours').format('HH:mm');
+      }
+      
+      return updated;
+    });
+    
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: null }));
   };
 

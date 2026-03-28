@@ -93,7 +93,7 @@ const OwnerHomePage = () => {
         .hero-image-area { flex: 1; display: flex; align-items: center; justify-content: center; }
         .hero-image-area img { max-width: 100%; height: auto; object-fit: contain; max-height: 400px; }
 
-        .dashboard-title { font-size: 3rem; font-weight: 700; margin-bottom: 10px; color: #87CEEB; }
+        .dashboard-title { font-size: 3rem; font-weight: 700; margin-bottom: 10px; color: #87CEEB; margin-top: 0px; }
         
         /* Carousel Styles */
         .carousel-wrapper { position: relative; display: flex; align-items: center; margin-top: 30px; }
