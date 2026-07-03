@@ -1,90 +1,105 @@
-# npm install
+# 🐾 Pethealth
 
-npm install @fullcalendar/react @fullcalendar/daygrid @fullcalendar/timegrid @fullcalendar/list @fullcalendar/interaction react-icons
+![React](https://img.shields.io/badge/React-19.0-blue?logo=react&logoColor=white)
+![React Router](https://img.shields.io/badge/React_Router-v7-red?logo=react-router&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Active-success)
 
-npm install lucide-react
+## 📖 Project Overview
+**Pethealth** is a comprehensive, digital pet health management platform developed as a university software engineering project. Designed to serve as a modern centralized hub (analogous to national pet registries), it connects **Pet Owners** and **Veterinarians**. The platform facilitates seamless pet health tracking, secure ownership transfers, appointment scheduling, and features a robust missing pet recovery system.
 
-npm install leaflet react-leaflet
+---
 
-npm install react-to-print
+## ✨ Features
 
-npm install react-big-calendar moment
+### 🔍 Common & Public Platforms
+* **Missing Pets Portal:** A dedicated, fully functional hub with active lost and found listings.
+* **Interactive Reporting Wizard:** A multi-step form to report missing or found pets, equipped with strict validation to prevent duplicate entries for the same pet.
+* **Advanced Search & Filtering:** Filter missing pets by type, status, and precise location.
+* **Dynamic Landing Page:** Real-time data integration (fetching directly from the JSON database) to showcase active pets, replacing static placeholders, alongside a beautifully styled FAQ section.
 
-npm install react-calendar moment
+### 🧑‍💼 For Pet Owners
+* **Owner Onboarding:** A smart, multi-step registration wizard featuring input validation, photo uploads, and session memory across steps.
+* **Profile Management:** A dedicated dashboard for owners to view and edit personal and contact information.
+* **Returned Pet Declaration:** A specialized form allowing owners to officially mark a previously lost pet as "found and safe," instantly updating the database status.
+* **Appointment Booking:** Streamlined interface for finding clinics and scheduling veterinary appointments.
 
-# json-server
+### 🩺 For Veterinarians
+* **Vet Onboarding:** Specialized registration wizard tailored for veterinary professionals.
+* **Patient Search & Registration:** A comprehensive patient search interface with quick-access shortcuts to register new pets (including photo upload capabilities).
+* **Secure Ownership Transfer:** A formalized system for vets to initiate and complete the secure transfer of a pet from one owner to another.
+* **Appointment Management:** Detailed views for upcoming consultations, calendar schedules, patient history, and scheduling.
 
+---
+
+## 🛠️ Tech Stack & Dependencies
+
+* **Frontend Framework:** React (v19)
+* **Routing:** React Router Dom (v7)
+* **Maps & Geolocation:** Leaflet & React-Leaflet
+* **Scheduling & Calendars:** FullCalendar & React Big Calendar
+* **Document Generation:** `react-to-print` (for generating official pet health booklets)
+* **Icons & UI Elements:** Lucide React & React Icons
+* **Backend / Database:** `json-server` (Mock REST API) serving data from `src/data/users.json`
+
+---
+
+## 📁 Folder Structure
+
+Below is an overview of the key directories and files in this project:
+
+```text
+src/
+├── components/          # Reusable UI components
+│   ├── owner/          # Components specific to Pet Owners (Scheduler, Navbar, etc.)
+│   └── vet/            # Components specific to Vets (AddPetWizard, TransferPetWizard, Calendar, etc.)
+├── data/                # Mock database and static data
+│   ├── faq.json        # FAQ content
+│   └── users.json      # Main JSON database file for json-server
+├── pages/               # Main application pages
+│   ├── owner/          # Pages for Owners (Profile, Pets, Bookings, Reviews, etc.)
+│   └── vet/            # Pages for Vets (Homepage, Patient, Transfer, etc.)
+├── styles/              # Custom stylesheet overrides
+├── App.js               # Root component and client-side routing setup
+└── index.js             # Application entry point
+```
+
+---
+
+## 🚀 Installation & Setup Instructions
+
+To run this project locally, you will need to start both the mock backend server and the React development server.
+
+### 1. Prerequisites
+Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
+
+### 2. Installation
+Clone the repository and install the required dependencies:
+
+```bash
+# Clone the repository
+git clone <your-repository-url>
+
+# Navigate to the project directory
+cd pethealth
+
+# Install project dependencies
+npm install
+```
+
+*Note: All library dependencies (such as `@fullcalendar`, `leaflet`, `lucide-react`, `react-to-print`, `react-big-calendar`, and `moment`) will be installed automatically by `npm install` based on the `package.json` file.*
+
+### 3. Start the Mock Backend (`json-server`)
+The application relies on a mock database server to store and manage user, vet, and pet profiles. Start it on port `5000` with the following command:
+
+```bash
 npx json-server --watch src/data/users.json --port 5000
+```
 
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # 
+### 4. Start the React Application
+In a separate terminal window, start the React development server:
 
-# Getting Started with Create React App
+```bash
+npm start
+```
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
-
-## Available Scripts
-
-In the project directory, you can run:
-
-### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Open [http://localhost:3000](http://localhost:3000) to view the application in your browser.
